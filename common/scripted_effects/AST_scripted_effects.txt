@@ -1738,3 +1738,177 @@ AST_resolve_stuck_union_control_civil_war = {
 	}
 }
 
+# >>> AST impressed
+AST_open_campaign = {
+	set_country_flag = AST_campaign_open
+	clr_country_flag = AST_backing_coalition
+	clr_country_flag = AST_backing_labor
+	if = { limit = { check_variable = { var = AST_election_no value = 1 compare = equals } }
+		set_variable = { AST_hust_nsw = 55 }
+		set_variable = { AST_hust_vic = 60 }
+		set_variable = { AST_hust_qld = 50 }
+		set_variable = { AST_hust_sa = 60 }
+		set_variable = { AST_hust_wa = 55 }
+		set_variable = { AST_hust_tas = 55 }
+	}
+	else_if = { limit = { check_variable = { var = AST_election_no value = 2 compare = equals } }
+		set_variable = { AST_hust_nsw = 45 }
+		set_variable = { AST_hust_vic = 55 }
+		set_variable = { AST_hust_qld = 45 }
+		set_variable = { AST_hust_sa = 55 }
+		set_variable = { AST_hust_wa = 50 }
+		set_variable = { AST_hust_tas = 50 }
+	}
+	else = {
+		set_variable = { AST_hust_nsw = 38 }
+		set_variable = { AST_hust_vic = 42 }
+		set_variable = { AST_hust_qld = 35 }
+		set_variable = { AST_hust_sa = 45 }
+		set_variable = { AST_hust_wa = 35 }
+		set_variable = { AST_hust_tas = 40 }
+	}
+	# a nation at war with Japan rallies to whoever holds the Treasury benches
+	if = { limit = { has_war_with = JAP has_country_flag = AST_govt_coalition }
+		add_to_variable = { AST_hust_nsw = 4 }
+		add_to_variable = { AST_hust_vic = 4 }
+		add_to_variable = { AST_hust_qld = 4 }
+		add_to_variable = { AST_hust_sa = 4 }
+		add_to_variable = { AST_hust_wa = 4 }
+		add_to_variable = { AST_hust_tas = 4 }
+	}
+	else_if = { limit = { has_war_with = JAP has_country_flag = AST_govt_labor }
+		subtract_from_variable = { AST_hust_nsw = 4 }
+		subtract_from_variable = { AST_hust_vic = 4 }
+		subtract_from_variable = { AST_hust_qld = 4 }
+		subtract_from_variable = { AST_hust_sa = 4 }
+		subtract_from_variable = { AST_hust_wa = 4 }
+		subtract_from_variable = { AST_hust_tas = 4 }
+	}
+	activate_mission = AST_polling_day
+}
+AST_count_the_votes = {
+	set_temp_variable = { seats = 0 }
+	set_temp_variable = { s = AST_hust_nsw }
+	multiply_temp_variable = { s = 0.28 }
+	round_temp_variable = s
+	add_to_temp_variable = { seats = s }
+	set_temp_variable = { s = AST_hust_vic }
+	multiply_temp_variable = { s = 0.2 }
+	round_temp_variable = s
+	add_to_temp_variable = { seats = s }
+	set_temp_variable = { s = AST_hust_qld }
+	multiply_temp_variable = { s = 0.1 }
+	round_temp_variable = s
+	add_to_temp_variable = { seats = s }
+	set_temp_variable = { s = AST_hust_sa }
+	multiply_temp_variable = { s = 0.06 }
+	round_temp_variable = s
+	add_to_temp_variable = { seats = s }
+	set_temp_variable = { s = AST_hust_wa }
+	multiply_temp_variable = { s = 0.05 }
+	round_temp_variable = s
+	add_to_temp_variable = { seats = s }
+	set_temp_variable = { s = AST_hust_tas }
+	multiply_temp_variable = { s = 0.05 }
+	round_temp_variable = s
+	add_to_temp_variable = { seats = s }
+	set_variable = { AST_seats_coalition = seats }
+	set_variable = { AST_seats_labor = 74 }
+	subtract_from_variable = { AST_seats_labor = AST_seats_coalition }
+	clr_country_flag = AST_campaign_open
+	clr_country_flag = AST_backing_coalition
+	clr_country_flag = AST_backing_labor
+	country_event = { id = AST_impressed.1 }
+}
+AST_form_coalition_government = {
+	set_country_flag = AST_govt_coalition
+	clr_country_flag = AST_govt_labor
+	if = { limit = { check_variable = { var = AST_election_no value = 1 compare = equals } }
+		if = { limit = { NOT = { has_country_leader = { character = AST_joseph_lyons ruling_only = yes } } } promote_character = AST_joseph_lyons }
+	}
+	else = {
+		if = { limit = { NOT = { has_country_leader = { character = AST_robert_g_menzies ruling_only = yes } } } promote_character = AST_robert_g_menzies }
+	}
+	if = { limit = { NOT = { has_completed_focus = AST_a_liberal_party } }
+		set_party_name = { ideology = democratic long_name = AST_party_coalition_long name = AST_party_coalition }
+	}
+}
+AST_form_fadden_government = {
+	set_country_flag = AST_govt_coalition
+	clr_country_flag = AST_govt_labor
+	add_country_leader_role = {
+		character = AST_arthur_fadden
+		promote_leader = yes
+		country_leader = {
+			ideology = conservatism
+			expire = "1965.1.1.1"
+			traits = { }
+		}
+	}
+	set_party_name = { ideology = democratic long_name = AST_party_coalition_long name = AST_party_coalition }
+}
+AST_form_labor_government = {
+	set_country_flag = AST_govt_labor
+	clr_country_flag = AST_govt_coalition
+	if = { limit = { NOT = { has_country_leader = { character = AST_john_curtin ruling_only = yes } } } promote_character = AST_john_curtin }
+	set_party_name = { ideology = democratic long_name = AST_party_labor_long name = AST_party_labor }
+}
+AST_cw_lose_station = {
+	random_list = {
+		10 = {
+			modifier = { factor = 0 NOT = { has_country_flag = AST_cw_1070 } }
+			clr_country_flag = AST_cw_1070
+			subtract_from_variable = { AST_cw_stations = 1 }
+			add_to_variable = { AST_sq_spotting = -0.02 }
+			add_to_variable = { AST_da_air_detect = -0.02 }
+			set_variable = { AST_lost_station = 1070 }
+			country_event = { id = AST_impressed.400 }
+		}
+		10 = {
+			modifier = { factor = 0 NOT = { has_country_flag = AST_cw_737 } }
+			clr_country_flag = AST_cw_737
+			subtract_from_variable = { AST_cw_stations = 1 }
+			add_to_variable = { AST_sq_spotting = -0.02 }
+			add_to_variable = { AST_da_air_detect = -0.02 }
+			set_variable = { AST_lost_station = 737 }
+			country_event = { id = AST_impressed.400 }
+		}
+		10 = {
+			modifier = { factor = 0 NOT = { has_country_flag = AST_cw_979 } }
+			clr_country_flag = AST_cw_979
+			subtract_from_variable = { AST_cw_stations = 1 }
+			add_to_variable = { AST_sq_spotting = -0.02 }
+			add_to_variable = { AST_da_air_detect = -0.02 }
+			set_variable = { AST_lost_station = 979 }
+			country_event = { id = AST_impressed.400 }
+		}
+		10 = {
+			modifier = { factor = 0 NOT = { has_country_flag = AST_cw_634 } }
+			clr_country_flag = AST_cw_634
+			subtract_from_variable = { AST_cw_stations = 1 }
+			add_to_variable = { AST_sq_spotting = -0.02 }
+			add_to_variable = { AST_da_air_detect = -0.02 }
+			set_variable = { AST_lost_station = 634 }
+			country_event = { id = AST_impressed.400 }
+		}
+		10 = {
+			modifier = { factor = 0 NOT = { has_country_flag = AST_cw_523 } }
+			clr_country_flag = AST_cw_523
+			subtract_from_variable = { AST_cw_stations = 1 }
+			add_to_variable = { AST_sq_spotting = -0.02 }
+			add_to_variable = { AST_da_air_detect = -0.02 }
+			set_variable = { AST_lost_station = 523 }
+			country_event = { id = AST_impressed.400 }
+		}
+		10 = {
+			modifier = { factor = 0 NOT = { has_country_flag = AST_cw_721 } }
+			clr_country_flag = AST_cw_721
+			subtract_from_variable = { AST_cw_stations = 1 }
+			add_to_variable = { AST_sq_spotting = -0.02 }
+			add_to_variable = { AST_da_air_detect = -0.02 }
+			set_variable = { AST_lost_station = 721 }
+			country_event = { id = AST_impressed.400 }
+		}
+	}
+}
+# <<< AST impressed
