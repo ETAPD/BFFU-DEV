@@ -2784,6 +2784,79 @@ USA_cnc_reserve_heavy_artillery_equipment = {
 	add_to_variable = { cnc_dlv_heavy_artillery_equipment_any = cnc_got_heavy_artillery_equipment_any }
 }
 
+USA_cnc_stock_convoy_equipment = {
+	if = {
+		limit = { check_variable = { cnc_need > 0 } }
+
+		set_temp_variable = { cnc_take = cnc_need }
+		set_temp_variable = { cnc_neg = cnc_take }
+		multiply_temp_variable = { cnc_neg = -1 }
+
+		add_equipment_to_stockpile = {
+			type = convoy_1
+			amount = cnc_neg
+		}
+
+		add_to_variable = {
+			global.cnc_inv_convoy_any = cnc_take
+		}
+
+		subtract_from_temp_variable = {
+			cnc_need = cnc_take
+		}
+	}
+}
+
+USA_cnc_pull_convoy_equipment = {
+	set_temp_variable = { cnc_got_convoy_any = global.cnc_inv_convoy_any }
+	clamp_temp_variable = { var = cnc_got_convoy_any min = 0 max = cnc_need }
+
+	subtract_from_variable = {
+		global.cnc_inv_convoy_any = cnc_got_convoy_any
+	}
+
+	subtract_from_temp_variable = {
+		cnc_need = cnc_got_convoy_any
+	}
+
+	clamp_variable = {
+		var = global.cnc_inv_convoy_any
+		min = 0
+	}
+
+	set_temp_variable = { cnc_need = 0 }
+}
+
+USA_cnc_reserve_convoy_equipment = {
+	USA_cnc_pull_convoy_equipment = yes
+
+	add_to_variable = {
+		cnc_dlv_convoy_any = cnc_got_convoy_any
+	}
+}
+
+USA_cnc_deliver_convoy_equipment = {
+	if = {
+		limit = { check_variable = { cnc_dlv_convoy_any > 0 } }
+
+		add_equipment_to_stockpile = {
+			type = convoy_1
+			amount = cnc_dlv_convoy_any
+			producer = USA
+		}
+	}
+
+	clear_variable = cnc_dlv_convoy_any
+}
+
+USA_cnc_return_convoy_equipment = {
+	USA_cnc_pull_convoy_equipment = yes
+	if = {
+		limit = { check_variable = { cnc_got_convoy_any > 0 } }
+		add_equipment_to_stockpile = { type = convoy_1 amount = cnc_got_convoy_any producer = USA }
+	}
+}
+
 # Buyer scope: deliver the reserved heavy_artillery_equipment as American-built models
 USA_cnc_deliver_heavy_artillery_equipment = {
 	if = {
@@ -2970,6 +3043,15 @@ USA_cnc_withdraw_hart = {
 	}
 }
 
+USA_cnc_withdraw_convoy = {
+	if = {
+		limit = { check_variable = { global.cnc_stock_convoy > 0.5 } }
+		subtract_from_variable = { global.cnc_stock_convoy = 1 }
+		set_temp_variable = { cnc_need = 30 }
+		USA_cnc_return_convoy_equipment = yes
+	}
+}
+
 # USA scope: the market closes (we are at war): every unsold lot returns to our stockpile
 USA_cnc_refund_all = {
 	while_loop_effect = {
@@ -3023,5 +3105,9 @@ USA_cnc_refund_all = {
 	while_loop_effect = {
 		limit = { check_variable = { global.cnc_stock_hart > 0.5 } }
 		USA_cnc_withdraw_hart = yes
+	}
+	while_loop_effect = {
+		limit = { check_variable = { global.cnc_stock_convoy > 0.5 } }
+		USA_cnc_withdraw_convoy = yes
 	}
 }
