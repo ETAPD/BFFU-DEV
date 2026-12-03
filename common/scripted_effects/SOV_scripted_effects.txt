@@ -709,30 +709,21 @@ SOV_advisor_monthly_effect = {
 			}
 		}
 	}
+	# Litvinov's civilian factories come from the Western Technical Assistance mission (decisions/SOV.txt).
+	# Keep a Western Road Engineers target picked, so the mission can name it.
 	if = {
 		limit = {
 			has_country_flag = SOV_litvinov_in_office
-			NOT = { has_war_with = ENG }
-			NOT = { has_war_with = FRA }
-			NOT = { has_war_with = USA }
+			NOT = { has_country_flag = SOV_litvinov_road_state_picked }
 		}
-		add_to_variable = { SOV_litvinov_months = 1 }
-		if = {
-			limit = { check_variable = { SOV_litvinov_months > 11 } }
-			set_variable = { SOV_litvinov_months = 0 }
-			for_loop_effect = {
-				end = 5
-				random_core_state = {
-					limit = { is_controlled_by = ROOT }
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = industrial_complex
-						level = 2
-						instant_build = yes
-					}
-				}
-			}
+		SOV_litvinov_pick_road_state = yes
+	}
+	if = {
+		limit = {
+			has_country_flag = SOV_litvinov_in_office
+			NOT = { has_country_flag = SOV_litvinov_civ_states_picked }
 		}
+		SOV_litvinov_pick_civ_states = yes
 	}
 	if = {
 		limit = { has_country_flag = SOV_khrushchev_in_office }
@@ -816,6 +807,68 @@ SOV_bulganin_scaling_reset_effect = {
 		set_variable = { SOV_bulganin_xp_added = 0 }
 	}
 	force_update_dynamic_modifier = yes
+}
+
+# Western Road Engineers (Litvinov): pick the state the next mission cycle will raise.
+SOV_litvinov_pick_road_state = {
+	clr_country_flag = SOV_litvinov_road_state_picked
+	random_core_state = {
+		limit = {
+			is_controlled_by = PREV
+			infrastructure < 10
+		}
+		save_global_event_target_as = SOV_litvinov_road_state
+		PREV = { set_country_flag = SOV_litvinov_road_state_picked }
+	}
+}
+
+# Western Technical Assistance (Litvinov): pick the five states the next payout builds in.
+SOV_litvinov_pick_civ_states = {
+	random_core_state = {
+		limit = {
+			is_controlled_by = PREV
+			NOT = { has_state_flag = SOV_litvinov_civ_pick }
+		}
+		set_state_flag = SOV_litvinov_civ_pick
+		save_global_event_target_as = SOV_litvinov_civ_state_1
+	}
+	random_core_state = {
+		limit = {
+			is_controlled_by = PREV
+			NOT = { has_state_flag = SOV_litvinov_civ_pick }
+		}
+		set_state_flag = SOV_litvinov_civ_pick
+		save_global_event_target_as = SOV_litvinov_civ_state_2
+	}
+	random_core_state = {
+		limit = {
+			is_controlled_by = PREV
+			NOT = { has_state_flag = SOV_litvinov_civ_pick }
+		}
+		set_state_flag = SOV_litvinov_civ_pick
+		save_global_event_target_as = SOV_litvinov_civ_state_3
+	}
+	random_core_state = {
+		limit = {
+			is_controlled_by = PREV
+			NOT = { has_state_flag = SOV_litvinov_civ_pick }
+		}
+		set_state_flag = SOV_litvinov_civ_pick
+		save_global_event_target_as = SOV_litvinov_civ_state_4
+	}
+	random_core_state = {
+		limit = {
+			is_controlled_by = PREV
+			NOT = { has_state_flag = SOV_litvinov_civ_pick }
+		}
+		set_state_flag = SOV_litvinov_civ_pick
+		save_global_event_target_as = SOV_litvinov_civ_state_5
+	}
+	every_state = {
+		limit = { has_state_flag = SOV_litvinov_civ_pick }
+		clr_state_flag = SOV_litvinov_civ_pick
+	}
+	set_country_flag = SOV_litvinov_civ_states_picked
 }
 
 SOV_max_state_infrastructure_effect = {
