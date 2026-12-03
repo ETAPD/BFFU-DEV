@@ -290,13 +290,19 @@ SPR_scw_allied_victory_rewards = {
 # Nationalists about to fall (or fallen): the Republic yields to them instead, the civil war ends and the Pyrrhic Victory focus fires
 SPR_scw_republic_yields_to_nationalists = {
 	hidden_effect = {
+		set_global_flag = SPR_scw_republic_yielded
 		SPR = {
 			delete_unit_template_and_units = { division_template = "Brigada Legionario" }
 		}
 	}
 	random_country_with_original_tag = {
 		original_tag_to_check = SPR
-		limit = { has_country_flag = SPA_scw_nationalist_side }
+		limit = {
+			OR = {
+				has_country_flag = SPA_scw_nationalist_side
+				has_country_flag = SPR_nationalist_spain_flag
+			}
+		}
 		every_other_country = {
 			limit = { original_tag = SPR }
 			PREV = { annex_country = { target = PREV transfer_troops = no } }
@@ -404,6 +410,64 @@ scw_update_allied_volunteers = {
 			}
 			remove_dynamic_modifier = { modifier = scw_allied_volunteers }
 			clear_variable = scw_volunteer_cap
+		}
+	}
+}
+
+scw_update_axis_volunteers = {
+	if = {
+		limit = { tag = GER }
+		set_temp_variable = { scw_axis_bonus = 0 }
+		if = {
+			limit = {
+				has_global_flag = spanish_civil_war
+				NOT = { has_global_flag = scw_over }
+				NOT = {
+					has_government = democratic
+					has_government = communism
+				}
+			}
+			if = {
+				limit = {
+					BUL = {
+						exists = yes
+						is_ai = yes
+						NOT = {
+							has_government = democratic
+							has_government = communism
+						}
+					}
+				}
+				add_to_temp_variable = { scw_axis_bonus = 2 }
+			}
+			if = {
+				limit = {
+					YUG = {
+						exists = yes
+						is_ai = yes
+						NOT = {
+							has_government = democratic
+							has_government = communism
+						}
+					}
+				}
+				add_to_temp_variable = { scw_axis_bonus = 2 }
+			}
+		}
+		if = {
+			limit = { check_variable = { scw_axis_bonus > 0 } }
+			set_variable = { GER_scw_axis_volunteer_bonus = scw_axis_bonus }
+			if = {
+				limit = { NOT = { has_country_flag = GER_scw_axis_volunteers_flag } }
+				set_country_flag = GER_scw_axis_volunteers_flag
+				add_dynamic_modifier = { modifier = GER_scw_axis_volunteers }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = GER_scw_axis_volunteers_flag }
+			clr_country_flag = GER_scw_axis_volunteers_flag
+			remove_dynamic_modifier = { modifier = GER_scw_axis_volunteers }
+			clear_variable = GER_scw_axis_volunteer_bonus
 		}
 	}
 }

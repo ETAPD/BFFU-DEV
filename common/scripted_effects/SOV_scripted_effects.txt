@@ -630,6 +630,68 @@ SOV_molotov_agreement_off_effect = {
 	}
 }
 
+# Western Road Engineers (Litvinov): pick the state the next mission cycle will raise.
+SOV_litvinov_pick_road_state = {
+	clr_country_flag = SOV_litvinov_road_state_picked
+	random_core_state = {
+		limit = {
+			is_controlled_by = PREV
+			infrastructure < 10
+		}
+		save_global_event_target_as = SOV_litvinov_road_state
+		PREV = { set_country_flag = SOV_litvinov_road_state_picked }
+	}
+}
+
+# Western Technical Assistance (Litvinov): pick the five states the next payout builds in.
+SOV_litvinov_pick_civ_states = {
+	random_core_state = {
+		limit = {
+			is_controlled_by = PREV
+			NOT = { has_state_flag = SOV_litvinov_civ_pick }
+		}
+		set_state_flag = SOV_litvinov_civ_pick
+		save_global_event_target_as = SOV_litvinov_civ_state_1
+	}
+	random_core_state = {
+		limit = {
+			is_controlled_by = PREV
+			NOT = { has_state_flag = SOV_litvinov_civ_pick }
+		}
+		set_state_flag = SOV_litvinov_civ_pick
+		save_global_event_target_as = SOV_litvinov_civ_state_2
+	}
+	random_core_state = {
+		limit = {
+			is_controlled_by = PREV
+			NOT = { has_state_flag = SOV_litvinov_civ_pick }
+		}
+		set_state_flag = SOV_litvinov_civ_pick
+		save_global_event_target_as = SOV_litvinov_civ_state_3
+	}
+	random_core_state = {
+		limit = {
+			is_controlled_by = PREV
+			NOT = { has_state_flag = SOV_litvinov_civ_pick }
+		}
+		set_state_flag = SOV_litvinov_civ_pick
+		save_global_event_target_as = SOV_litvinov_civ_state_4
+	}
+	random_core_state = {
+		limit = {
+			is_controlled_by = PREV
+			NOT = { has_state_flag = SOV_litvinov_civ_pick }
+		}
+		set_state_flag = SOV_litvinov_civ_pick
+		save_global_event_target_as = SOV_litvinov_civ_state_5
+	}
+	every_state = {
+		limit = { has_state_flag = SOV_litvinov_civ_pick }
+		clr_state_flag = SOV_litvinov_civ_pick
+	}
+	set_country_flag = SOV_litvinov_civ_states_picked
+}
+
 SOV_advisor_monthly_effect = {
 	if = {
 		limit = {
@@ -709,36 +771,21 @@ SOV_advisor_monthly_effect = {
 			}
 		}
 	}
+	# Litvinov's civilian factories come from the Western Technical Assistance mission (decisions/SOV.txt).
+	# Keep a Western Road Engineers target picked, so the mission can name it.
 	if = {
 		limit = {
 			has_country_flag = SOV_litvinov_in_office
-			NOT = { check_variable = { SOV_litvinov_deliveries > 2 } }
-			NOT = { has_war_with = ENG }
-			NOT = { has_war_with = FRA }
-			NOT = { has_war_with = USA }
+			NOT = { has_country_flag = SOV_litvinov_road_state_picked }
 		}
-		add_to_variable = { SOV_litvinov_months = 1 }
-		if = {
-			limit = { check_variable = { SOV_litvinov_months > 3 } }
-			set_variable = { SOV_litvinov_months = 0 }
-			add_to_variable = { SOV_litvinov_deliveries = 1 }
-			random_core_state = {
-				limit = {
-					is_controlled_by = ROOT
-					free_building_slots = {
-						building = industrial_complex
-						size > 1
-						include_locked = yes
-					}
-				}
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
-				}
-			}
+		SOV_litvinov_pick_road_state = yes
+	}
+	if = {
+		limit = {
+			has_country_flag = SOV_litvinov_in_office
+			NOT = { has_country_flag = SOV_litvinov_civ_states_picked }
 		}
+		SOV_litvinov_pick_civ_states = yes
 	}
 	if = {
 		limit = { has_country_flag = SOV_khrushchev_in_office }
@@ -779,6 +826,49 @@ SOV_advisor_monthly_effect = {
 		set_country_flag = SOV_vannikov_arrested
 		clr_country_flag = SOV_vannikov_in_office
 		deactivate_advisor = SOV_boris_vannikov
+	}
+}
+
+SOV_max_state_infrastructure_effect = {
+	if = {
+		limit = { infrastructure < 1 }
+		add_building_construction = { type = infrastructure level = 10 instant_build = yes }
+	}
+	else_if = {
+		limit = { infrastructure < 2 }
+		add_building_construction = { type = infrastructure level = 9 instant_build = yes }
+	}
+	else_if = {
+		limit = { infrastructure < 3 }
+		add_building_construction = { type = infrastructure level = 8 instant_build = yes }
+	}
+	else_if = {
+		limit = { infrastructure < 4 }
+		add_building_construction = { type = infrastructure level = 7 instant_build = yes }
+	}
+	else_if = {
+		limit = { infrastructure < 5 }
+		add_building_construction = { type = infrastructure level = 6 instant_build = yes }
+	}
+	else_if = {
+		limit = { infrastructure < 6 }
+		add_building_construction = { type = infrastructure level = 5 instant_build = yes }
+	}
+	else_if = {
+		limit = { infrastructure < 7 }
+		add_building_construction = { type = infrastructure level = 4 instant_build = yes }
+	}
+	else_if = {
+		limit = { infrastructure < 8 }
+		add_building_construction = { type = infrastructure level = 3 instant_build = yes }
+	}
+	else_if = {
+		limit = { infrastructure < 9 }
+		add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+	}
+	else_if = {
+		limit = { infrastructure < 10 }
+		add_building_construction = { type = infrastructure level = 1 instant_build = yes }
 	}
 }
 

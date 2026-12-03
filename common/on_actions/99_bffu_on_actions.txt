@@ -23,6 +23,7 @@ on_actions = {
 		effect = {
 			TFB_join_trade_bloc = yes
 			scw_update_allied_volunteers = yes # Spanish Civil War Allied volunteer caps
+			scw_update_axis_volunteers = yes
 			if = { # Soviet armour commanders get +25 max army size (hidden status trait)
 				limit = { original_tag = SOV }
 				every_army_leader = {
@@ -250,6 +251,12 @@ on_actions = {
     on_startup = {
 		effect = {
 			set_global_flag = game_has_started
+		}
+		effect = {
+			if = {
+				limit = { has_game_rule = { rule = vanilla_german_flag_rule option = ENABLED } }
+				GER = { set_cosmetic_tag = GER_classic_flag }
+			}
 		}
 		effect = {
 			# Demand the Sudetenland starts on 1938.3.1 (game starts 1936.1.1: 366 + 365 + 31 + 28 days)
@@ -1606,6 +1613,23 @@ on_actions = {
 	}
 
 	on_capitulation = {
+		effect = {
+			if = {
+				limit = {
+					original_tag = ENG
+					NOT = { has_global_flag = BFFU_last_bastions_of_democracy }
+				}
+				set_global_flag = BFFU_last_bastions_of_democracy
+				every_country = {
+					limit = {
+						is_in_faction_with = ROOT
+						NOT = { tag = ROOT }
+						NOT = { original_tag = USA }
+					}
+					add_ideas = BFFU_last_bastions_of_democracy
+				}
+			}
+		}
 		# Denied Czechs Stuff
 		effect = {
 			if = {

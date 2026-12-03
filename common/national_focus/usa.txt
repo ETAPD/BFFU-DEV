@@ -98,8 +98,14 @@ focus_tree = {
 
 
 			
-			# TVA-ALCOA Power Compact — permanent spirit (+5% MIL output, +5% factory output, +1500 aluminium on add)
-			add_ideas = USA_tva_alcoa_power_compact
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_arms_speed = 0.05 tooltip = production_speed_arms_factory_factor_tt }
+			add_to_variable = { USA_we_output = 0.05 tooltip = industrial_capacity_factory_tt }
+			hidden_effect = {
+				set_country_flag = USA_eco_tva_alcoa_power_compact
+				force_update_dynamic_modifier = yes
+			}
+			capital_scope = { add_resource = { type = aluminium amount = 1500 } }
 
 			# Spawn resources in Tennessee — TVA/ALCOA heartland and Appalachian mineral belt
 			368 = {
@@ -254,22 +260,7 @@ focus_tree = {
 			FOCUS_FILTER_POLITICAL
 		}
 		prerequisite = { focus = USA_appoint_dupont_to_the_tva  }
-		available = {
-			OR = {
-				NOT = { has_country_flag = USA_tva_cooldown }
-				has_country_flag = USA_tva_active_merge
-			}
-		}
-		select_effect = {
-			# Start the shared TVA cooldown the moment work begins, so a queued
-			# sibling TVA focus can't slip through the instant this one completes.
-			set_country_flag = { flag = USA_tva_cooldown days = 90 }
-			set_country_flag = USA_tva_active_merge
-		}
 		completion_reward = {
-			clr_country_flag = USA_tva_active_merge # end the in-progress exemption
-			set_country_flag = { flag = USA_tva_cooldown days = 90 }
-			custom_effect_tooltip = USA_tva_cooldown_tt
 			# Display the TVA-Kaiser Conglomerate concern's
 			custom_effect_tooltip = available_industrial_concern
 			show_ideas_tooltip = USA_tva_kaiser_conglomerate
@@ -415,14 +406,22 @@ focus_tree = {
 		prerequisite = { focus = USA_issue_a_response_to_the_dust_bowl  }
 		available = {
 			has_country_leader = { character = usa_alf_landon ruling_only = yes }
-			has_dynamic_modifier = { modifier = USA_new_business_deal }
+			custom_trigger_tooltip = {
+				tooltip = USA_has_new_business_deal_tt
+				has_country_flag = USA_eco_nbd
+			}
 		}
 		mutually_exclusive = { focus = USA_the_soil_conservation_and_domestic_allotment_act  }
 		completion_reward = {
-			custom_effect_tooltip = USA_modify_new_business_deal_tt
-			add_to_variable = { USA_nbd_stability  = 0.25  tooltip = stability_factor_tt }
-			add_to_variable = { USA_nbd_ppcost     = 0.10  tooltip = political_power_cost_tt }
-			add_to_variable = { USA_nbd_consumer   = 0.10  tooltip = consumer_goods_factor_tt }
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_stab_factor = 0.25  tooltip = stability_factor_tt }
+			add_to_variable = { USA_we_pp_cost     = 0.10  tooltip = political_power_cost_tt }
+			add_to_variable = { USA_we_consumer    = 0.10  tooltip = consumer_goods_factor_tt }
+			hidden_effect = {
+				add_to_variable = { USA_nbd_stability = 0.25 }
+				add_to_variable = { USA_nbd_ppcost = 0.10 }
+				add_to_variable = { USA_nbd_consumer = 0.10 }
+			}
 		}
 	}
 
@@ -439,13 +438,17 @@ focus_tree = {
 		prerequisite = { focus = USA_issue_a_response_to_the_dust_bowl  }
 		available = {
 			has_country_leader = { character = usa_franklin_d_roosevelt }
-			has_dynamic_modifier = { modifier = USA_third_new_deal }
+			custom_trigger_tooltip = {
+				tooltip = USA_has_third_new_deal_tt
+				has_country_flag = USA_eco_tnd
+			}
 		}
 		mutually_exclusive = { focus = USA_the_agricultural_recovery_and_land_stewardship_act  }
 		completion_reward = {
 			add_stability = 0.10
-			custom_effect_tooltip = USA_modify_third_new_deal_tt
-			add_to_variable = { USA_tnd_consumer = -0.075 tooltip = consumer_goods_factor_tt }
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_consumer = -0.075 tooltip = consumer_goods_factor_tt }
+			hidden_effect = { add_to_variable = { USA_tnd_consumer = -0.075 } }
 			random_owned_controlled_state = {
 				limit = { is_core_of = USA }
 				add_extra_state_shared_building_slots = 4
@@ -491,7 +494,7 @@ focus_tree = {
 			date > 1938.11.1
 		}
 		completion_reward = {
-			custom_effect_tooltip = USA_modify_great_depression_tt
+			custom_effect_tooltip = USA_modify_war_economy_tt
 			USA_ease_depression = yes
 		}
 	}
@@ -539,9 +542,20 @@ focus_tree = {
 		}
 		completion_reward = {
 			add_stability = 0.10
-			custom_effect_tooltip = USA_modify_third_new_deal_tt
-			add_to_variable = { USA_tnd_ppcost = 0.10  tooltip = political_power_cost_tt }
-			add_to_variable = { USA_tnd_factory = 0.075 tooltip = industrial_capacity_factory_tt }
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			effect_tooltip = {
+				add_to_variable = { USA_we_pp_cost = 0.10  tooltip = political_power_cost_tt }
+				add_to_variable = { USA_we_output = 0.075 tooltip = industrial_capacity_factory_tt }
+			}
+			hidden_effect = {
+				if = {
+					limit = { has_country_flag = USA_eco_tnd }
+					add_to_variable = { USA_we_pp_cost = 0.10 }
+					add_to_variable = { USA_we_output = 0.075 }
+					add_to_variable = { USA_tnd_ppcost = 0.10 }
+					add_to_variable = { USA_tnd_factory = 0.075 }
+				}
+			}
 		}
 	}
 
@@ -581,10 +595,23 @@ focus_tree = {
 		mutually_exclusive = { focus = USA_attempt_to_pack_the_court  }
 		completion_reward = {
 			add_stability = -0.15
-			custom_effect_tooltip = USA_modify_third_new_deal_tt
-			add_to_variable = { USA_tnd_infra     = -0.25 tooltip = production_speed_infrastructure_factor_tt }
-			add_to_variable = { USA_tnd_ic        = -0.20 tooltip = production_speed_industrial_complex_factor_tt }
-			add_to_variable = { USA_tnd_consumer  = -0.20 tooltip = consumer_goods_factor_tt }
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			effect_tooltip = {
+				add_to_variable = { USA_we_infra_speed = -0.25 tooltip = production_speed_infrastructure_factor_tt }
+				add_to_variable = { USA_we_ic_speed    = -0.20 tooltip = production_speed_industrial_complex_factor_tt }
+				add_to_variable = { USA_we_consumer    = -0.20 tooltip = consumer_goods_factor_tt }
+			}
+			hidden_effect = {
+				if = {
+					limit = { has_country_flag = USA_eco_tnd }
+					add_to_variable = { USA_we_infra_speed = -0.25 }
+					add_to_variable = { USA_we_ic_speed    = -0.20 }
+					add_to_variable = { USA_we_consumer    = -0.20 }
+					add_to_variable = { USA_tnd_infra = -0.25 }
+					add_to_variable = { USA_tnd_ic = -0.20 }
+					add_to_variable = { USA_tnd_consumer = -0.20 }
+				}
+			}
 		}
 	}
 
@@ -698,7 +725,7 @@ focus_tree = {
 			date > 1937.6.1
 		}
 		completion_reward = {
-			custom_effect_tooltip = USA_modify_great_depression_tt
+			custom_effect_tooltip = USA_modify_war_economy_tt
 			USA_ease_depression = yes
 		}
 	}
@@ -759,9 +786,8 @@ focus_tree = {
 		prerequisite = { focus = USA_on_the_shoulder_of_giants  }
 		completion_reward = {
 			add_stability = 0.10
-			remove_ideas = USA_new_deal
 			custom_effect_tooltip = generic_skip_one_line_tt
-			add_dynamic_modifier = { modifier = USA_third_new_deal }
+			USA_grant_third_new_deal = yes
 		}
 	}
 
@@ -1595,7 +1621,14 @@ focus_tree = {
 		}
 		prerequisite = { focus = USA_attempt_to_pack_the_court focus = USA_work_within_congress }
 		completion_reward = {
-			add_ideas = USA_nlrb
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_max_eff = 0.075 tooltip = production_factory_max_efficiency_factor_tt }
+			add_to_variable = { USA_we_eff_gain = 0.05 tooltip = production_factory_efficiency_gain_factor_tt }
+			add_to_variable = { USA_we_start_eff = 0.05 tooltip = production_factory_start_efficiency_factor_tt }
+			hidden_effect = {
+				set_country_flag = USA_eco_nlrb
+				force_update_dynamic_modifier = yes
+			}
 			add_tech_bonus = {
 				name = USA_nlrb_industry_bonus
 				bonus = 0.75
@@ -1788,12 +1821,24 @@ focus_tree = {
 			country_event = { id = usa.307 }
 
 			custom_effect_tooltip = USA_cwa_dispute_engineers_tt
-			effect_tooltip = { 
-				add_ideas = USA_cwa_engineers_spirit 
+			effect_tooltip = {
+				custom_effect_tooltip = USA_modify_war_economy_tt
+				add_to_variable = { USA_we_consumer = -0.075 tooltip = consumer_goods_factor_tt }
+				add_to_variable = { USA_we_dock_output = 0.075 tooltip = industrial_capacity_dockyard_tt }
+				hidden_effect = {
+					set_country_flag = USA_eco_cwa_engineers
+					force_update_dynamic_modifier = yes
+				}
 			}
 			custom_effect_tooltip = USA_cwa_dispute_social_workers_tt
-			effect_tooltip = { 
-				add_ideas = USA_cwa_social_workers_spirit 
+			effect_tooltip = {
+				custom_effect_tooltip = USA_modify_war_economy_tt
+				add_to_variable = { USA_we_output = 0.05 tooltip = industrial_capacity_factory_tt }
+				add_to_variable = { USA_we_stab_factor = 0.05 tooltip = stability_factor_tt }
+				hidden_effect = {
+					set_country_flag = USA_eco_cwa_social_workers
+					force_update_dynamic_modifier = yes
+				}
 			}
 		}
 	}
@@ -1826,7 +1871,13 @@ focus_tree = {
 		}
 		prerequisite = { focus = USA_strenghten_the_west_coast  } prerequisite = { focus = USA_fill_the_gap_in_the_midwest_corridor  } prerequisite = { focus = USA_upgrade_eastern_highways  }
 		completion_reward = {
-			add_ideas = USA_ops_spirit
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_min_export = -0.15 tooltip = min_export_tt }
+			add_to_variable = { USA_we_resources = 0.15 tooltip = local_resources_factor_tt }
+			hidden_effect = {
+				set_country_flag = USA_eco_ops
+				force_update_dynamic_modifier = yes
+			}
 		}
 	}
 
@@ -1873,7 +1924,14 @@ focus_tree = {
 		prerequisite = { focus = USA_lay_down_the_hover_dam  }
 
 		completion_reward = {
-			add_ideas = USA_rfc_spirit
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_consumer = -0.05 tooltip = consumer_goods_factor_tt }
+			add_to_variable = { USA_we_max_eff = 0.05 tooltip = production_factory_max_efficiency_factor_tt }
+			add_to_variable = { USA_we_pp_gain = 0.05 tooltip = political_power_gain_tt }
+			hidden_effect = {
+				set_country_flag = USA_eco_rfc
+				force_update_dynamic_modifier = yes
+			}
 		}
 	}
 
@@ -2047,7 +2105,7 @@ focus_tree = {
 		prerequisite = { focus = USA_civil_works_administration  } prerequisite = { focus = USA_found_the_office_of_prices_and_supply  } prerequisite = { focus = USA_begin_the_manhatten_project  } prerequisite = { focus = USA_finance_the_rubber_reserve_company  }
 		completion_reward = {
 			# Decrease depression by 1 level — tooltips shared with wealth tax focus
-			custom_effect_tooltip = USA_modify_great_depression_tt
+			custom_effect_tooltip = USA_modify_war_economy_tt
 			USA_ease_depression = yes
 		}
 	}
@@ -2263,7 +2321,12 @@ focus_tree = {
 		prerequisite = { focus = USA_congres_passes_the_bureau_of_ships  }
 		mutually_exclusive = { focus = USA_a_middle_ground  } mutually_exclusive = { focus = USA_plan_for_fy42  }
 		completion_reward = {
-			add_ideas = USA_fy40_funding
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_dock_output = 0.30 tooltip = industrial_capacity_dockyard_tt }
+			hidden_effect = {
+				set_country_flag = USA_eco_fy40_funding
+				force_update_dynamic_modifier = yes
+			}
 			custom_effect_tooltip = generic_skip_one_line_tt
 			362 = { # Virginia - Newport News
 				if = {
@@ -2337,7 +2400,13 @@ focus_tree = {
 		prerequisite = { focus = USA_congres_passes_the_bureau_of_ships  }
 		mutually_exclusive = { focus = USA_build_for_fy40  } mutually_exclusive = { focus = USA_plan_for_fy42  }
 		completion_reward = {
-			add_ideas = USA_middle_ground_naval_programme
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_dock_output = 0.15 tooltip = industrial_capacity_dockyard_tt }
+			add_to_variable = { USA_we_dock_speed = 0.15 tooltip = production_speed_dockyard_factor_tt }
+			hidden_effect = {
+				set_country_flag = USA_eco_middle_ground_naval_programme
+				force_update_dynamic_modifier = yes
+			}
 		}
 	}
 
@@ -3810,9 +3879,20 @@ focus_tree = {
 			hidden_effect = { set_variable = { USA_jpmorgan_trust = 1 } }
 			custom_effect_tooltip = USA_look_towards_jp_morgan_corp_tt
 			custom_effect_tooltip = generic_skip_one_line_tt
-			custom_effect_tooltip = USA_modify_new_business_deal_tt
-			add_to_variable = { USA_nbd_ic        = 0.20  tooltip = production_speed_industrial_complex_factor_tt }
-			add_to_variable = { USA_nbd_consumer  = 0.10  tooltip = consumer_goods_factor_tt }
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			effect_tooltip = {
+				add_to_variable = { USA_we_ic_speed = 0.20  tooltip = production_speed_industrial_complex_factor_tt }
+				add_to_variable = { USA_we_consumer = 0.10  tooltip = consumer_goods_factor_tt }
+			}
+			hidden_effect = {
+				if = {
+					limit = { has_country_flag = USA_eco_nbd }
+					add_to_variable = { USA_we_ic_speed = 0.20 }
+					add_to_variable = { USA_we_consumer = 0.10 }
+					add_to_variable = { USA_nbd_ic = 0.20 }
+					add_to_variable = { USA_nbd_consumer = 0.10 }
+				}
+			}
 		}
 	}
 
@@ -3828,11 +3908,7 @@ focus_tree = {
 		}
 		prerequisite = { focus = USA_dennounce_the_nye_comitee  }
 		completion_reward = {
-			remove_ideas = USA_new_deal
-			custom_effect_tooltip = generic_skip_one_line_tt
-			add_dynamic_modifier = {
-				modifier = USA_new_business_deal
-			}
+			USA_grant_new_business_deal = yes
 			
 		}
 	}
@@ -3848,24 +3924,9 @@ focus_tree = {
 			FOCUS_FILTER_POLITICAL
 		}
 		prerequisite = { focus = USA_cancel_deficit_spending  }
-		available = {
-			OR = {
-				NOT = { has_country_flag = USA_tva_cooldown }
-				has_country_flag = USA_tva_active_selloff
-			}
-		}
-		select_effect = {
-			# Start the shared TVA cooldown the moment work begins, so a queued
-			# sibling TVA focus can't slip through the instant this one completes.
-			set_country_flag = { flag = USA_tva_cooldown days = 90 }
-			set_country_flag = USA_tva_active_selloff
-		}
 		completion_reward = {
-			clr_country_flag = USA_tva_active_selloff # end the in-progress exemption
-			custom_effect_tooltip = USA_modify_great_depression_tt
+			custom_effect_tooltip = USA_modify_war_economy_tt
 			USA_ease_depression = yes
-			set_country_flag = { flag = USA_tva_cooldown days = 90 }
-			custom_effect_tooltip = USA_tva_cooldown_tt
 		}
 	}
 
@@ -3992,24 +4053,9 @@ focus_tree = {
 		prerequisite = { focus = USA_force_a_merge_between_tva_and_kaiser  }
 		prerequisite = { focus = USA_appoint_dupont_to_the_tva  }
 		prerequisite = { focus = USA_sell_off_government_control_of_the_tva  }
-		available = {
-			OR = {
-				NOT = { has_country_flag = USA_tva_cooldown }
-				has_country_flag = USA_tva_active_utilise
-			}
-		}
-		select_effect = {
-			# Start the shared TVA cooldown the moment work begins, so a queued
-			# sibling TVA focus can't slip through the instant this one completes.
-			set_country_flag = { flag = USA_tva_cooldown days = 90 }
-			set_country_flag = USA_tva_active_utilise
-		}
 		completion_reward = {
-			clr_country_flag = USA_tva_active_utilise # end the in-progress exemption
-			custom_effect_tooltip = USA_modify_great_depression_tt
+			custom_effect_tooltip = USA_modify_war_economy_tt
 			USA_ease_depression = yes
-			set_country_flag = { flag = USA_tva_cooldown days = 90 }
-			custom_effect_tooltip = USA_tva_cooldown_tt
 		}
 	}
 
@@ -4025,7 +4071,7 @@ focus_tree = {
 		}
 		prerequisite = { focus = USA_give_north_american_aviation_military_contracts }
 		completion_reward = {
-			custom_effect_tooltip = USA_modify_great_depression_tt
+			custom_effect_tooltip = USA_modify_war_economy_tt
 			USA_ease_depression = yes
 		}
 	}
@@ -4139,7 +4185,15 @@ focus_tree = {
 		prerequisite = { focus = USA_preventthebonusarmy  focus = USA_contracts_towards_big_gas  } prerequisite = { focus = USA_chrysler_sponsored_roadways  } prerequisite = { focus = USA_utilise_tva_profits  }
 		completion_reward = {
 			hidden_effect = { USA_remove_new_business_deal = yes }
-			add_ideas = USA_domestic_economy_growth_achieved
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_build_speed = 0.15 tooltip = production_speed_buildings_factor_tt }
+			add_to_variable = { USA_we_stab_factor = 0.20 tooltip = stability_factor_tt }
+			add_to_variable = { USA_we_ws_factor = 0.15 tooltip = war_support_factor_tt }
+			add_to_variable = { USA_we_consumer = -0.15 tooltip = consumer_goods_factor_tt }
+			hidden_effect = {
+				set_country_flag = USA_eco_domestic_economy_growth_achieved
+				force_update_dynamic_modifier = yes
+			}
 		}
 	}
 
@@ -4155,7 +4209,14 @@ focus_tree = {
 		}
 		prerequisite = { focus = USA_new_cheque_for_a_new_deal  }
 		completion_reward = {
-			add_ideas = USA_ccc
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_build_speed = 0.15 tooltip = production_speed_buildings_factor_tt }
+			add_to_variable = { USA_we_local_slots = 0.15 tooltip = local_building_slots_factor_tt }
+			add_to_variable = { USA_we_resources = 0.10 tooltip = local_resources_factor_tt }
+			hidden_effect = {
+				set_country_flag = USA_eco_ccc
+				force_update_dynamic_modifier = yes
+			}
 		}
 	}
 
@@ -4171,7 +4232,13 @@ focus_tree = {
 		}
 		prerequisite = { focus = USA_wilkiebreaksthestreak  }
 		completion_reward = {
-			add_ideas = USA_backed_by_big_business
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_stab_factor = -0.10 tooltip = stability_factor_tt }
+			add_to_variable = { USA_we_consumer = -0.25 tooltip = consumer_goods_factor_tt }
+			hidden_effect = {
+				set_country_flag = USA_eco_backed_by_big_business
+				force_update_dynamic_modifier = yes
+			}
 		}
 	}
 
@@ -4418,7 +4485,7 @@ focus_tree = {
 		prerequisite = { focus = USA_december71941adatewhichwillliveininfamy  }
 
 		completion_reward = {
-			remove_dynamic_modifier = { modifier = USA_great_depression }
+			USA_end_great_depression = yes
 			custom_effect_tooltip = USA_modify_war_economy_tt
 			add_to_variable = { USA_we_cg_expected = -0.025 tooltip = consumer_goods_expected_value_tt }
 		}
@@ -4544,7 +4611,13 @@ focus_tree = {
 		}
 		prerequisite = { focus = USA_continued_tax_breaks_for_big_business  } prerequisite = { focus = USA_total_peacetime_support_for_the_allies  }
 		completion_reward = {
-			add_ideas = USA_cio_union_backing
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_max_eff = 0.10 tooltip = production_factory_max_efficiency_factor_tt }
+			add_to_variable = { USA_we_start_eff = 0.10 tooltip = production_factory_start_efficiency_factor_tt }
+			hidden_effect = {
+				set_country_flag = USA_eco_cio_union_backing
+				force_update_dynamic_modifier = yes
+			}
 		}
 	}
 
