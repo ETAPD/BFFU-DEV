@@ -1042,14 +1042,26 @@ country_event = {
 	option = {
 		# Side with the engineers — industrial efficiency and naval output
 		name = usa.307.a
-		add_ideas = USA_cwa_engineers_spirit
+		custom_effect_tooltip = USA_modify_war_economy_tt
+		add_to_variable = { USA_we_consumer = -0.075 tooltip = consumer_goods_factor_tt }
+		add_to_variable = { USA_we_dock_output = 0.075 tooltip = industrial_capacity_dockyard_tt }
+		hidden_effect = {
+			set_country_flag = USA_eco_cwa_engineers
+			force_update_dynamic_modifier = yes
+		}
 		ai_chance = { factor = 50 }
 	}
 
 	option = {
 		# Side with the social workers — factory output and national morale
 		name = usa.307.b
-		add_ideas = USA_cwa_social_workers_spirit
+		custom_effect_tooltip = USA_modify_war_economy_tt
+		add_to_variable = { USA_we_output = 0.05 tooltip = industrial_capacity_factory_tt }
+		add_to_variable = { USA_we_stab_factor = 0.05 tooltip = stability_factor_tt }
+		hidden_effect = {
+			set_country_flag = USA_eco_cwa_social_workers
+			force_update_dynamic_modifier = yes
+		}
 		ai_chance = { factor = 50 }
 	}
 }
@@ -1166,12 +1178,17 @@ country_event = {
 
 	trigger = {
 		original_tag = USA
-		has_idea = USA_backed_by_big_business
+		has_country_flag = USA_eco_backed_by_big_business
 		has_war = yes
 	}
 
 	immediate = {
-		remove_ideas = USA_backed_by_big_business
+		hidden_effect = {
+			subtract_from_variable = { USA_we_stab_factor = -0.10 }
+			subtract_from_variable = { USA_we_consumer = -0.25 }
+			clr_country_flag = USA_eco_backed_by_big_business
+			force_update_dynamic_modifier = yes
+		}
 	}
 }
 
