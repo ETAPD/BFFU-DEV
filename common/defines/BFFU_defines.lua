@@ -1024,6 +1024,8 @@ NDefines.NFactions.FACTION_MANPOWER_RECIEVE_CONTRIBUTION_SCALAR = 0.2 -- a scala
 NDefines.NFactions.FACTION_INFLUENCE_SCIENTIST_CONTRIBUTION_VALUE = 1 --how much contribution one scientists gives to you if it is working for somebody else.
 NDefines.NFactions.MAX_FACTION_THEATERS = 2
 NDefines.NFactions.FACTION_UNLOCK_COMMANDER_COST = 0
+NDefines.NFactions.ASSIGN_FACILITY_TO_FACTION_INITIATIVE_COST = 0		--The initiative cost of assigning a facility to a faction
+
 
 NDefines.NDoctrines.MASTERY_BANK_CONVERSION_RATE = 0.8 				-- The rate at which mastery gained when a track is finished or empty is "banked"
 NDefines.NDoctrines.MAX_MONTHLY_MASTERY_GAIN = 50
