@@ -85,6 +85,50 @@ debug_decisions = {
 #Category only allowed for GER
 GER_mefo_bills_category = {
 
+	GER_autobahn_construction_mission = { #Expand the Reichsautobahn: one route state every 60 days (picked by germany_mefo_bills.25)
+		icon = GFX_decision_generic_construction
+		priority = 199
+
+		allowed = {
+			original_tag = GER
+		}
+		activation = {
+			has_country_flag = GER_autobahn_building
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = {
+			NOT = { has_country_flag = GER_autobahn_building }
+		}
+		days_mission_timeout = 60
+		fire_only_once = no
+		is_good = yes
+
+		timeout_effect = {
+			clr_country_flag = GER_autobahn_building
+			var:GER_autobahn_state = {
+				if = {
+					limit = { state_is_fully_controlled_by_ROOT_or_subject = yes }
+					set_state_flag = GER_autobahn_expanded
+					if = {
+						limit = { infrastructure < 9 }
+						add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+					}
+					else_if = {
+						limit = { infrastructure < 10 }
+						add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+					}
+				}
+			}
+			hidden_effect = { country_event = { id = germany_mefo_bills.25 hours = 1 } } #next state
+		}
+
+		ai_will_do = {
+			base = 0
+		}
+	}
+
 	GER_refresh_autarky_overview = {
 		icon = generic_industry
 
@@ -409,6 +453,7 @@ GER_mefo_bills_category = {
 					any_owned_state = {
 						has_resources_amount = { resource = oil amount > 0 }
 						NOT = { has_resources_rights = { receiver = GER resources = { oil } } }
+						NOT = { has_state_flag = GER_axis_oil_rights_tried }
 					}
 				}
 			}
@@ -425,7 +470,9 @@ GER_mefo_bills_category = {
 						limit = {
 							has_resources_amount = { resource = oil amount > 0 }
 							NOT = { has_resources_rights = { receiver = GER resources = { oil } } }
+							NOT = { has_state_flag = GER_axis_oil_rights_tried }
 						}
+						set_state_flag = { flag = GER_axis_oil_rights_tried days = 90 }
 						OWNER = {
 							give_resource_rights = { receiver = ROOT state = PREV resources = { oil } }
 						}
@@ -449,17 +496,17 @@ GER_mefo_bills_category = {
 
 		available = {
 			FRA = { has_capitulated = yes }
-			has_manpower > 700000
+			has_manpower > 1500000
 		}
 
-		days_remove = 210
+		days_remove = 180
 
 		modifier = {
-			industrial_capacity_factory = -0.1067
+			industrial_capacity_factory = -0.15
 		}
 
 		complete_effect = {
-			add_manpower = -700000
+			add_manpower = -1500000
 		}
 
 		remove_effect = {
@@ -3473,6 +3520,38 @@ GER_reichskommissariats = {
 # The Generic Political Actions Menu/Category
 political_actions = {
 
+	# Flag choice: the German player can switch between the historical flag and the old one.
+	GER_use_classic_flag = {
+		icon = GFX_decision_generic_GER_flag
+		allowed = { original_tag = GER }
+		visible = {
+			NOT = { has_game_rule = { rule = vanilla_german_flag_rule option = ENABLED } }
+			has_government = fascism
+			NOT = { has_cosmetic_tag = GER_classic_flag }
+			NOT = { has_cosmetic_tag = GER_greater_german_reich }
+			NOT = { has_cosmetic_tag = GER_strasserite_state }
+		}
+		cost = 0
+		ai_will_do = { factor = 0 }
+		complete_effect = {
+			set_cosmetic_tag = GER_classic_flag
+		}
+	}
+
+	GER_use_historical_flag = {
+		icon = GFX_decision_generic_GER_flag
+		allowed = { original_tag = GER }
+		visible = {
+			NOT = { has_game_rule = { rule = vanilla_german_flag_rule option = ENABLED } }
+			has_cosmetic_tag = GER_classic_flag
+		}
+		cost = 0
+		ai_will_do = { factor = 0 }
+		complete_effect = {
+			drop_cosmetic_tag = yes
+		}
+	}
+
 	# The Shield of Democracy 
 	# Reinstate Wilhelm IV into the line of succession
 	reinstate_wilhelm_iv_succession_rights = {
@@ -5863,7 +5942,7 @@ GER_share_tanks = {
 
 		allowed = {
 			OR = {
-				tag = ROM tag = SPR tag = HUN tag = BUL tag = FIN tag = ITA tag = YUG tag = JAP tag = MAN tag = SIA tag = SLO
+				tag = ROM tag = SPR tag = HUN tag = BUL tag = FIN tag = ITA tag = YUG tag = JAP tag = MAN tag = SIA tag = SLO tag = CZE
 			}
 		}
 
@@ -5910,7 +5989,7 @@ GER_share_tanks = {
 
 		allowed = {
 			OR = {
-				tag = ROM tag = SPR tag = HUN tag = BUL tag = FIN tag = ITA tag = YUG tag = JAP tag = MAN tag = SIA tag = SLO
+				tag = ROM tag = SPR tag = HUN tag = BUL tag = FIN tag = ITA tag = YUG tag = JAP tag = MAN tag = SIA tag = SLO tag = CZE
 			}
 		}
 
@@ -5957,7 +6036,7 @@ GER_share_tanks = {
 
 		allowed = {
 			OR = {
-				tag = ROM tag = SPR tag = HUN tag = BUL tag = FIN tag = ITA tag = YUG tag = JAP tag = MAN tag = SIA tag = SLO
+				tag = ROM tag = SPR tag = HUN tag = BUL tag = FIN tag = ITA tag = YUG tag = JAP tag = MAN tag = SIA tag = SLO tag = CZE
 			}
 		}
 
@@ -5990,8 +6069,8 @@ GER_share_tanks = {
 				ROOT = {
 					set_technology = {
 						ger_p4_tank_1 = 1  # Second Wave Upgrade
-						ger_p4_turret_1 = 1  # Panzer IV Ausf. F2 turret comes with the tank
 						ger_p3_tank_1 = 1
+						ger_p3_tank_e = 1
 					}
 				}
 			}
@@ -6006,7 +6085,7 @@ GER_share_tanks = {
 		
 		allowed = {
 			OR = {
-				tag = ROM tag = SPR tag = HUN tag = BUL tag = FIN tag = ITA tag = YUG tag = JAP tag = MAN tag = SIA tag = SLO
+				tag = ROM tag = SPR tag = HUN tag = BUL tag = FIN tag = ITA tag = YUG tag = JAP tag = MAN tag = SIA tag = SLO tag = CZE
 			}
 		}
 
@@ -6054,7 +6133,7 @@ GER_share_tanks = {
 		
 		allowed = {
 			OR = {
-				tag = ROM tag = SPR tag = HUN tag = BUL tag = FIN  tag = ITA tag = YUG tag = JAP tag = MAN tag = SIA tag = SLO
+				tag = ROM tag = SPR tag = HUN tag = BUL tag = FIN  tag = ITA tag = YUG tag = JAP tag = MAN tag = SIA tag = SLO tag = CZE
 			}
 		}
 
@@ -6101,7 +6180,7 @@ GER_share_tanks = {
 		
 		allowed = {
 			OR = {
-				tag = ROM tag = SPR tag = HUN tag = BUL tag = FIN  tag = ITA tag = YUG tag = JAP tag = MAN tag = SIA tag = SLO
+				tag = ROM tag = SPR tag = HUN tag = BUL tag = FIN  tag = ITA tag = YUG tag = JAP tag = MAN tag = SIA tag = SLO tag = CZE
 			}
 		}
 
@@ -7147,10 +7226,11 @@ GER_foreign_policy_category = {
 
 		cost = 0
 		fire_only_once = yes
-		days_remove = 30
+		days_remove = 70
 
 		remove_effect = {
 			hidden_effect = { complete_national_focus = GER_demand_sudetenland }
+			hidden_effect = { country_event = { id = germany.2111 days = 1 } }
 			if = {
 				limit = {
 					OR = {
@@ -7320,7 +7400,7 @@ GER_foreign_policy_category = {
 						limit = {
 							NOT = { ROM = { is_in_faction_with = GER } }
 							ROM = { is_ai = no }
-							NOT = { ROM = { has_completed_focus = ROM_carol_rises } } # to fight bess war
+							ROM = { has_completed_focus = ROM_codreanu_rises } # to fight bess war
 						}
 						GER = {
 							add_to_faction = ROM
@@ -7474,6 +7554,12 @@ GER_foreign_policy_category = {
 
 		remove_effect = {
 			hidden_effect = { complete_national_focus = GER_fate_of_czechoslovakia }
+			# Special forces equipment Germany used to start with
+			add_equipment_to_stockpile = {
+				type = sf_equipment_0
+				amount = 1500
+				producer = GER
+			}
 			if = {
 				limit = {
 					NOT = { country_exists = CZE }
@@ -8242,19 +8328,7 @@ GER_foreign_policy_category = {
 		}
 
 		available = {
-			has_completed_focus = GER_operation_weserubung
-			if = {
-				limit = {
-					NOT = {
-						HOL = { OR = { exists = no has_war_with = GER } }
-						BEL = { OR = { exists = no has_war_with = GER } }
-					}
-				}
-				custom_trigger_tooltip = {
-					tooltip = GER_weser_start_tt
-					has_country_flag = { flag = GER_weser_start days > 15 }
-				}
-			}
+			has_completed_focus = GER_danzig_or_war
 		}
 
 		cost = 0
@@ -8384,6 +8458,157 @@ GER_foreign_policy_category = {
 		}
 	}
 
+	GER_fp_unternehmen_marita = {
+		icon = generic_military
+
+		allowed = { original_tag = GER }
+
+		visible = {
+			NOT = { has_country_flag = GER_marita_done }
+		}
+
+		available = {
+			has_completed_focus = GER_danzig_or_war
+		}
+
+		cost = 0
+		fire_only_once = yes
+
+		complete_effect = {
+			set_country_flag = GER_marita_done
+			if = {
+				limit = {
+					OR = {
+						NOT = { country_exists = GRE }
+						has_war_with = GRE
+						GRE = { is_in_faction_with = ROOT }
+					}
+				}
+				custom_effect_tooltip = GER_fp_resolved_tt
+			}
+			else = {
+				custom_effect_tooltip = GER_marita_tt
+				if = {
+					limit = {
+						country_exists = ITA
+						NOT = { ITA = { is_in_faction_with = GER } }
+					}
+					set_country_flag = GER_marita_italy_absent
+					custom_effect_tooltip = GER_marita_italy_share_tt
+				}
+				add_named_threat = { threat = 3 name = GER_fp_unternehmen_marita }
+				declare_war_on = {
+					target = GRE
+					type = annex_everything
+				}
+
+				# Axis allies join in staggered steps, not all on this tick
+				hidden_effect = {
+					if = {
+						limit = { ITA = { is_in_faction_with = GER } }
+						ITA = { country_event = { id = germany.909 hours = 2 } }
+					}
+					if = {
+						limit = { BUL = { is_in_faction_with = GER } }
+						BUL = { country_event = { id = germany.909 hours = 4 } }
+					}
+				}
+			}
+		}
+
+		ai_will_do = {
+			factor = 10
+			modifier = {
+				factor = 0
+				OR = {
+					has_government = democratic
+					has_government = communism
+				}
+			}
+		}
+	}
+
+	GER_fp_directive_25 = {
+		icon = generic_military
+
+		allowed = { original_tag = GER }
+
+		visible = {
+			NOT = { has_country_flag = GER_directive_25_done }
+		}
+
+		available = {
+			has_completed_focus = GER_danzig_or_war
+			if = {
+				limit = {
+					country_exists = YUG
+					NOT = { has_war_with = YUG }
+					NOT = { YUG = { is_in_faction_with = ROOT } }
+				}
+				custom_trigger_tooltip = {
+					tooltip = GER_fp_directive_25_ai_tt
+					YUG = { is_ai = yes }
+				}
+			}
+		}
+
+		cost = 0
+		fire_only_once = yes
+
+		complete_effect = {
+			set_country_flag = GER_directive_25_done
+			if = {
+				limit = {
+					OR = {
+						NOT = { country_exists = YUG }
+						has_war_with = YUG
+						YUG = { is_in_faction_with = ROOT }
+					}
+				}
+				custom_effect_tooltip = GER_fp_resolved_tt
+			}
+			else = {
+				custom_effect_tooltip = GER_directive_25_tt
+				add_named_threat = { threat = 3 name = GER_fp_directive_25 }
+				declare_war_on = {
+					target = YUG
+					type = annex_everything
+				}
+
+				# Axis allies join in staggered steps, not all on this tick
+				hidden_effect = {
+					if = {
+						limit = { ITA = { is_in_faction_with = GER } }
+						ITA = { country_event = { id = germany.910 hours = 2 } }
+					}
+					if = {
+						limit = { HUN = { is_in_faction_with = GER } }
+						HUN = { country_event = { id = germany.910 hours = 4 } }
+					}
+					if = {
+						limit = { BUL = { is_in_faction_with = GER } }
+						BUL = { country_event = { id = germany.910 hours = 6 } }
+					}
+					if = {
+						limit = { ROM = { is_in_faction_with = GER } }
+						ROM = { country_event = { id = germany.910 hours = 8 } }
+					}
+				}
+			}
+		}
+
+		ai_will_do = {
+			factor = 10
+			modifier = {
+				factor = 0
+				OR = {
+					has_government = democratic
+					has_government = communism
+				}
+			}
+		}
+	}
+
 	GER_fp_second_vienna_award = {
 		icon = generic_political_discourse
 
@@ -8498,6 +8723,22 @@ GER_foreign_policy_category = {
 					add_timed_idea = {
 						idea = GER_barbarossa
 						days = 150
+					}
+					hidden_effect = {
+						every_country = {
+							limit = {
+								is_in_faction_with = ROOT
+								is_major = no
+								OR = {
+									has_war_with = SOV
+									tag = HUN
+									tag = ROM
+									tag = BUL
+									tag = YUG
+								}
+							}
+							add_timed_idea = { idea = BFFU_axis_eastern_offensive_supply days = 150 }
+						}
 					}
 					SOV = {
 						add_timed_idea = {

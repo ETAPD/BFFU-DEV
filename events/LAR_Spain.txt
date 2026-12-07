@@ -69,6 +69,72 @@ country_event = {
 	}
 }
 
+# German Technical Mission: license the Panzer III or the Panzer IV line
+country_event = {
+	id = lar_spain.670
+	title = lar_spain.670.t
+	desc = lar_spain.670.desc
+	picture = GFX_report_event_tank_factory
+
+	is_triggered_only = yes
+
+	fire_only_once = yes
+
+	# Panzer III line: Ausf. E now, Ausf. J once Germany has it
+	option = {
+		name = lar_spain.670.a
+		ai_chance = { base = 50 }
+		set_country_flag = SPA_panzer_iii_line
+		set_technology = {
+			ger_p3_tank_1 = 1
+			ger_p3_tank_e = 1
+		}
+		if = {
+			limit = {
+				country_exists = GER
+				GER = { has_tech = ger_p3_tank_g }
+			}
+			set_technology = {
+				ger_p3_tank_g = 1
+			}
+		}
+		else = {
+			custom_effect_tooltip = SPA_panzer_iii_line_tt
+		}
+	}
+
+	# Panzer IV line: Panzer IV now, plus whichever refit Germany picks
+	option = {
+		name = lar_spain.670.b
+		ai_chance = { base = 50 }
+		set_country_flag = SPA_panzer_iv_line
+		set_technology = {
+			ger_p4_tank_1 = 1
+		}
+		if = {
+			limit = {
+				country_exists = GER
+				GER = { has_tech = ger_p4_turret_1 }
+			}
+			set_technology = {
+				ger_p4_turret_1 = 1
+			}
+		}
+		else_if = {
+			limit = {
+				country_exists = GER
+				GER = { has_tech = ger_p4_tank_h }
+			}
+			set_technology = {
+				ger_p4_tank_h = 1
+			}
+		}
+		else = {
+			custom_effect_tooltip = SPA_panzer_iv_line_tt
+		}
+	}
+}
+
 # Progressed to another stage in the Balance of power
 country_event = {
 	id = lar_spain.657 # Hopefully not used
@@ -2216,6 +2282,8 @@ country_event = {
 				add_timed_idea = { idea = SPR_death_before_surrender days = 900 }
 				add_ideas = SPR_disbanded_army_1
 				set_global_flag = spanish_civil_war
+				every_country = { limit = { OR = { tag = ENG tag = CAN tag = AST tag = SAF tag = NZL tag = RAJ tag = POL } } scw_update_allied_volunteers = yes } # Allied volunteer caps
+				GER = { scw_update_axis_volunteers = yes }
 				country_event = { id = lar_spain.6 days = 7 }
 				SPA = { country_event = { id = lar_spain.78 days = 7 random_days = 7 } } # Sanjurjo dies
 			}
@@ -2491,6 +2559,8 @@ country_event = {
 					}
 				}
 				set_global_flag = spanish_civil_war # Start civil war - used in many triggers
+				every_country = { limit = { OR = { tag = ENG tag = CAN tag = AST tag = SAF tag = NZL tag = RAJ tag = POL } } scw_update_allied_volunteers = yes } # Allied volunteer caps
+				GER = { scw_update_axis_volunteers = yes }
 				#country_event = { id = lar_spain.6 days = 7 } # SCW notification event for the player
 				country_event = { id = lar_spain.78 days = 7 random_days = 7 } # Sanjurjo dies
 				if = {
@@ -2564,10 +2634,25 @@ country_event = {
 								division = "division_template = \"División del Ejército de África\" start_experience_factor = 0.5" 
 								owner = SPR
 							}
+							create_unit = {
+								division = "division_template = \"División del Ejército de África\" start_experience_factor = 0.5" 
+								owner = SPR
+							}
+							create_unit = {
+								division = "division_template = \"División del Ejército de África\" start_experience_factor = 0.5" 
+								owner = SPR
+							}
 						}
 						if = {
 							limit = {
-								BUL = { is_ai = yes }
+								OR = {
+									BUL = { is_ai = yes }
+									BUL = { has_completed_focus = BUL_minigame_path }
+								}
+							}
+							create_unit = {
+								division = "division_template = \"División del Ejército de África\" start_experience_factor = 0.5" 
+								owner = SPR
 							}
 							create_unit = {
 								division = "division_template = \"División del Ejército de África\" start_experience_factor = 0.5" 

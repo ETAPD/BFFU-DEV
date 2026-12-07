@@ -16,6 +16,13 @@ country_event = {
 
 	immediate = {
 		set_politics = { ruling_party = democratic elections_allowed = no }
+		# Election Honeymoon (180 days): size set by the margin below, plus the voting blocs we secured
+		set_variable = { USA_hm_pp = 0 }
+		set_variable = { USA_hm_stab = 0 }
+		set_variable = { USA_hm_ws = 0 }
+		set_variable = { USA_hm_output = 0 }
+		set_variable = { USA_hm_build = 0 }
+		set_variable = { USA_hm_cg = 0 }
 		# The polling bar is the source of truth: cursor clearly on the Landon (right)
 		# side wins it for him, otherwise Roosevelt holds. The campaign minigame uses
 		# swings of 0.04-0.24, so the bar CAN land on exactly 0 (and float noise can
@@ -28,20 +35,29 @@ country_event = {
 				if = {
 					limit = { power_balance_value = { id = USA_1936_election_bop value > 0.7 } }
 					set_country_flag = USA_we_mandate_lan_3
-					add_to_variable = { USA_we_stab_factor = 0.08 }
-					add_to_variable = { USA_we_ws_factor = 0.03 }
-					add_to_variable = { USA_we_output = 0.06 }
-					add_political_power = 60
+					add_to_variable = { USA_hm_output = 0.12 }
+					add_to_variable = { USA_hm_stab = 0.1 }
+					add_to_variable = { USA_hm_ws = 0.05 }
+					add_to_variable = { USA_hm_build = 0.1 }
+					add_to_variable = { USA_we_stab_factor = 0.10 }
+					add_to_variable = { USA_we_ws_factor = 0.05 }
+					add_to_variable = { USA_we_output = 0.08 }
+					add_political_power = 100
 				}
 				else_if = {
 					limit = { power_balance_value = { id = USA_1936_election_bop value > 0.4 } }
 					set_country_flag = USA_we_mandate_lan_2
-					add_to_variable = { USA_we_stab_factor = 0.05 }
-					add_to_variable = { USA_we_output = 0.04 }
-					add_political_power = 30
+					add_to_variable = { USA_hm_output = 0.08 }
+					add_to_variable = { USA_hm_stab = 0.06 }
+					add_to_variable = { USA_hm_build = 0.05 }
+					add_to_variable = { USA_we_stab_factor = 0.06 }
+					add_to_variable = { USA_we_output = 0.05 }
+					add_political_power = 50
 				}
 				else = {
 					set_country_flag = USA_we_mandate_lan_1
+					add_to_variable = { USA_hm_output = 0.04 }
+					add_to_variable = { USA_hm_stab = 0.03 }
 					add_to_variable = { USA_we_stab_factor = 0.03 }
 					add_to_variable = { USA_we_output = 0.02 }
 				}
@@ -55,20 +71,29 @@ country_event = {
 				if = {
 					limit = { power_balance_value = { id = USA_1936_election_bop value < -0.7 } }
 					set_country_flag = USA_we_mandate_fdr_3
-					add_to_variable = { USA_we_stab_factor = 0.08 }
-					add_to_variable = { USA_we_pp_gain = 0.15 }
-					add_to_variable = { USA_we_ws_factor = 0.03 }
-					add_political_power = 60
+					add_to_variable = { USA_hm_pp = 0.5 }
+					add_to_variable = { USA_hm_stab = 0.1 }
+					add_to_variable = { USA_hm_ws = 0.05 }
+					add_to_variable = { USA_hm_output = 0.03 }
+					add_to_variable = { USA_we_stab_factor = 0.10 }
+					add_to_variable = { USA_we_pp_gain = 0.20 }
+					add_to_variable = { USA_we_ws_factor = 0.05 }
+					add_political_power = 100
 				}
 				else_if = {
 					limit = { power_balance_value = { id = USA_1936_election_bop value < -0.4 } }
 					set_country_flag = USA_we_mandate_fdr_2
-					add_to_variable = { USA_we_stab_factor = 0.05 }
-					add_to_variable = { USA_we_pp_gain = 0.1 }
-					add_political_power = 30
+					add_to_variable = { USA_hm_pp = 0.3 }
+					add_to_variable = { USA_hm_stab = 0.06 }
+					add_to_variable = { USA_hm_ws = 0.03 }
+					add_to_variable = { USA_we_stab_factor = 0.06 }
+					add_to_variable = { USA_we_pp_gain = 0.12 }
+					add_political_power = 50
 				}
 				else = {
 					set_country_flag = USA_we_mandate_fdr_1
+					add_to_variable = { USA_hm_pp = 0.15 }
+					add_to_variable = { USA_hm_stab = 0.03 }
 					add_to_variable = { USA_we_stab_factor = 0.03 }
 					add_to_variable = { USA_we_pp_gain = 0.05 }
 				}
@@ -76,6 +101,51 @@ country_event = {
 				country_event = { id = usa.231 days = 730 }
 			}
 			complete_national_focus = USA_on_the_shoulder_of_giants
+		}
+		# Absentee Candidate: fewer than 4 campaign stops made -> no margin honeymoon, a 180-day penalty instead
+		if = {
+			limit = { check_variable = { USA_camp_stops_done < 4 } }
+			set_variable = { USA_hm_pp = 0 }
+			set_variable = { USA_hm_stab = 0 }
+			set_variable = { USA_hm_ws = 0 }
+			set_variable = { USA_hm_output = 0 }
+			set_variable = { USA_hm_build = 0 }
+			set_variable = { USA_hm_cg = 0 }
+			add_dynamic_modifier = { modifier = USA_election_absentee days = 180 }
+		}
+		# voting blocs secured during the campaign add to the honeymoon
+		if = {
+			limit = { has_country_flag = USA_campaign_bloc_labor }
+			add_to_variable = { USA_hm_output = 0.03 }
+			add_to_variable = { USA_hm_cg = 0.02 }
+		}
+		if = {
+			limit = { has_country_flag = USA_campaign_bloc_business }
+			add_to_variable = { USA_hm_build = 0.05 }
+			add_to_variable = { USA_hm_stab = -0.02 }
+		}
+		if = {
+			limit = { has_country_flag = USA_campaign_bloc_farm }
+			add_to_variable = { USA_hm_stab = 0.03 }
+			add_to_variable = { USA_hm_pp = 0.05 }
+		}
+		if = {
+			limit = { has_country_flag = USA_campaign_bloc_south }
+			add_to_variable = { USA_hm_pp = 0.1 }
+			add_to_variable = { USA_hm_ws = 0.02 }
+		}
+		# an absentee candidate only gets a honeymoon from the voting blocs secured
+		if = {
+			limit = {
+				OR = {
+					check_variable = { USA_camp_stops_done > 3 }
+					has_country_flag = USA_campaign_bloc_labor
+					has_country_flag = USA_campaign_bloc_business
+					has_country_flag = USA_campaign_bloc_farm
+					has_country_flag = USA_campaign_bloc_south
+				}
+			}
+			add_dynamic_modifier = { modifier = USA_election_honeymoon days = 180 }
 		}
 		remove_power_balance = { id = USA_1936_election_bop }
 	}
@@ -397,6 +467,20 @@ country_event = {
 	}
 
 	option = { name = usa.207.a }
+}
+
+# Event 209: Ohio River Flood Forecast (opened from the Operations decision USA_ohio_flood_forecast; information only)
+country_event = {
+	id = usa.209
+	title = usa.209.t
+	desc = usa.209.d
+	picture = GFX_usa_ohio_flood_map
+
+	is_triggered_only = yes
+
+	option = {
+		name = usa.209.a
+	}
 }
 
 # Event 208: Floods Hit Ohio
@@ -761,25 +845,28 @@ country_event = {
 		ai_chance = { factor = 50 }
 		add_political_power = -100
 		army_experience = -50
-		random_army_leader = {
-			save_global_event_target_as = lm_promoted_general
-			random_list = {
-				25 = { add_attack = 1    ROOT = { set_country_flag = lm_pip1_atk } }
-				25 = { add_defense = 1   ROOT = { set_country_flag = lm_pip1_def } }
-				25 = { add_planning = 1  ROOT = { set_country_flag = lm_pip1_pln } }
-				25 = { add_logistics = 1 ROOT = { set_country_flag = lm_pip1_log } }
-			}
-			random_list = {
-				25 = { add_attack = 1    ROOT = { set_country_flag = lm_pip2_atk } }
-				25 = { add_defense = 1   ROOT = { set_country_flag = lm_pip2_def } }
-				25 = { add_planning = 1  ROOT = { set_country_flag = lm_pip2_pln } }
-				25 = { add_logistics = 1 ROOT = { set_country_flag = lm_pip2_log } }
-			}
-			random_list = {
-				25 = { add_attack = 1    ROOT = { set_country_flag = lm_pip3_atk } }
-				25 = { add_defense = 1   ROOT = { set_country_flag = lm_pip3_def } }
-				25 = { add_planning = 1  ROOT = { set_country_flag = lm_pip3_pln } }
-				25 = { add_logistics = 1 ROOT = { set_country_flag = lm_pip3_log } }
+		custom_effect_tooltip = lm_random_general_skills_tt
+		hidden_effect = {
+			random_army_leader = {
+				save_global_event_target_as = lm_promoted_general
+				random_list = {
+					25 = { add_attack = 1    ROOT = { set_country_flag = lm_pip1_atk } }
+					25 = { add_defense = 1   ROOT = { set_country_flag = lm_pip1_def } }
+					25 = { add_planning = 1  ROOT = { set_country_flag = lm_pip1_pln } }
+					25 = { add_logistics = 1 ROOT = { set_country_flag = lm_pip1_log } }
+				}
+				random_list = {
+					25 = { add_attack = 1    ROOT = { set_country_flag = lm_pip2_atk } }
+					25 = { add_defense = 1   ROOT = { set_country_flag = lm_pip2_def } }
+					25 = { add_planning = 1  ROOT = { set_country_flag = lm_pip2_pln } }
+					25 = { add_logistics = 1 ROOT = { set_country_flag = lm_pip2_log } }
+				}
+				random_list = {
+					25 = { add_attack = 1    ROOT = { set_country_flag = lm_pip3_atk } }
+					25 = { add_defense = 1   ROOT = { set_country_flag = lm_pip3_def } }
+					25 = { add_planning = 1  ROOT = { set_country_flag = lm_pip3_pln } }
+					25 = { add_logistics = 1 ROOT = { set_country_flag = lm_pip3_log } }
+				}
 			}
 		}
 		country_event = { id = usa.403 days = 0 }
@@ -809,25 +896,28 @@ country_event = {
 		ai_chance = { factor = 50 }
 		add_political_power = -100
 		army_experience = -50
-		random_army_leader = {
-			save_global_event_target_as = lm_promoted_general
-			random_list = {
-				25 = { add_attack = 1    ROOT = { set_country_flag = lm_pip1_atk } }
-				25 = { add_defense = 1   ROOT = { set_country_flag = lm_pip1_def } }
-				25 = { add_planning = 1  ROOT = { set_country_flag = lm_pip1_pln } }
-				25 = { add_logistics = 1 ROOT = { set_country_flag = lm_pip1_log } }
-			}
-			random_list = {
-				25 = { add_attack = 1    ROOT = { set_country_flag = lm_pip2_atk } }
-				25 = { add_defense = 1   ROOT = { set_country_flag = lm_pip2_def } }
-				25 = { add_planning = 1  ROOT = { set_country_flag = lm_pip2_pln } }
-				25 = { add_logistics = 1 ROOT = { set_country_flag = lm_pip2_log } }
-			}
-			random_list = {
-				25 = { add_attack = 1    ROOT = { set_country_flag = lm_pip3_atk } }
-				25 = { add_defense = 1   ROOT = { set_country_flag = lm_pip3_def } }
-				25 = { add_planning = 1  ROOT = { set_country_flag = lm_pip3_pln } }
-				25 = { add_logistics = 1 ROOT = { set_country_flag = lm_pip3_log } }
+		custom_effect_tooltip = lm_random_general_skills_tt
+		hidden_effect = {
+			random_army_leader = {
+				save_global_event_target_as = lm_promoted_general
+				random_list = {
+					25 = { add_attack = 1    ROOT = { set_country_flag = lm_pip1_atk } }
+					25 = { add_defense = 1   ROOT = { set_country_flag = lm_pip1_def } }
+					25 = { add_planning = 1  ROOT = { set_country_flag = lm_pip1_pln } }
+					25 = { add_logistics = 1 ROOT = { set_country_flag = lm_pip1_log } }
+				}
+				random_list = {
+					25 = { add_attack = 1    ROOT = { set_country_flag = lm_pip2_atk } }
+					25 = { add_defense = 1   ROOT = { set_country_flag = lm_pip2_def } }
+					25 = { add_planning = 1  ROOT = { set_country_flag = lm_pip2_pln } }
+					25 = { add_logistics = 1 ROOT = { set_country_flag = lm_pip2_log } }
+				}
+				random_list = {
+					25 = { add_attack = 1    ROOT = { set_country_flag = lm_pip3_atk } }
+					25 = { add_defense = 1   ROOT = { set_country_flag = lm_pip3_def } }
+					25 = { add_planning = 1  ROOT = { set_country_flag = lm_pip3_pln } }
+					25 = { add_logistics = 1 ROOT = { set_country_flag = lm_pip3_log } }
+				}
 			}
 		}
 		country_event = { id = usa.403 days = 0 }
@@ -866,6 +956,7 @@ country_event = {
 
 	option = {
 		name = usa.403.a
+		custom_effect_tooltip = lm_promoted_general_name_tt
 		# ── Pip 1 ──────────────────────────────────────────────────────────────
 		if = {
 			limit = { has_country_flag = lm_pip1_atk }
@@ -951,14 +1042,26 @@ country_event = {
 	option = {
 		# Side with the engineers — industrial efficiency and naval output
 		name = usa.307.a
-		add_ideas = USA_cwa_engineers_spirit
+		custom_effect_tooltip = USA_modify_war_economy_tt
+		add_to_variable = { USA_we_consumer = -0.075 tooltip = consumer_goods_factor_tt }
+		add_to_variable = { USA_we_dock_output = 0.075 tooltip = industrial_capacity_dockyard_tt }
+		hidden_effect = {
+			set_country_flag = USA_eco_cwa_engineers
+			force_update_dynamic_modifier = yes
+		}
 		ai_chance = { factor = 50 }
 	}
 
 	option = {
 		# Side with the social workers — factory output and national morale
 		name = usa.307.b
-		add_ideas = USA_cwa_social_workers_spirit
+		custom_effect_tooltip = USA_modify_war_economy_tt
+		add_to_variable = { USA_we_output = 0.05 tooltip = industrial_capacity_factory_tt }
+		add_to_variable = { USA_we_stab_factor = 0.05 tooltip = stability_factor_tt }
+		hidden_effect = {
+			set_country_flag = USA_eco_cwa_social_workers
+			force_update_dynamic_modifier = yes
+		}
 		ai_chance = { factor = 50 }
 	}
 }
@@ -1075,12 +1178,17 @@ country_event = {
 
 	trigger = {
 		original_tag = USA
-		has_idea = USA_backed_by_big_business
+		has_country_flag = USA_eco_backed_by_big_business
 		has_war = yes
 	}
 
 	immediate = {
-		remove_ideas = USA_backed_by_big_business
+		hidden_effect = {
+			subtract_from_variable = { USA_we_stab_factor = -0.10 }
+			subtract_from_variable = { USA_we_consumer = -0.25 }
+			clr_country_flag = USA_eco_backed_by_big_business
+			force_update_dynamic_modifier = yes
+		}
 	}
 }
 
@@ -1325,7 +1433,7 @@ country_event = {
 		tag = USA
 		has_completed_focus = USA_control_the_phillippines
 		controls_state = 327  # Philippines
-		controls_state = 623  # Luzon
+		controls_state = 1075  # Luzon
 		NOT = { has_country_flag = USA_macarthur_returned }
 	}
 
@@ -1355,7 +1463,7 @@ country_event = {
 	}
 }
 
-# Two years after the 1936 election the mandate ends: take its bonuses back out of War Economy of the United States
+# Two years after the 1936 election the mandate ends: take its bonuses back out of Economy of the United States
 country_event = {
 	id = usa.231
 	hidden = yes
@@ -1371,15 +1479,15 @@ country_event = {
 		}
 		if = {
 			limit = { has_country_flag = USA_we_mandate_fdr_2 }
-			add_to_variable = { USA_we_stab_factor = -0.05 }
-			add_to_variable = { USA_we_pp_gain = -0.1 }
+			add_to_variable = { USA_we_stab_factor = -0.06 }
+			add_to_variable = { USA_we_pp_gain = -0.12 }
 			clr_country_flag = USA_we_mandate_fdr_2
 		}
 		if = {
 			limit = { has_country_flag = USA_we_mandate_fdr_3 }
-			add_to_variable = { USA_we_stab_factor = -0.08 }
-			add_to_variable = { USA_we_pp_gain = -0.15 }
-			add_to_variable = { USA_we_ws_factor = -0.03 }
+			add_to_variable = { USA_we_stab_factor = -0.10 }
+			add_to_variable = { USA_we_pp_gain = -0.20 }
+			add_to_variable = { USA_we_ws_factor = -0.05 }
 			clr_country_flag = USA_we_mandate_fdr_3
 		}
 		if = {
@@ -1390,15 +1498,15 @@ country_event = {
 		}
 		if = {
 			limit = { has_country_flag = USA_we_mandate_lan_2 }
-			add_to_variable = { USA_we_stab_factor = -0.05 }
-			add_to_variable = { USA_we_output = -0.04 }
+			add_to_variable = { USA_we_stab_factor = -0.06 }
+			add_to_variable = { USA_we_output = -0.05 }
 			clr_country_flag = USA_we_mandate_lan_2
 		}
 		if = {
 			limit = { has_country_flag = USA_we_mandate_lan_3 }
-			add_to_variable = { USA_we_stab_factor = -0.08 }
-			add_to_variable = { USA_we_ws_factor = -0.03 }
-			add_to_variable = { USA_we_output = -0.06 }
+			add_to_variable = { USA_we_stab_factor = -0.10 }
+			add_to_variable = { USA_we_ws_factor = -0.05 }
+			add_to_variable = { USA_we_output = -0.08 }
 			clr_country_flag = USA_we_mandate_lan_3
 		}
 	}

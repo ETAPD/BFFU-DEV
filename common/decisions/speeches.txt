@@ -53,6 +53,22 @@ GER_speeches_category = {
 			idea = GER_Summer_Offensive
 			days = 90
 		    } 
+		hidden_effect = {
+			every_country = {
+				limit = {
+					is_in_faction_with = ROOT
+					is_major = no
+					OR = {
+						has_war_with = SOV
+						tag = HUN
+						tag = ROM
+						tag = BUL
+						tag = YUG
+					}
+				}
+				add_timed_idea = { idea = BFFU_axis_eastern_offensive_supply days = 90 }
+			}
+		}
         hidden_effect = {
             every_country = {
             if = {
@@ -84,7 +100,7 @@ GER_speeches_category = {
         NOT = {
         any_country = {
             is_in_faction_with = GER
-            controls_state = 1082
+            controls_state = 1068
         }
         }
             ITA = {
@@ -199,6 +215,22 @@ GER_speeches_category = {
 			idea = GER_Citadel_2
 			days = 90
 		    }
+		hidden_effect = {
+			every_country = {
+				limit = {
+					is_in_faction_with = ROOT
+					is_major = no
+					OR = {
+						has_war_with = SOV
+						tag = HUN
+						tag = ROM
+						tag = BUL
+						tag = YUG
+					}
+				}
+				add_timed_idea = { idea = BFFU_axis_eastern_offensive_supply days = 90 }
+			}
+		}
         hidden_effect = {
             every_country = {
                 if = {
@@ -329,7 +361,7 @@ SOV_speeches_category = {
 		complete_effect = {
 		add_timed_idea = {
 			idea = SOV_Winter_Offensive
-			days = 90
+			days = 70
 		    } 
         if = {
         limit = {
@@ -338,7 +370,7 @@ SOV_speeches_category = {
         MON = {
         add_timed_idea = {
             idea = SOV_Winter_Offensive
-            days = 90
+            days = 70
         }
         } 
         }
@@ -738,6 +770,130 @@ ITA_speeches_category = {
 			}
 		}
 	}
+
+	ITA_supply_hub_tripoli = {
+
+		icon = generic_construction
+		priority = 4
+
+		allowed = {
+			original_tag = ITA
+		}
+
+		available = {
+			GER = {
+				NOT = { has_war_with = SOV }
+			}
+			controls_state = 448
+			FRA = { has_capitulated = yes }
+		}
+
+		fire_only_once = yes
+
+		complete_effect = {
+			661 = {
+				strategic_state_location = {
+					favorable_approach4 = 11940 # Province ID
+				}
+				set_building_level = {
+					type = air_base
+					level = 12
+					instant_build = yes
+				}
+			}
+			448 = {
+				strategic_state_location = {
+					favorable_approach3 = 7066 # Province ID
+				}
+				set_building_level = {
+					type = air_base
+					level = 12
+					instant_build = yes
+				}
+			}
+		}
+	}
+
+	ITA_airfield_agheila_tripoli = {
+
+		icon = generic_construction
+		priority = 4
+
+		allowed = {
+			original_tag = ITA
+		}
+
+		available = {
+			GER = {
+				NOT = { has_war_with = SOV }
+			}
+			controls_state = 448
+			FRA = { has_capitulated = yes }
+		}
+
+		fire_only_once = yes
+
+		complete_effect = {
+			449 = {
+				strategic_state_location = {
+					favorable_approach4 = 10117 # Province ID
+				}
+				set_building_level = {
+					type = air_base
+					level = 12
+					instant_build = yes
+				}
+				add_building_construction = {
+					type = supply_node
+					province = 10046
+					level = 1
+					instant_build = yes
+				}
+			}
+			662 = {
+				strategic_state_location = {
+					favorable_approach4 = 8069 # Province ID
+				}
+				set_building_level = {
+					type = air_base
+					level = 12
+					instant_build = yes
+				}
+			}
+		}
+	}
+	ITA_Operazione_Aida = {
+
+		icon = category_usa_intervention_mandate
+
+		allowed = {
+			tag = ITA
+		}
+
+		available = {
+			GER = { has_war_with = SOV }
+			has_war_with = ENG
+			907 = {
+				NOT = {
+					controller = {
+						OR = {
+							tag = ROOT
+							is_in_faction_with = ROOT
+						}
+					}
+				}
+			}
+		}
+
+		complete_effect = {
+			news_event = { id = speech.20 }
+			add_timed_idea = {
+				idea = ITA_Operazione_Aida
+				days = 90
+			}
+		}
+		fire_only_once = yes
+	}
 }
 
 ###ENG###	
@@ -758,7 +914,7 @@ ENG_speeches_category = {
 
 		available = {
             tag = ENG
-				controls_state = 1082
+				controls_state = 1068
 				controls_state = 452
             ITA = {
             controls_state = 448 # Tripoli
@@ -777,6 +933,54 @@ ENG_speeches_category = {
 			custom_effect_tooltip = Compass_ENG2
 		}
 		fire_only_once = yes	
+	}
+
+	ENG_Operation_Crusader = {
+
+		icon = category_usa_intervention_mandate
+
+		allowed = {
+			tag = ENG
+		}
+
+		visible = {
+			has_war_with = ITA
+			date < 1941.1.1
+		}
+
+		available = {
+			date < 1941.1.1
+			456 = {
+				NOT = {
+					controller = {
+						OR = {
+							tag = ROOT
+							is_in_faction_with = ROOT
+						}
+					}
+				}
+			}
+		}
+
+		complete_effect = {
+			add_ideas = ENG_Operation_Crusader
+			every_country = {
+				limit = {
+					OR = {
+						tag = FRA
+						tag = CAN
+						tag = AST
+						tag = NZL
+						tag = SAF
+						tag = RAJ
+					}
+					is_in_faction_with = ROOT
+					has_capitulated = no
+				}
+				add_ideas = ENG_Operation_Crusader
+			}
+		}
+		fire_only_once = yes
 	}
 
 	ENG_Blud_Toil_Sweat = {

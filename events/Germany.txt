@@ -2915,39 +2915,36 @@ country_event = {
 	}
 }
 
-# Germany: Italy demands lands in Vichy France
+# Germany: Italy demands lands in mainland France (Tunisia, Gabes and Corsica already go to Italy with ITA_claims_on_france)
 country_event = {
 	id = germany.104
 	title = germany.104.t
 	desc = germany.104.d
- 
- 
+
+
 	picture = GFX_report_event_german_italian_pact
 
 	is_triggered_only = yes
 
-	# Italy gets 1 state Savoy
+	# Italy gets Savoy and the Var
 	option = {
 		ai_chance = { base = 70 }
 		name = germany.104.a
-		ITA = { 
+		ITA = {
 			transfer_state = 735
-			transfer_state = 1
 			transfer_state = 851
 		}
 	}
 
-	# Italy gets 1 state Corsica
+	# Italy gets Savoy, the Var, Rhone-Alpes and Bouches-du-Rhone
 	option = {
 		ai_chance = { base = 70 }
 		name = germany.104.b
-		ITA = { 
+		ITA = {
 			transfer_state = 735
-			transfer_state = 1
 			transfer_state = 851
 			transfer_state = 32
 			transfer_state = 21
-			
 		}
 	}
 
@@ -5567,7 +5564,7 @@ country_event = {
 	}
 }
 
-# Hidden: Paulus is retired for good once Stalingrad, held by Germany or an Axis member, is lost again. Fired from on_state_control_changed (99_tfb_on_actions.txt)
+# Hidden: Paulus is retired for good once Stalingrad, held by Germany or an Axis member, is lost again. Fired from on_state_control_changed (99_bffu_on_actions.txt)
 country_event = {
 	id = germany.2103
 	hidden = yes
@@ -5588,5 +5585,103 @@ country_event = {
 
 	option = {
 		name = germany.2103.a
+	}
+}
+
+# Hidden - Unternehmen Marita: an Axis ally joins the war against Greece (fired per ally with staggered delays)
+country_event = {
+	id = germany.909
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				is_in_faction_with = GER
+				country_exists = GRE
+				NOT = { GRE = { is_in_faction_with = ROOT } }
+				NOT = { has_war_with = GRE }
+				GER = { has_war_with = GRE }
+			}
+			declare_war_on = {
+				target = GRE
+				type = annex_everything
+			}
+		}
+	}
+
+	option = { }
+}
+
+# Hidden - Fuehrer Directive No. 25: an Axis ally joins the war against Yugoslavia (fired per ally with staggered delays)
+country_event = {
+	id = germany.910
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				is_in_faction_with = GER
+				country_exists = YUG
+				NOT = { YUG = { is_in_faction_with = ROOT } }
+				NOT = { has_war_with = YUG }
+				GER = { has_war_with = YUG }
+			}
+			declare_war_on = {
+				target = YUG
+				type = annex_everything
+			}
+		}
+	}
+
+	option = { }
+}
+
+# Unternehmen Marita: Italy joined late and receives its historic share of Greece
+country_event = {
+	id = germany.911
+	title = germany.911.t
+	desc = germany.911.d
+	picture = GFX_report_event_german_italian_pact
+
+	is_triggered_only = yes
+
+	option = {
+		name = germany.911.a
+	}
+}
+
+# 1 March 1938: Demand the Sudetenland starts by itself (scheduled from on_startup)
+country_event = {
+	id = germany.2110
+	hidden = yes
+	is_triggered_only = yes
+
+	trigger = {
+		original_tag = GER
+		NOT = { has_completed_focus = GER_demand_sudetenland }
+		NOT = { has_decision = GER_fp_demand_sudetenland }
+	}
+
+	immediate = {
+		activate_decision = GER_fp_demand_sudetenland
+	}
+}
+
+# Fate of Czechoslovakia starts by itself the day after Demand the Sudetenland ends
+country_event = {
+	id = germany.2111
+	hidden = yes
+	is_triggered_only = yes
+
+	trigger = {
+		original_tag = GER
+		NOT = { has_completed_focus = GER_fate_of_czechoslovakia }
+		NOT = { has_decision = GER_fp_fate_of_czechoslovakia }
+	}
+
+	immediate = {
+		activate_decision = GER_fp_fate_of_czechoslovakia
 	}
 }

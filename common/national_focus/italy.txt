@@ -3290,6 +3290,11 @@ focus_tree = {
 		search_filters = { FOCUS_FILTER_ANNEXATION }
 
 		completion_reward = {
+			add_equipment_to_stockpile = {
+				type = sf_equipment_0
+				amount = 1200
+			}
+			custom_effect_tooltip = generic_skip_one_line_tt
 			ALB = { country_event = { id = italy.3 } }
 		}
 	}
@@ -3408,100 +3413,13 @@ focus_tree = {
 	
 
 	focus = {
-		id = ITA_greece_war_goal
-		icon = GFX_focus_generic_attack_greece
-		# prerequisite = { focus = ITA_albania_war_goal }
-		prerequisite = { focus = ITA_total_mob }
-		x = 1
-		y = 1
-		relative_position_id = ITA_total_mob
-		cost = 1
-
-		available = {
-			country_exists = GRE
-			GER = { has_war_with = ENG }
-			GER = { NOT = { has_war_with = GRE } }
-			ITA = { NOT = { has_war_with = GRE } }
-		}
-		will_lead_to_war_with = GRE
-
-		ai_will_do = {
-			factor = 1
-			modifier = {
-				factor = 0
-				date < 1940.1.1
-				FRA = {
-					has_capitulated = no
-				}
-			}
-		}
-
-		completion_reward = {
-			create_wargoal = {
-				type = take_state_focus
-				target = GRE
-				generator = { 47 } # Athens
-			}
-
-			hidden_effect = {
-				news_event = { hours = 6 id = news.186 } 
-			}
-		}
-	}
-	
-	focus = {
-		id = ITA_slovenia_dalmatia_claims
-		icon = GFX_focus_generic_attack_yugoslavia
-		prerequisite = { focus = ITA_total_mob }
-		# mutually_exclusive = { focus = ITA_befriend_yugo }
-		x = -1
-		y = 1
-		relative_position_id = ITA_total_mob
-		cost = 1
-		ai_will_do = {
-			factor = 1
-			modifier = {
-				factor = 0
-				date < 1940.1.1
-				FRA = {
-					has_capitulated = no
-				}
-			}
-		}
-
-		available = {
-			country_exists = YUG
-			GER = { has_war_with = ENG }
-			ITA = {
-				NOT = { is_in_faction_with = YUG }
-			}
-		}
-
-		bypass = {
-			NOT = { country_exists = YUG }
-		}
-
-		completion_reward = {
-			add_state_claim = 102
-			add_state_claim = 103
-			create_wargoal = {
-				type = take_state_focus
-				target = YUG
-				generator = { 102 } # Athens
-			}
-			hidden_effect = {
-				news_event = { hours = 6 id = news.192 }
-			}
-		}
-	}
-	focus = {
 		id = ITA_victory_graecia
 		# icon = GFX_goal_generic_territory_or_war
 		icon = GFX_focus_GRE_bedrock_of_balkan_stability
-		prerequisite = { focus = ITA_greece_war_goal }
-		x = 0
-		y = 1
-		relative_position_id = ITA_greece_war_goal
+		prerequisite = { focus = ITA_total_mob }
+		x = 1
+		y = 2
+		relative_position_id = ITA_total_mob
 		cost = 2
 		ai_will_do = {
 			factor = 1
@@ -3516,6 +3434,14 @@ focus_tree = {
 		}
 		
 		completion_reward = {
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = 10000
+			}
+			add_equipment_to_stockpile = {
+				type = squad_equipment
+				amount = 3000
+			}
 			every_controlled_state = {
 				limit = {
 					is_core_of = GRE
@@ -3573,10 +3499,10 @@ focus_tree = {
 		id = ITA_victory_dalmatia
 		# icon = GFX_goal_generic_territory_or_war
 		icon = GFX_focus_ITA_imperial_recognition
-		prerequisite = { focus = ITA_slovenia_dalmatia_claims }
-		x = 0
-		y = 1
-		relative_position_id = ITA_slovenia_dalmatia_claims
+		prerequisite = { focus = ITA_total_mob }
+		x = -1
+		y = 2
+		relative_position_id = ITA_total_mob
 		cost = 2
 		ai_will_do = {
 			factor = 1
@@ -3586,6 +3512,8 @@ focus_tree = {
 			OR = {
 				YUG = { has_capitulated = yes }
 				NOT = { country_exists = YUG}
+				YUG = { is_in_faction_with = ROOT } # Croatia/Yugoslavia joined Italy's faction
+				CRO = { is_in_faction_with = ROOT }
 			}
 			
 		}
@@ -3620,8 +3548,10 @@ focus_tree = {
 		}
 		
 		completion_reward = {
+			transfer_state = 458
+			transfer_state = 665
+			transfer_state = 1
 			GER = { country_event = germany.104 }
-			unlock_decision_tooltip = ITA_demand_tunisia			
 		}
 	}
 	
@@ -3821,7 +3751,7 @@ focus_tree = {
 			186 = {
 				is_fully_controlled_by = ITA
 			}
-			47 = {
+			1065 = {
 				is_fully_controlled_by = ITA
 			}
 		}
@@ -3853,6 +3783,9 @@ focus_tree = {
 			47 = {
 				compliance > 80
 			}
+			1065 = {
+				compliance > 80
+			}
 		}
 		
 		completion_reward = {
@@ -3860,6 +3793,7 @@ focus_tree = {
 			add_state_core = 185
 			add_state_core = 186
 			add_state_core = 47
+			add_state_core = 1065
 		}
 		
 	}
@@ -3953,6 +3887,7 @@ focus_tree = {
 			805 = { is_core_of = ITA}
 			185 = { is_core_of = ITA}
 			47 = { is_core_of = ITA}
+			1065 = { is_core_of = ITA}
 			186 = { is_core_of = ITA}
 			NOT = {
 				any_state = {
@@ -5224,7 +5159,7 @@ focus_tree = {
 					tag = ITA
 				}
 			}
-			1091 = {
+			1060 = {
 				CONTROLLER = {
 					tag = ITA
 				}
@@ -6142,7 +6077,7 @@ focus_tree = {
 			custom_effect_tooltip = generic_skip_one_line_tt
 			custom_effect_tooltip = ITA_timer_14_days_military_tt
 			add_tech_bonus = {
-				name = GER_advanced_panzer_research
+				name = GER_Panzerkampfwagen_IV_A
 				bonus = 1.0
 				uses = 1
 				category = cat_armored_cars
@@ -6225,7 +6160,7 @@ focus_tree = {
 		completion_reward = {
 			add_ideas = ITA_tank_production
 			add_tech_bonus = {
-				name = GER_advanced_panzer_research
+				name = GER_Panzerkampfwagen_IV_A
 				ahead_reduction = 0.2
 				bonus = 0.75
 				uses = 1
@@ -6261,7 +6196,7 @@ focus_tree = {
 
 		completion_reward = {
 			add_tech_bonus = {
-				name = GER_advanced_panzer_research
+				name = GER_Panzerkampfwagen_IV_A
 				bonus = 0.5
 				uses = 1
 				category = cat_heavy_armor

@@ -550,9 +550,33 @@ on_actions = {
 				}
 				update_operation_ai = yes
 			}
+			if = {
+				limit = {
+					original_tag = SPR
+					country_exists = GER
+				}
+				every_other_country = {
+					limit = {
+						NOT = { original_tag = SPR }
+						OR = {
+							tag = GER
+							is_in_faction_with = GER
+						}
+					}
+					PREV = {
+						add_intel = {
+							target = PREV
+							civilian_intel = 100
+							army_intel = 100
+							navy_intel = 100
+							airforce_intel = 100
+						}
+					}
+				}
+			}
 		}
 	}
-	
+
 	# SPAIN FAMINE APPLY IF AT WAR WITH ENG
 	on_weekly_SPR = {
 		effect = {
@@ -634,6 +658,48 @@ on_actions = {
 		}
 	}
 	
+	# Panzer licence from the German Technical Mission: Spain receives the German upgrade of the line it picked
+	on_weekly_SPR = {
+		effect = {
+			if = {
+				limit = {
+					has_country_flag = SPA_panzer_iii_line
+					NOT = { has_tech = ger_p3_tank_g }
+					country_exists = GER
+					GER = { has_tech = ger_p3_tank_g }
+				}
+				set_technology = {
+					ger_p3_tank_g = 1
+				}
+			}
+			else_if = {
+				limit = {
+					has_country_flag = SPA_panzer_iv_line
+					NOT = { has_tech = ger_p4_turret_1 }
+					NOT = { has_tech = ger_p4_tank_h }
+					country_exists = GER
+					GER = {
+						OR = {
+							has_tech = ger_p4_turret_1
+							has_tech = ger_p4_tank_h
+						}
+					}
+				}
+				if = {
+					limit = { GER = { has_tech = ger_p4_turret_1 } }
+					set_technology = {
+						ger_p4_turret_1 = 1
+					}
+				}
+				else = {
+					set_technology = {
+						ger_p4_tank_h = 1
+					}
+				}
+			}
+		}
+	}
+
 	# Spanish Civil War safety net: if the Nationalists are about to fall (or already have), the Republic yields to them instead
 	on_daily_SPR = {
 		effect = {
@@ -641,13 +707,17 @@ on_actions = {
 				limit = {
 					has_global_flag = spanish_civil_war
 					NOT = { has_global_flag = scw_over }
+					NOT = { has_global_flag = SPR_scw_republic_yielded }
 					SPR_scw_in_progress = yes
 					any_country_with_original_tag = {
 						original_tag_to_check = SPR
-						has_country_flag = SPA_scw_nationalist_side
+						OR = {
+							has_country_flag = SPA_scw_nationalist_side
+							has_country_flag = SPR_nationalist_spain_flag
+						}
 						OR = {
 							has_capitulated = yes
-							surrender_progress > 0.8
+							surrender_progress > 0.75
 						}
 					}
 				}

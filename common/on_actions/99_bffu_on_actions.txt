@@ -1,0 +1,2538 @@
+on_actions = {
+	# Bloc countries released mid-game (Slovakia, Croatia, ...) join the trade bloc preference
+	on_monthly = {
+		effect = {
+			TFB_join_trade_bloc = yes
+			scw_update_allied_volunteers = yes # Spanish Civil War Allied volunteer caps
+			scw_update_axis_volunteers = yes
+			if = { # Soviet armour commanders get +25 max army size (hidden status trait)
+				limit = { original_tag = SOV }
+				every_army_leader = {
+					limit = {
+						OR = {
+							has_trait = panzer_leader
+							has_trait = armor_officer
+						}
+						NOT = { has_trait = SOV_armored_command_staff }
+					}
+					add_unit_leader_trait = SOV_armored_command_staff
+				}
+			}
+			if = { # Day of Infamy fallback (USA already at war when Japan attacked)
+				limit = { tag = USA has_war_with = JAP NOT = { has_global_flag = day_of_infamy_happened } }
+				BFFU_usa_day_of_infamy = yes
+			}
+		}
+	}
+
+	on_weekly = {
+
+		# Reset Intel on Hotjoin
+		effect = {
+			# each country processes its own intel arrays on its own weekly tick
+				for_each_scope_loop = {
+					array = THIS.CIVILIAN
+					if = {
+						limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_civilian } } } }
+						PREV = { add_operation_token = { tag = PREV token = token_civilian } }
+					}
+				}
+				for_each_scope_loop = {
+					array = THIS.ARMY
+					if = {
+						limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_army } } } }
+						PREV = { add_operation_token = { tag = PREV token = token_army } }
+					}
+				}
+				for_each_scope_loop = {
+					array = THIS.AIR
+					if = {
+						limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_airforce } } } }
+						PREV = { add_operation_token = { tag = PREV token = token_airforce } }
+					}
+				}
+				for_each_scope_loop = {
+					array = THIS.NAVY
+					if = {
+						limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_navy } } } }
+						PREV = { add_operation_token = { tag = PREV token = token_navy } }
+					}
+				}
+				for_each_scope_loop = {
+					array = THIS.RESISTANCE
+					if = {
+						limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_resistance_contacts } } } }
+						PREV = { add_operation_token = { tag = PREV token = token_resistance_contacts } }
+					}
+				}
+		}
+
+		# Reset Friendly Intel on Hotjoin
+		effect = {
+
+			# Axis / East Asia Co Prosperity Sphere
+			if = {
+				limit = {
+					OR = {
+						NOT = { has_global_flag = intel_share_time_flag }
+						has_global_flag = japan_is_at_war_with_allies
+					}
+				}
+				for_each_scope_loop = {
+					array = JAP.faction_intel_shared
+					for_each_scope_loop = {
+						array = GER.faction_intel_shared
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_airforce_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_airforce_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_army_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_army_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_navy_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_navy_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_civilian_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_civilian_friendly } }
+						}
+					}
+				}
+				for_each_scope_loop = {
+					array = JAP.faction_intel_shared
+					for_each_scope_loop = {
+						array = GER.faction_intel_shared
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_airforce_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_airforce_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_army_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_army_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_navy_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_navy_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_civilian_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_civilian_friendly } }
+						}
+					}
+				}
+			}
+
+			# Allies / Comintern
+			if = {
+				limit = {
+					tag = ENG # anchor: run this block only once per week (was executed by every country's weekly tick)
+					OR = {
+						NOT = { has_global_flag = intel_share_time_flag }
+						has_global_flag = soviets_are_at_war_with_germany
+					}
+				}
+				for_each_scope_loop = {
+					array = ENG.faction_intel_shared
+					for_each_scope_loop = {
+						array = SOV.faction_intel_shared
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_airforce_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_airforce_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_army_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_army_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_navy_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_navy_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_civilian_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_civilian_friendly } }
+						}
+					}
+				}
+				for_each_scope_loop = {
+					array = SOV.faction_intel_shared
+					for_each_scope_loop = {
+						array = ENG.faction_intel_shared
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_airforce_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_airforce_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_army_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_army_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_navy_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_navy_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_civilian_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_civilian_friendly } }
+						}
+					}
+				}
+			}
+		}
+	}
+
+	# The autarky resource counts are no longer tick-updated here; the autarky
+	# window has a manual Refresh button (see ger_inner_circle_inlay_window.txt).
+	# Initial values still come from on_startup below.
+	on_weekly = {
+		effect = {
+			if = {
+				limit = {
+					OR = {
+						has_game_rule = {
+							rule = navy_cap
+							option = ONEFIFTYCAP
+						}
+						has_game_rule = {
+							rule = navy_cap
+							option = ONEHUNDREDCAP
+						}
+					}
+				}
+				HMP_check_fleet_size = yes 
+			}
+		}
+		
+		effect = {
+			if = {
+				limit = { tag = FRA }
+				if = {
+					limit = {
+						country_exists = VIC
+					}
+					set_variable = { FRA.SOUTHFRANCEOWNER = VIC }
+				}
+				if = {
+					limit = {
+						26 = { CONTROLLER = { tag = D04 } }
+					}
+					set_variable = { FRA.SOUTHFRANCEOWNER = D04 }
+				}
+				if = {
+					limit = {
+						26 = { CONTROLLER = { tag = D05 } }
+					}
+					set_variable = { FRA.SOUTHFRANCEOWNER = D05 }
+				}
+			}
+		}
+	}
+
+    on_startup = {
+		effect = {
+			set_global_flag = game_has_started
+		}
+		effect = {
+			if = {
+				limit = { has_game_rule = { rule = vanilla_german_flag_rule option = ENABLED } }
+				GER = { set_cosmetic_tag = GER_classic_flag }
+			}
+		}
+		effect = {
+			# Demand the Sudetenland starts on 1938.3.1 (game starts 1936.1.1: 366 + 365 + 31 + 28 days)
+			GER = { country_event = { id = germany.2110 days = 790 } }
+		}
+		effect = {
+			every_country = { TFB_join_trade_bloc = yes }
+		}
+		effect = {
+			add_power_balance_modifier = {
+				id = SOV_purge_bop    # The ID of the balance of power
+				modifier = SOV_purge1 # The modifier to add
+			}
+		}
+		effect = {
+			if = {
+				limit = {
+					always = yes
+				}
+				every_country = {
+					limit = {
+						always = yes
+					}
+					add_ideas = {
+						DISABLE_MARKET
+					}
+				}
+			}
+		}
+		# Set all of the flags from GameRules for easier setup:
+		effect = {
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = fatherless_spirit
+						option = ENABLED
+					}
+				}
+				set_global_flag = fatherless_spirit_flag
+			}
+			else = {
+				every_country = {
+					if = { limit = {has_idea = fatherless_spirit } }
+					remove_ideas = fatherless_spirit
+				}
+			}
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = tension_game
+						option = ENABLED
+					}
+				}
+				set_global_flag = tension_game_flag
+			}
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = vp_system
+						option = ENABLED
+					}
+				}
+				set_global_flag = vp_system_flag
+			}
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = capped_volunteers
+						option = ENABLED
+					}
+				}
+				set_global_flag = capped_volunteers_flag
+			}
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = china_waves_style
+						option = ENABLED
+					}
+				}
+				set_global_flag = china_waves_style_flag
+			}
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = assault_gun
+						option = ASSAULT_GUN_LINE
+					}
+				}
+				set_global_flag = assault_gun_line_flag
+			}
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = belgium_forts_allowed
+						option = ENABLED
+					}
+				}
+				set_global_flag = belgium_forts_allowed_flag
+			}
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = rhineland_first
+						option = ENABLED
+					}
+				}
+				set_global_flag = rhineland_first_flag
+			}
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = axis_manpower
+						option = ENABLED
+					}
+				}
+				set_global_flag = axis_manpower_flag
+			}
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = deny_sudetenland
+						option = ENABLED
+					}
+				}
+				set_global_flag = deny_sudetenland_flag
+			}
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = deny_anschluss
+						option = ENABLED
+					}
+				}
+				set_global_flag = deny_anschluss_flag
+			}
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = infiltration_status
+						option = STATIC
+					}
+				}
+				set_global_flag = infiltration_status_static_flag
+			}
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = danzig_autodeclare
+						option = ENABLED
+					}
+				}
+				set_global_flag = danzig_autodeclare_flag
+			}
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = soviet_volunteer
+						option = ENABLED
+					}
+				}
+				set_global_flag = soviet_volunteer_flag
+			}
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = intel_share_time
+						option = ENABLED
+					}
+				}
+				set_global_flag = intel_share_time_flag
+			}
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = naval_treaty_status
+						option = ENABLED
+					}
+				}
+				set_global_flag = naval_treaty_status_flag
+			}
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = japan_leave_out_USA
+						option = ENABLED
+					}
+				}
+				set_global_flag = japan_leave_out_USA_flag
+			}
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = deny_tangiers
+						option = ENABLED
+					}
+				}
+				set_global_flag = deny_tangiers_flag
+			}
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = allow_voice_lines
+						option = ENABLED
+					}
+				}
+				set_global_flag = allow_voice_lines_flag
+			}
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = navy_cap
+						option = ONEFIFTYCAP
+					}
+				}
+				set_global_flag = navy_cap_150_flag
+			}
+			else_if = {
+				limit = {
+					has_game_rule = {
+						rule = navy_cap
+						option = ONEHUNDREDCAP
+					}
+				}
+				set_global_flag = navy_cap_100_flag
+			}
+			else_if = {
+				limit = {
+					has_game_rule = {
+						rule = navy_cap
+						option = DISABLED
+					}
+				}
+				set_global_flag = navy_cap_disabled_flag
+			}
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = allow_china_waves
+						option = THREEWAVES
+					}
+				}
+				set_global_flag = allow_china_waves_3_flag
+			}
+			else_if = {
+				limit = {
+					has_game_rule = {
+						rule = allow_china_waves
+						option = TWOWAVES
+					}
+				}
+				set_global_flag =  allow_china_waves_2_flag
+			}
+			else_if = {
+				limit = {
+					has_game_rule = {
+						rule = allow_china_waves
+						option = ONEWAVES
+					}
+				}
+				set_global_flag = allow_china_waves_1_flag
+			}
+			else_if = {
+				limit = {
+					has_game_rule = {
+						rule = allow_china_waves
+						option = DISABLED
+					}
+				}
+				set_global_flag = allow_china_waves_disabled_flag
+			}
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = soviet_air_changes
+						option = FULL_SOV_AIR
+					}
+				}
+				set_global_flag = soviet_air_changes_full_flag
+			}
+			else_if = {
+				limit = {
+					has_game_rule = {
+						rule = soviet_air_changes
+						option = START_SOV_AIR
+					}
+				}
+				set_global_flag =  soviet_air_changes_start_flag
+			}
+			else_if = {
+				limit = {
+					has_game_rule = {
+						rule = soviet_air_changes
+						option = FOCUS_SOV_AIR
+					}
+				}
+				set_global_flag = soviet_air_changes_focus_flag
+			}
+			else_if = {
+				limit = {
+					has_game_rule = {
+						rule = soviet_air_changes
+						option = DISABLED
+					}
+				}
+				set_global_flag = soviet_air_changes_disabled_flag
+			}
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = italian_join_type
+						option = ITALIAN_DYNAMIC_JOIN
+					}
+				}
+				set_global_flag = italy_dynamic_join_flag
+			}
+		}
+		effect = {
+			RAJ = {
+				load_oob = "RAJ_1936_GOE"
+				set_variable = { RAJ_agrarian_society_conscription_factor = -0.72 } #3
+				set_variable = { RAJ_agrarian_society_mobilization_laws_cost_factor = 2.16 } #9
+				set_variable = { RAJ_agrarian_society_mobilization_speed = -0.72 } #3
+				add_ideas = idea_RAJ_great_depression_1
+			}
+		}
+		effect = {
+			# Update German Stuff
+			GER = {
+				GER_check_steel = yes
+				GER_check_aluminium = yes
+				GER_check_rubber = yes
+				GER_check_tungsten = yes
+				GER_check_chromium = yes
+				GER_check_oil = yes
+			}
+		}
+		# Apply Soviet Stuff
+		effect = {
+			SOV = {
+				# add_ideas = SOV_soviet_industry
+				# add_ideas = SOV_soviet_industry_railway_gun
+				add_tech_bonus = {
+					name = SOV_small_cannon
+					ahead_reduction = 1
+					uses = 2
+					technology = antiair_research1
+					technology = sov_t26_upgrade
+				}
+			}
+		}		
+
+
+		# Friendly Faction Intel
+		effect = {
+			# Allies
+			ENG = {  add_to_array = { ENG.faction_intel_shared = ENG } }
+			ENG = {  add_to_array = { ENG.faction_intel_shared = CAN } }
+			ENG = {  add_to_array = { ENG.faction_intel_shared = USA } }
+			ENG = {  add_to_array = { ENG.faction_intel_shared = MEX } }
+			ENG = {  add_to_array = { ENG.faction_intel_shared = BRA } }
+			ENG = {  add_to_array = { ENG.faction_intel_shared = FRA } }
+			ENG = {  add_to_array = { ENG.faction_intel_shared = IRE } }
+			ENG = {  add_to_array = { ENG.faction_intel_shared = BEL } }
+			ENG = {  add_to_array = { ENG.faction_intel_shared = SAF } }
+			ENG = {  add_to_array = { ENG.faction_intel_shared = COG } }
+			ENG = {  add_to_array = { ENG.faction_intel_shared = HOL } }
+			ENG = {  add_to_array = { ENG.faction_intel_shared = NOR } }
+			ENG = {  add_to_array = { ENG.faction_intel_shared = GRE } }
+			ENG = {  add_to_array = { ENG.faction_intel_shared = RAJ } }
+			ENG = {  add_to_array = { ENG.faction_intel_shared = AST } }
+			ENG = {  add_to_array = { ENG.faction_intel_shared = NZL } }
+			ENG = {  add_to_array = { ENG.faction_intel_shared = COG } }
+			ENG = {  add_to_array = { ENG.faction_intel_shared = MAL } }
+			ENG = {  add_to_array = { ENG.faction_intel_shared = INS } }
+			ENG = {  add_to_array = { ENG.faction_intel_shared = POL } }
+			# Commintern
+			SOV = {  add_to_array = { SOV.faction_intel_shared = SOV } }
+			SOV = {  add_to_array = { SOV.faction_intel_shared = MON } }
+			# Axis
+			GER = {  add_to_array = { GER.faction_intel_shared = GER } }
+			GER = {  add_to_array = { GER.faction_intel_shared = ITA } }
+			GER = {  add_to_array = { GER.faction_intel_shared = SPA } }
+			GER = {  add_to_array = { GER.faction_intel_shared = HUN } }
+			GER = {  add_to_array = { GER.faction_intel_shared = ROM } }
+			GER = {  add_to_array = { GER.faction_intel_shared = BUL } }
+			GER = {  add_to_array = { GER.faction_intel_shared = DEN } }
+			GER = {  add_to_array = { GER.faction_intel_shared = FIN } }
+			GER = {  add_to_array = { GER.faction_intel_shared = AUS } }
+			# EACPS
+			JAP = {  add_to_array = { JAP.faction_intel_shared = JAP } }
+			JAP = {  add_to_array = { JAP.faction_intel_shared = MAN } }
+			JAP = {  add_to_array = { JAP.faction_intel_shared = SIA } }
+		}
+
+
+		effect = {
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = intel_share_time
+						option = DISABLED
+					}
+				}
+
+				# Setup Shared Faction Intelligence
+				for_each_scope_loop = {
+					array = ENG.faction_intel_shared
+					for_each_scope_loop = {
+						array = SOV.faction_intel_shared
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_airforce_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_airforce_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_army_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_army_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_navy_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_navy_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_civilian_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_civilian_friendly } }
+						}
+					}
+				}
+				for_each_scope_loop = {
+					array = SOV.faction_intel_shared
+					for_each_scope_loop = {
+						array = ENG.faction_intel_shared
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_airforce_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_airforce_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_army_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_army_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_navy_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_navy_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_civilian_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_civilian_friendly } }
+						}
+					}
+				}
+				for_each_scope_loop = {
+					array = JAP.faction_intel_shared
+					for_each_scope_loop = {
+						array = GER.faction_intel_shared
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_airforce_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_airforce_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_army_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_army_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_navy_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_navy_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_civilian_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_civilian_friendly } }
+						}
+					}
+				}
+				for_each_scope_loop = {
+					array = JAP.faction_intel_shared
+					for_each_scope_loop = {
+						array = GER.faction_intel_shared
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_airforce_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_airforce_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_army_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_army_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_navy_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_navy_friendly } }
+						}
+						if = {
+							limit = {  NOT = { PREV = { has_operation_token = { tag = PREV token = token_civilian_friendly } } } }
+							PREV = { add_operation_token = { tag = PREV token = token_civilian_friendly } }
+						}
+					}
+				}
+			}
+		}
+
+
+		effect = {
+			if = {
+				limit = {
+					NOT = {
+						has_game_rule = {
+							rule = state_of_the_pacific
+							option = DISABLED
+						}	
+					}
+				}
+			   # Initialize Variables
+				set_variable = { global.PACIFIC_DEBUFF_INVASION_PENALTY = 0 } 
+				set_variable = { global.PACIFIC_DEBUFF_SPEED_PENALTY = 0 } 
+				set_variable = { global.PACIFIC_DEBUFF_ATTRITION_PENALTY = 0 } 
+
+			   # Atlantic Wall
+				USA = {  add_to_array = { global.pacific_modifier_states_europe = 99 } }
+				USA = {  add_to_array = { global.pacific_modifier_states_europe = 912 } }
+				USA = {  add_to_array = { global.pacific_modifier_states_europe = 909 } }
+				USA = {  add_to_array = { global.pacific_modifier_states_europe = 58 } }
+				USA = {  add_to_array = { global.pacific_modifier_states_europe = 59 } }
+				USA = {  add_to_array = { global.pacific_modifier_states_europe = 56 } }
+				USA = {  add_to_array = { global.pacific_modifier_states_europe = 36 } }
+				USA = {  add_to_array = { global.pacific_modifier_states_europe = 7 } }
+				USA = {  add_to_array = { global.pacific_modifier_states_europe = 35 } }
+				USA = {  add_to_array = { global.pacific_modifier_states_europe = 6 } }
+				USA = {  add_to_array = { global.pacific_modifier_states_europe = 29 } }
+				USA = {  add_to_array = { global.pacific_modifier_states_europe = 785 } }
+				USA = {  add_to_array = { global.pacific_modifier_states_europe = 15 } }
+				USA = {  add_to_array = { global.pacific_modifier_states_europe = 14 } }
+				USA = {  add_to_array = { global.pacific_modifier_states_europe = 30 } }
+				USA = {  add_to_array = { global.pacific_modifier_states_europe = 23 } }
+				USA = {  add_to_array = { global.pacific_modifier_states_europe = 19 } }
+				USA = {  add_to_array = { global.pacific_modifier_states_europe = 806 } }
+				USA = {  add_to_array = { global.pacific_modifier_states_europe = 977 } }
+
+			   # Southern Europe Coast
+				if = {
+					limit = {
+						OR = {
+							has_game_rule = {
+								rule = state_of_the_pacific
+								option = COAST_WEST
+							}
+							has_game_rule = {
+								rule = state_of_the_pacific
+								option = COAST
+							}
+							has_game_rule = {
+								rule = state_of_the_pacific
+								option = ALL
+							}
+						}
+					}
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 31 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 22 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 21 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 851 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 735 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 158 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 162 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 2 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 117 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 156 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 849 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 44 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 805 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 185 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 186 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 47 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 1065 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 731 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 184 } }
+
+				}
+
+			   # Western Europe Inland
+				if = {
+					limit = {
+						OR = {
+							has_game_rule = {
+								rule = state_of_the_pacific
+								option = COAST_WEST
+							}
+							has_game_rule = {
+								rule = state_of_the_pacific
+								option = WEST
+							}
+							has_game_rule = {
+								rule = state_of_the_pacific
+								option = ALL
+							}
+						}
+					}
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 16 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 24 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 33 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 25 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 26 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 20 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 32 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 18 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 17 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 27 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 28 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 34 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 8 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 42 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 51 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 57 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 55 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 50 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 978 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 980 } }
+
+					if = {
+						limit = {
+							has_game_rule = {
+								rule = state_of_the_pacific
+								option = WEST
+							}
+						}
+						USA = {  add_to_array = { global.pacific_modifier_states_europe = 31 } }
+						USA = {  add_to_array = { global.pacific_modifier_states_europe = 22 } }
+						USA = {  add_to_array = { global.pacific_modifier_states_europe = 21 } }
+					}					
+				}
+
+			   # Southern Europe Inland
+			   	if = {
+					limit = {
+						OR = {
+							has_game_rule = {
+								rule = state_of_the_pacific
+								option = ALL
+							}
+						}
+					}
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 159 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 161 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 157 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 160 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 850 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 39 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 736 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 852 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 102 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 853 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 103 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 163 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 104 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 105 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 804 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 802 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 106 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 934 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 48 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 803 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 108 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 107 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 109 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 212 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 211 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 845 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 3 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 847 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 151 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 846 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 153 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 848 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 153 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 970 } }
+					USA = {  add_to_array = { global.pacific_modifier_states_europe = 801 } }
+			   	}
+
+			   # Apply to the Correct States
+				for_each_scope_loop = {
+					array = global.pacific_modifier_states_europe
+					if = {
+						limit = {
+							NOT = {
+								has_dynamic_modifier = {
+									modifier = PACIFIC_COMMONWEALTH_controls_original 
+								}
+							}
+						}
+					}
+					add_dynamic_modifier = {
+						modifier = PACIFIC_COMMONWEALTH_controls_original 
+					}
+				}
+			}
+		}
+		# State of Africa
+		effect = {
+			if = {
+				limit = {
+					NOT = {
+						has_game_rule = {
+							rule = state_of_africa
+							option = DISABLED
+						}	
+					}
+				}
+				USA = {
+					set_variable = { global.AFRICA_BASES_AXIS = 0 }
+					every_state = {
+						limit = { has_state_flag = NOT_AFRICA_ALLIES_controls }
+						add_to_variable = { global.AFRICA_BASES_AXIS = 1 }
+					}
+					AFRICA_recalculate_penalty = yes
+					AFRICA_count_sov_cities = yes
+				}
+
+			   # Atlantic Wall
+				USA = {  add_to_array = { global.africa_modifier_states_europe = 99 } }
+				USA = {  add_to_array = { global.africa_modifier_states_europe = 912 } }
+				USA = {  add_to_array = { global.africa_modifier_states_europe = 909 } }
+				USA = {  add_to_array = { global.africa_modifier_states_europe = 58 } }
+				USA = {  add_to_array = { global.africa_modifier_states_europe = 59 } }
+				USA = {  add_to_array = { global.africa_modifier_states_europe = 56 } }
+				USA = {  add_to_array = { global.africa_modifier_states_europe = 36 } }
+				USA = {  add_to_array = { global.africa_modifier_states_europe = 7 } }
+				USA = {  add_to_array = { global.africa_modifier_states_europe = 35 } }
+				USA = {  add_to_array = { global.africa_modifier_states_europe = 6 } }
+				USA = {  add_to_array = { global.africa_modifier_states_europe = 29 } }
+				USA = {  add_to_array = { global.africa_modifier_states_europe = 785 } }
+				USA = {  add_to_array = { global.africa_modifier_states_europe = 15 } }
+				USA = {  add_to_array = { global.africa_modifier_states_europe = 14 } }
+				USA = {  add_to_array = { global.africa_modifier_states_europe = 30 } }
+				USA = {  add_to_array = { global.africa_modifier_states_europe = 23 } }
+				USA = {  add_to_array = { global.africa_modifier_states_europe = 19 } }
+				USA = {  add_to_array = { global.africa_modifier_states_europe = 806 } }
+				USA = {  add_to_array = { global.africa_modifier_states_europe = 977 } }
+
+			   # Southern Europe Coast
+				if = {
+					limit = {
+						OR = {
+							has_game_rule = {
+								rule = state_of_africa
+								option = COAST_WEST
+							}
+							has_game_rule = {
+								rule = state_of_africa
+								option = COAST
+							}
+							has_game_rule = {
+								rule = state_of_africa
+								option = ALL
+							}
+						}
+					}
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 31 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 22 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 21 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 851 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 735 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 158 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 162 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 2 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 117 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 156 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 849 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 44 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 805 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 185 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 186 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 47 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 1065 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 731 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 184 } }
+
+				}
+
+			   # Western Europe Inland
+				if = {
+					limit = {
+						OR = {
+							has_game_rule = {
+								rule = state_of_africa
+								option = COAST_WEST
+							}
+							has_game_rule = {
+								rule = state_of_africa
+								option = WEST
+							}
+							has_game_rule = {
+								rule = state_of_africa
+								option = ALL
+							}
+						}
+					}
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 16 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 24 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 33 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 25 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 26 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 20 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 32 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 18 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 17 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 27 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 28 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 34 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 8 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 42 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 51 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 57 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 55 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 50 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 978 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 980 } }
+
+					if = {
+						limit = {
+							has_game_rule = {
+								rule = state_of_africa
+								option = WEST
+							}
+						}
+						USA = {  add_to_array = { global.africa_modifier_states_europe = 31 } }
+						USA = {  add_to_array = { global.africa_modifier_states_europe = 22 } }
+						USA = {  add_to_array = { global.africa_modifier_states_europe = 21 } }
+					}					
+				}
+
+			   # Southern Europe Inland
+			   	if = {
+					limit = {
+						OR = {
+							has_game_rule = {
+								rule = state_of_africa
+								option = ALL
+							}
+						}
+					}
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 159 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 161 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 157 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 160 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 850 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 39 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 736 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 852 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 102 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 853 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 103 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 163 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 104 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 105 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 804 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 802 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 106 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 934 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 48 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 803 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 108 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 107 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 109 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 212 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 211 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 845 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 3 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 847 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 151 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 846 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 153 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 848 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 153 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 970 } }
+					USA = {  add_to_array = { global.africa_modifier_states_europe = 801 } }
+			   	}
+
+			   # Apply to the Correct States
+				for_each_scope_loop = {
+					array = global.africa_modifier_states_europe
+					if = {
+						limit = {
+							NOT = { has_dynamic_modifier = { modifier = AFRICA_controls_original } }
+						}
+						add_dynamic_modifier = { modifier = AFRICA_controls_original }
+					}
+				}
+			}
+		}
+		effect = {
+			735 = { add_dynamic_modifier = { modifier =  NO_PORTS_CAN_BE_BUILT } }
+			851 = { add_dynamic_modifier = { modifier =  NO_PORTS_CAN_BE_BUILT } }
+			21 = { add_dynamic_modifier = { modifier =  NO_PORTS_CAN_BE_BUILT } }
+			22 = { add_dynamic_modifier = { modifier =  NO_PORTS_CAN_BE_BUILT } }
+			31 = { add_dynamic_modifier = { modifier =  NO_PORTS_CAN_BE_BUILT } }
+			806 = { add_dynamic_modifier = { modifier =  NO_PORTS_CAN_BE_BUILT } }
+			19 = { add_dynamic_modifier = { modifier =  NO_PORTS_CAN_BE_BUILT } }
+			23 = { add_dynamic_modifier = { modifier =  NO_PORTS_CAN_BE_BUILT } }
+			30 = { add_dynamic_modifier = { modifier =  NO_PORTS_CAN_BE_BUILT } }
+			14 = { add_dynamic_modifier = { modifier =  NO_PORTS_CAN_BE_BUILT } }
+			15 = { add_dynamic_modifier = { modifier =  NO_PORTS_CAN_BE_BUILT } }
+			785 = { add_dynamic_modifier = { modifier =  NO_PORTS_CAN_BE_BUILT } }
+			29 = { add_dynamic_modifier = { modifier =  NO_PORTS_CAN_BE_BUILT } }
+			1059 = { add_dynamic_modifier = { modifier =  NO_PORTS_CAN_BE_BUILT } }
+			907 = { add_dynamic_modifier = { modifier =  NO_PORTS_CAN_BE_BUILT } }
+			446 = { add_dynamic_modifier = { modifier =  NO_PORTS_CAN_BE_BUILT } }
+
+			ITA = {
+				every_core_state = {
+					if = {
+						limit = {
+							NOT = { state = 158 }
+						}
+						add_dynamic_modifier = {
+							modifier = no_father_italy
+						}
+					}
+
+				}
+			}
+		}
+		effect = {
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = assault_gun
+						option = ASSAULT_GUN_SUPPORT
+					}
+				}
+				every_country = {
+					hidden_effect = {
+						set_technology = { 
+							assault_gun_support_company = 1 
+							popup = no
+						}
+					}
+				}
+			} else_if = {
+				limit = {
+					has_game_rule = {
+						rule = assault_gun
+						option = ASSAULT_GUN_LINE
+					}
+				}
+				every_country = {
+					hidden_effect = {
+						set_technology = { 
+							assault_gun_line_unit = 1 
+							popup = no
+						}
+					}
+				}
+			}
+		}
+		effect = {
+			if = {
+				limit = {
+					OR = {
+						has_game_rule = {
+							rule = navy_cap
+							option = ONEFIFTYCAP
+						}
+						has_game_rule = {
+							rule = navy_cap
+							option = ONEFIFTYCAP
+						}
+					}
+				}
+				SWE = { HMP_startup_on_actions = yes }
+				every_country = {
+					set_variable = { global.update_monie_ui = 0 }
+					set_variable = { var = destroyer_count_calculator value = 0 }
+					set_variable = { var = light_cruiser_count_calculator value = 0 }
+					set_variable = { var = heavy_cruiser_count_calculator value = 0 }
+					set_variable = { var = battleship_count_calculator value = 0 }
+					set_variable = { var = battlecruiser_count_calculator value = 0 }
+					set_variable = { var = carrier_count_calculator value = 0 }
+					set_variable = { var = shbb_count_calculator value = 0 }
+					set_variable = { var = shcv_count_calculator value = 0 }
+					set_variable = { var = destroyer_count_calculator_total value = 0 }
+					set_variable = { var = light_cruiser_count_calculator_total value = 0 }
+					set_variable = { var = heavy_cruiser_count_calculator_total value = 0 }
+					set_variable = { var = battleship_count_calculator_total value = 0 }
+					set_variable = { var = battlecruiser_count_calculator_total value = 0 }
+					set_variable = { var = carrier_count_calculator_total value = 0 }
+					set_variable = { var = shbb_count_calculator_total value = 0 }
+					set_variable = { var = shcv_count_calculator_total value = 0 }
+					calculator_fleet_size = yes
+				}
+			}
+		}
+		effect = {
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = navy_cap
+						option = ONEFIFTYCAP
+					}
+				}
+				# Set variable to 150
+				set_variable={GLOBAL.cap = 150}
+			}else_if = {
+				limit = {
+					has_game_rule = {
+						rule = navy_cap
+						option = ONEHUNDREDCAP
+					}
+				}
+				set_variable={GLOBAL.cap = 100}
+			}else = {
+				set_variable={GLOBAL.cap = 0}
+			}
+		}
+		effect = {
+			ENG = {
+				COMMONWEALTH_create_commonwealth_alliance = yes
+			}
+		}
+		effect = {
+			set_variable = { FRA.SOUTHFRANCEOWNER = VIC }
+		}
+		effect = {
+			if = {
+				limit = {
+					is_historical_focus_on = no
+				}
+				every_country = { 
+					country_event = { 
+						id = startingevent.999
+					}
+				}	
+			}
+			if = {
+				limit = {
+					OR = {
+						VEN = { is_ai = no}
+						POR = { is_ai = no}
+						#BEL = { is_ai = no}
+						LUX = { is_ai = no}
+						SWI = { is_ai = no}
+						AUS = { is_ai = no}
+						CZE = { is_ai = no}
+						SWE = { is_ai = no}
+						DEN = { is_ai = no}
+						NOR = { is_ai = no}
+						AND = {
+							YUG = { is_ai = no}
+							BUL = { is_ai = no}
+						}
+						GRE = { is_ai = no}
+						LIT = { is_ai = no}
+						LAT = { is_ai = no}
+						EST = { is_ai = no}
+						CHI = { is_ai = no}
+						INS = { is_ai = no}						
+						MAL = { is_ai = no}
+						TUR = { is_ai = no}						
+						IRQ = { is_ai = no}
+						PER = { is_ai = no}
+					}
+				}
+				every_country = { 
+					country_event = { 
+						id = startingevent.1000
+					}
+				}
+			}
+		}
+		effect = {
+			TUR = { set_country_flag = TUR_british_support }
+			TUR = { set_country_flag = TUR_soviets_defiant }
+			TUR = { set_country_flag = TUR_strait_compromise_set }
+			341 = { set_demilitarized_zone = no } 
+			797 = { set_demilitarized_zone = no } 
+			340 = { set_demilitarized_zone = no }
+		}
+		effect = {
+		}
+		effect = {
+			SPR = { add_to_array = { global.nationalist_spain_states = 171 } }
+			SPR = { add_to_array = { global.nationalist_spain_states = 174 } }
+			SPR = { add_to_array = { global.nationalist_spain_states = 176 } }
+			SPR = { add_to_array = { global.nationalist_spain_states = 171 } }
+			SPR = { add_to_array = { global.nationalist_spain_states = 172 } }
+			SPR = { add_to_array = { global.nationalist_spain_states = 791 } }
+			SPR = { add_to_array = { global.nationalist_spain_states = 166 } }
+			SPR = { add_to_array = { global.nationalist_spain_states = 788 } }
+			SPR = { add_to_array = { global.nationalist_spain_states = 170 } }
+			SPR = { add_to_array = { global.nationalist_spain_states = 789 } }
+			SPR = { add_to_array = { global.nationalist_spain_states = 169 } }
+		}
+		
+		# SOV GOSPLAN STUFF
+		effect = {
+			SOV = {
+				# Progress Bar Counter
+				set_variable = { var_SOV_second_5_year_plan_progress_bar_counter = 60 }
+				
+				# Marsh / Island that cant be upgraded
+				194 = { add_dynamic_modifier = { modifier = SOV_regional_development_stage_1 }}
+				875 = { add_dynamic_modifier = { modifier = SOV_regional_development_stage_1 }}
+
+				# Northwest
+				set_variable = { var_northwest_dev_map = 2 }
+				#set_variable = { var_northwest_dev_map_counter = 50 }
+				SOV = { add_to_array = { northwest_states = 213 } }
+				SOV = { add_to_array = { northwest_states = 215 } }
+				SOV = { add_to_array = { northwest_states = 216 } }
+				SOV = { add_to_array = { northwest_states = 351 } }
+				SOV = { add_to_array = { northwest_states = 880 } }
+				SOV = { add_to_array = { northwest_states = 879 } }
+				SOV = { add_to_array = { northwest_states = 214 } }
+				SOV = { add_to_array = { northwest_states = 825 } }
+				SOV = { add_to_array = { northwest_states = 262 } }
+				SOV = { add_to_array = { northwest_states = 397 } }
+				SOV = { add_to_array = { northwest_states = 400 } }
+				for_each_scope_loop = {
+					array = SOV.northwest_states
+					add_dynamic_modifier = {
+						modifier =  SOV_regional_development_stage_2
+					}
+				}
+				
+				# MOSCOW
+				set_variable = { var_moscow_dev_map = 4 }
+				#set_variable = { var_moscow_dev_map_counter = 5 }
+				SOV = { add_to_array = { moscow_states = 248 } }
+				SOV = { add_to_array = { moscow_states = 247 } }
+				SOV = { add_to_array = { moscow_states = 246 } }
+				SOV = { add_to_array = { moscow_states = 242 } }
+				SOV = { add_to_array = { moscow_states = 243 } }
+				SOV = { add_to_array = { moscow_states = 205 } }
+				SOV = { add_to_array = { moscow_states = 219 } }
+				SOV = { add_to_array = { moscow_states = 223 } }
+				SOV = { add_to_array = { moscow_states = 254 } }
+				SOV = { add_to_array = { moscow_states = 253 } }
+				for_each_scope_loop = {
+					array = SOV.moscow_states
+					add_dynamic_modifier = {
+						modifier = SOV_regional_development_stage_4
+					}
+				}
+				
+				# Leningrad
+				set_variable = { var_leningrad_dev_map = 4 }
+				#set_variable = { var_leningrad_dev_map_counter = 0 }
+				SOV = { add_to_array = { leningrad_states = 195 } }
+				SOV = { add_to_array = { leningrad_states = 244 } }
+				SOV = { add_to_array = { leningrad_states = 264 } }
+				SOV = { add_to_array = { leningrad_states = 263 } }
+				SOV = { add_to_array = { leningrad_states = 210 } }
+				SOV = { add_to_array = { leningrad_states = 209 } }
+				SOV = { add_to_array = { leningrad_states = 208 } }
+				for_each_scope_loop = {
+					array = SOV.leningrad_states
+					add_dynamic_modifier = {
+						modifier = SOV_regional_development_stage_4
+					}
+				}
+				
+				# Belarus
+				set_variable = { var_belarus_dev_map = 3 }
+				#set_variable = { var_belarus_dev_map_counter = 50 }
+				#SOV = { add_to_array = { belarus_states = 194 } }
+				SOV = { add_to_array = { belarus_states = 207 } }
+				SOV = { add_to_array = { belarus_states = 206 } }
+				SOV = { add_to_array = { belarus_states = 204 } }
+				SOV = { add_to_array = { belarus_states = 241 } }
+				for_each_scope_loop = {
+					array = SOV.belarus_states
+					add_dynamic_modifier = {
+						modifier = SOV_regional_development_stage_3
+					}
+				}
+				
+				# Ukraine West
+				set_variable = { var_ukraine_west_dev_map = 3 }
+				#set_variable = { var_ukraine_west_dev_map_counter = 50 }
+				SOV = { add_to_array = { ukraine_west_states = 137 } }
+				SOV = { add_to_array = { ukraine_west_states = 196 } }
+				SOV = { add_to_array = { ukraine_west_states = 200 } }
+				SOV = { add_to_array = { ukraine_west_states = 226 } }
+				SOV = { add_to_array = { ukraine_west_states = 203 } }
+				SOV = { add_to_array = { ukraine_west_states = 197 } }
+				SOV = { add_to_array = { ukraine_west_states = 192 } }
+				SOV = { add_to_array = { ukraine_west_states = 834 } }
+				SOV = { add_to_array = { ukraine_west_states = 198 } }
+				SOV = { add_to_array = { ukraine_west_states = 199 } }
+				SOV = { add_to_array = { ukraine_west_states = 201 } }
+				SOV = { add_to_array = { ukraine_west_states = 202 } }
+				for_each_scope_loop = {
+					array = SOV.ukraine_west_states
+					add_dynamic_modifier = {
+						modifier = SOV_regional_development_stage_3
+					}
+				}
+				
+				# Ukraine East
+				set_variable = { var_ukraine_east_dev_map = 3 }
+				#set_variable = { var_ukraine_east_dev_map_counter = 70 }
+				SOV = { add_to_array = { ukraine_east_states = 227 } }
+				SOV = { add_to_array = { ukraine_east_states = 218 } }
+				SOV = { add_to_array = { ukraine_east_states = 228 } }
+				SOV = { add_to_array = { ukraine_east_states = 221 } }
+				SOV = { add_to_array = { ukraine_east_states = 259 } }
+				SOV = { add_to_array = { ukraine_east_states = 193 } }
+				SOV = { add_to_array = { ukraine_east_states = 224 } }
+				SOV = { add_to_array = { ukraine_east_states = 225 } }
+				SOV = { add_to_array = { ukraine_east_states = 222 } }
+				SOV = { add_to_array = { ukraine_east_states = 220 } }
+				SOV = { add_to_array = { ukraine_east_states = 240 } }
+				SOV = { add_to_array = { ukraine_east_states = 258 } }
+				SOV = { add_to_array = { ukraine_east_states = 260 } }
+				SOV = { add_to_array = { ukraine_east_states = 257 } }
+				for_each_scope_loop = {
+					array = SOV.ukraine_east_states
+					add_dynamic_modifier = {
+						modifier = SOV_regional_development_stage_3
+					}
+				}
+				
+				# Caucasus
+				set_variable = { var_caucasus_dev_map = 2 }
+				#set_variable = { var_caucasus_dev_map_counter = 0 }
+				SOV = { add_to_array = { caucasus_states = 234 } }
+				SOV = { add_to_array = { caucasus_states = 235 } }
+				SOV = { add_to_array = { caucasus_states = 232 } }
+				SOV = { add_to_array = { caucasus_states = 821 } }
+				SOV = { add_to_array = { caucasus_states = 828 } }
+				SOV = { add_to_array = { caucasus_states = 827 } }
+				SOV = { add_to_array = { caucasus_states = 233 } }
+				SOV = { add_to_array = { caucasus_states = 826 } }
+				SOV = { add_to_array = { caucasus_states = 231 } }
+				SOV = { add_to_array = { caucasus_states = 230 } }
+				SOV = { add_to_array = { caucasus_states = 229 } }
+				for_each_scope_loop = {
+					array = SOV.caucasus_states
+					add_dynamic_modifier = {
+						modifier = SOV_regional_development_stage_2
+					}
+				}
+				
+				# Volga
+				set_variable = { var_volga_dev_map = 2 }
+				#set_variable = { var_volga_dev_map_counter = 15 }
+				SOV = { add_to_array = { volga_states = 237 } }
+				SOV = { add_to_array = { volga_states = 236 } }
+				SOV = { add_to_array = { volga_states = 238 } }
+				SOV = { add_to_array = { volga_states = 217 } }
+				SOV = { add_to_array = { volga_states = 407 } }
+				SOV = { add_to_array = { volga_states = 265 } }
+				SOV = { add_to_array = { volga_states = 829 } }
+				SOV = { add_to_array = { volga_states = 401 } }
+				SOV = { add_to_array = { volga_states = 251 } }
+				SOV = { add_to_array = { volga_states = 250 } }
+				SOV = { add_to_array = { volga_states = 255 } }
+				SOV = { add_to_array = { volga_states = 239 } }
+				SOV = { add_to_array = { volga_states = 833 } }
+				SOV = { add_to_array = { volga_states = 252 } }
+				SOV = { add_to_array = { volga_states = 256 } }
+				SOV = { add_to_array = { volga_states = 652 } }
+				SOV = { add_to_array = { volga_states = 249 } }
+				SOV = { add_to_array = { volga_states = 245 } }
+				SOV = { add_to_array = { volga_states = 406 } }
+				for_each_scope_loop = {
+					array = SOV.volga_states
+					add_dynamic_modifier = {
+						modifier = SOV_regional_development_stage_2
+					}
+				}
+				
+				# Urals
+				set_variable = { var_urals_dev_map = 1 }
+				#set_variable = { var_urals_dev_map_counter = 0 }
+				SOV = { add_to_array = { urals_states = 582 } }
+				SOV = { add_to_array = { urals_states = 572 } }
+				SOV = { add_to_array = { urals_states = 573 } }
+				SOV = { add_to_array = { urals_states = 651 } }
+				SOV = { add_to_array = { urals_states = 399 } }
+				SOV = { add_to_array = { urals_states = 398 } }
+				SOV = { add_to_array = { urals_states = 581 } }
+				SOV = { add_to_array = { urals_states = 579 } }
+				SOV = { add_to_array = { urals_states = 580 } }
+				SOV = { add_to_array = { urals_states = 403 } }
+				SOV = { add_to_array = { urals_states = 653 } }
+				SOV = { add_to_array = { urals_states = 571 } }
+				# Formally Central Asia
+				SOV = { add_to_array = { urals_states = 587 } }
+				SOV = { add_to_array = { urals_states = 584 } }
+				SOV = { add_to_array = { urals_states = 832 } }
+				SOV = { add_to_array = { urals_states = 831 } }
+				SOV = { add_to_array = { urals_states = 823 } }
+				SOV = { add_to_array = { urals_states = 402 } }
+				SOV = { add_to_array = { urals_states = 583 } }
+				SOV = { add_to_array = { urals_states = 590 } }
+				SOV = { add_to_array = { urals_states = 881 } }
+				SOV = { add_to_array = { urals_states = 404 } }
+				SOV = { add_to_array = { urals_states = 585 } }
+				SOV = { add_to_array = { urals_states = 830 } }
+				SOV = { add_to_array = { urals_states = 742 } }
+				SOV = { add_to_array = { urals_states = 405 } }
+				SOV = { add_to_array = { urals_states = 732 } }
+				SOV = { add_to_array = { urals_states = 586 } }
+				SOV = { add_to_array = { urals_states = 589 } }
+				SOV = { add_to_array = { urals_states = 882 } }
+				SOV = { add_to_array = { urals_states = 588 } }
+				for_each_scope_loop = {
+					array = SOV.urals_states
+					add_dynamic_modifier = {
+						modifier = SOV_regional_development_stage_1
+					}
+				}
+
+				# Siberia
+				set_variable = { var_siberia_dev_map = 1 }
+				#set_variable = { var_siberia_dev_map_counter = 35 }
+				SOV = { add_to_array = { siberia_states = 654 } }
+				SOV = { add_to_array = { siberia_states = 40 } }
+				SOV = { add_to_array = { siberia_states = 570 } }
+				SOV = { add_to_array = { siberia_states = 578 } }
+				SOV = { add_to_array = { siberia_states = 577 } }
+				SOV = { add_to_array = { siberia_states = 824 } }
+				# SOV = { add_to_array = { siberia_states = 329 } } Tannu Tuva
+				SOV = { add_to_array = { siberia_states = 569 } }
+				SOV = { add_to_array = { siberia_states = 568 } }
+				SOV = { add_to_array = { siberia_states = 576 } }
+				SOV = { add_to_array = { siberia_states = 516 } }
+				SOV = { add_to_array = { siberia_states = 878 } }
+				SOV = { add_to_array = { siberia_states = 876 } }
+				SOV = { add_to_array = { siberia_states = 575 } }
+				SOV = { add_to_array = { siberia_states = 565 } }
+				SOV = { add_to_array = { siberia_states = 563 } }
+				SOV = { add_to_array = { siberia_states = 564 } }
+				SOV = { add_to_array = { siberia_states = 566 } }
+				SOV = { add_to_array = { siberia_states = 567 } }
+				SOV = { add_to_array = { siberia_states = 408 } }
+				SOV = { add_to_array = { siberia_states = 409 } }
+				SOV = { add_to_array = { siberia_states = 655 } }
+				SOV = { add_to_array = { siberia_states = 560 } }
+				SOV = { add_to_array = { siberia_states = 657 } }
+				SOV = { add_to_array = { siberia_states = 561 } }
+				SOV = { add_to_array = { siberia_states = 574 } }
+				SOV = { add_to_array = { siberia_states = 562 } }
+				SOV = { add_to_array = { siberia_states = 877 } }
+				SOV = { add_to_array = { siberia_states = 644 } }
+				SOV = { add_to_array = { siberia_states = 874 } }
+				SOV = { add_to_array = { siberia_states = 637 } }
+				SOV = { add_to_array = { siberia_states = 822 } }
+				for_each_scope_loop = {
+					array = SOV.siberia_states
+					add_dynamic_modifier = {
+						modifier = SOV_regional_development_stage_1
+					}
+				}
+
+				set_variable = {gosplan_help_industry = 1 }
+			}
+		}
+	}
+
+	on_capitulation = {
+		effect = {
+			if = {
+				limit = {
+					original_tag = ENG
+					NOT = { has_global_flag = BFFU_last_bastions_of_democracy }
+				}
+				set_global_flag = BFFU_last_bastions_of_democracy
+				every_country = {
+					limit = {
+						is_in_faction_with = ROOT
+						NOT = { tag = ROOT }
+						NOT = { original_tag = USA }
+					}
+					add_ideas = BFFU_last_bastions_of_democracy
+				}
+			}
+		}
+		# Denied Czechs Stuff
+		effect = {
+			if = {
+				limit = {
+					original_tag = CZE
+					has_global_flag = DENIED_CZE
+				}
+				GER = {
+					set_technology = { ger_cze_tank_1 = 1 }
+					set_technology = { ger_cze_tank_2 = 1 }
+					create_equipment_variant = {
+						name = "LT-35"
+						type = ger_light_tank_chassis_p35
+						parent_version = 0
+						modules = {
+							main_armament_slot = tank_small_gun_1
+							turret_type_slot = tank_light_turret_1
+							suspension_type_slot = tank_bogie_suspension
+							armor_type_slot = tank_riveted_armor
+							engine_type_slot = tank_gasoline_engine
+						}
+						icon = "gfx/interface/technologies/tanks/ger/ger_cze_tank_1.dds"
+					}
+					create_equipment_variant = {
+						name = "PzKpfw 38(t)"
+						type = ger_light_tank_chassis_p38
+						parent_version = 0
+						modules = {
+							main_armament_slot = tank_small_gun_2
+							turret_type_slot = tank_light_turret_2
+							suspension_type_slot = tank_bogie_suspension
+							armor_type_slot = tank_riveted_armor
+							engine_type_slot = tank_gasoline_engine
+						}
+						icon = "gfx/interface/technologies/tanks/ger/ger_cze_tank_2.dds"
+					}
+				}
+			}
+		}
+		## Capitulation of China
+		# Japan Annexes all and then we use the Decisions
+		effect = {
+			if = {
+				limit = {
+					original_tag = CHI
+					FROM = { tag = JAP }
+				}
+				JAP = {
+					# white_peace = CHI
+					annex_country = {
+						target = CHI
+						transfer_troops = no
+					}
+					add_named_threat = {
+						threat = 30
+						name = JAP_threat_treaty_of_nanjing
+					}
+				}
+				if = {
+					# limit = {
+					# 	MAN = { always = no }
+					# }
+					limit = {
+						MAN = { always = no }
+					}
+					MAN = {
+						# add_ideas = MAN_assert_mills # pre-rework idea removed
+					}
+				}
+			}
+		}
+		# # Going to the Peace Conference
+		# effect = {
+		# 	if = {
+		# 		limit = {
+		# 			original_tag = CHI
+		# 			FROM = { tag = JAP }
+		# 			AND = {
+		# 				NOT = { has_global_flag = JAP_split_china}
+		# 				NOT = { has_global_flag = JAP_take_china}
+		# 				NOT = { has_global_flag = JAP_give_china}
+		# 				NOT = { has_global_flag = JAP_puppet_china}
+		# 			}
+					
+		# 		}
+		# 		if = {
+		# 			limit = {
+		# 				MAN = { always = no }
+		# 			}
+		# 			MAN = {
+		# 				add_ideas = MAN_assert_mills
+		# 			}
+		# 		}
+		# 	}
+		# }
+		# # Japan and Manchu split China
+		# effect = {
+		# 	if = {
+		# 		limit = {
+		# 			original_tag = CHI
+		# 			FROM = { tag = JAP }
+		# 			has_global_flag = JAP_split_china
+		# 		}
+		# 		# JAP = {
+		# 		# 	white_peace = CHI
+		# 		# }
+		# 		MAN = {
+		# 			transfer_state = 604 #Qinghai
+		# 			transfer_state = 608 #Beijing
+		# 			transfer_state = 616 #Ningxia
+		# 			transfer_state = 621 #Suiyuan
+		# 			transfer_state = 746 #Ordos
+		# 			transfer_state = 755 #Haixi
+		# 			transfer_state = 756 #Jinquan
+		# 		}
+		# 		if = {
+		# 			limit = {
+		# 				MAN = { always = no }
+		# 			}
+		# 			MAN = {
+		# 				add_ideas = MAN_assert_mills
+		# 			}
+		# 		}
+		# 		JAP = {
+		# 			annex_country = {
+		# 				target = CHI
+		# 				transfer_troops = no
+		# 			}
+		# 			add_named_threat = {
+		# 				threat = 30
+		# 				name = JAP_threat_treaty_of_nanjing
+		# 			}
+		# 		}
+		# 	}
+		# }
+		# # Japan Takes all of China
+		# effect = {
+		# 	if = {
+		# 		limit = {
+		# 			original_tag = CHI
+		# 			FROM = { tag = JAP }
+		# 			has_global_flag = JAP_take_china
+		# 		}
+		# 		JAP = {
+		# 			# white_peace = CHI
+		# 			annex_country = {
+		# 				target = CHI
+		# 				transfer_troops = no
+		# 			}
+		# 			add_named_threat = {
+		# 				threat = 30
+		# 				name = JAP_threat_treaty_of_nanjing
+		# 			}
+		# 		}
+		# 		if = {
+		# 			limit = {
+		# 				MAN = { always = no }
+		# 			}
+		# 			MAN = {
+		# 				add_ideas = MAN_assert_mills
+		# 			}
+		# 		}
+		# 	}
+		# }
+		# # Manchu takes all of China
+		# effect = {
+		# 	if = {
+		# 		limit = {
+		# 			original_tag = CHI
+		# 			FROM = { tag = JAP }
+		# 			has_global_flag = JAP_give_china
+		# 		}
+		# 		MAN = {
+		# 			# white_peace = CHI
+		# 			annex_country = {
+		# 				target = CHI
+		# 				transfer_troops = no
+		# 			}
+		# 		}
+		# 		if = {
+		# 			limit = {
+		# 				MAN = { always = no }
+		# 			}
+		# 			MAN = {
+		# 				add_ideas = MAN_assert_mills
+		# 			}
+		# 		}
+		# 		JAP = {
+		# 			add_named_threat = {
+		# 				threat = 30
+		# 				name = JAP_threat_treaty_of_nanjing
+		# 			}
+		# 		}
+		# 	}
+		# }
+		# # Japan Puppets China
+		# effect = { 
+		# 	if = {
+		# 		limit = {
+		# 			original_tag = CHI
+		# 			FROM = { tag = JAP }
+		# 			has_global_flag = JAP_puppet_china
+		# 		}
+		# 		JAP = {
+		# 			puppet = CHI
+		# 			add_named_threat = {
+		# 				threat = 30
+		# 				name = JAP_threat_treaty_of_nanjing
+		# 			}
+		# 		}
+		# 		if = {
+		# 			limit = {
+		# 				MAN = { always = no }
+		# 			}
+		# 			MAN = {
+		# 				add_ideas = MAN_assert_mills
+		# 			}
+		# 		}
+		# 	}
+		# }
+
+		# Italy takes Ethopia
+		effect = { 
+			if = {
+				limit = {
+					original_tag = ETH
+					FROM = { tag = ITA }
+				}
+				ITA = {
+					add_ideas = peacetime_training_spirit
+					annex_country = {
+						target = ETH
+						transfer_troops = no
+					}
+					add_named_threat = { threat = -0.3 name = ITA_treaty_of_addis }
+					271 = { set_compliance = 60 }
+					271 = { add_dynamic_modifier = { modifier = ITA_ethiopia_local_supply } }
+					550 = { add_dynamic_modifier = { modifier = ITA_ethiopia_local_supply } }
+					559 = { add_dynamic_modifier = { modifier = ITA_ethiopia_local_supply } }
+					835 = { add_dynamic_modifier = { modifier = ITA_ethiopia_local_supply } }
+					836 = { add_dynamic_modifier = { modifier = ITA_ethiopia_local_supply } }
+					837 = { add_dynamic_modifier = { modifier = ITA_ethiopia_local_supply } }
+					838 = { add_dynamic_modifier = { modifier = ITA_ethiopia_local_supply } }
+					839 = { add_dynamic_modifier = { modifier = ITA_ethiopia_local_supply } }
+					840 = { add_dynamic_modifier = { modifier = ITA_ethiopia_local_supply } }
+					841 = { add_dynamic_modifier = { modifier = ITA_ethiopia_local_supply } }
+					842 = { add_dynamic_modifier = { modifier = ITA_ethiopia_local_supply } }
+					843 = { add_dynamic_modifier = { modifier = ITA_ethiopia_local_supply } }
+					844 = { add_dynamic_modifier = { modifier = ITA_ethiopia_local_supply } }
+					908 = { add_dynamic_modifier = { modifier = ITA_ethiopia_local_supply } }
+					add_equipment_to_stockpile = {
+						type = infantry_equipment_0
+						amount = 20000
+						producer = ITA
+					}
+					add_equipment_to_stockpile = {
+						type = squad_equipment_0
+						amount = 5000
+						producer = ITA
+					}
+					create_corps_commander = {
+						name = "Fresh Prince Amedeo"
+						portrait_path = GFX_Portrait_Duke_of_Aosta
+						traits = { politically_connected }
+						skill = 2
+						attack_skill = 2
+						defense_skill = 3
+						planning_skill = 1
+						logistics_skill = 2
+					}
+					add_victory_points = {
+						province = 5010
+						value = 25
+					}
+					add_victory_points = {
+						province = 7980
+						value = 14
+					}
+					add_victory_points = {
+						province = 1984
+						value = 14
+					}
+					add_victory_points = {
+						province = 12766
+						value = 15
+					}
+					add_victory_points = {
+						province = 12991
+						value = 15
+					}
+				}
+			}
+		}
+
+		# Spain takes Portugal
+		effect = { 
+			if = {
+				limit = {
+					original_tag = POR
+					FROM = { original_tag = SPA }
+					SPA = { NOT = { has_war_with = ENG } }
+				}
+				SPA = {
+					annex_country = {
+						target = POR
+						transfer_troops = no
+					}
+					add_named_threat = { threat = 5.6 name = SPA_treaty_of_lisbon }
+				}
+			}
+		}
+
+		# Poland Loses Agency Debuff
+		effect = { 
+			if = {
+				limit = {
+					original_tag = POL
+					OR = {
+						FROM = { original_tag = GER }
+						FROM = { original_tag = ROM }
+						FROM = { original_tag = HUN }
+						FROM = { original_tag = BUL }
+						FROM = { original_tag = YUG }
+						FROM = { original_tag = SOV }
+					}
+				}
+				POL = { remove_ideas = POL_no_agency }
+			}
+		}
+
+		# Soviets need a flag set
+		effect = { 
+			if = {
+				limit = {
+					original_tag = SOV
+					OR = {
+						FROM = { original_tag = GER }
+						FROM = { original_tag = ROM }
+						FROM = { original_tag = HUN }
+						FROM = { original_tag = BUL }
+						FROM = { original_tag = YUG }
+						FROM = { original_tag = ITA }
+						FROM = { original_tag = FIN }
+					}
+				}
+				set_global_flag = SOV_has_capitulated
+			}
+		}
+
+		effect = {
+			if = {
+				limit = {
+					original_tag = FRA
+					OR = {
+						FROM = { original_tag = GER }
+						FROM = { original_tag = ROM }
+						FROM = { original_tag = HUN }
+						FROM = { original_tag = BUL }
+						FROM = { original_tag = YUG }
+						FROM = { original_tag = ITA }
+						FROM = { original_tag = FIN }
+					}
+				}
+				ITA = {
+					every_core_state = {
+						if = {
+							limit = {
+								has_dynamic_modifier = {
+									modifier = no_father_italy
+								}
+							}
+							remove_dynamic_modifier = {
+								modifier = no_father_italy
+							}
+						}
+					}
+					set_global_flag = remove_italy_father
+				}
+
+				FRA = {
+					every_core_state = {
+						if = {
+							limit = {
+								has_dynamic_modifier = {
+									modifier = NO_PORTS_CAN_BE_BUILT
+								}
+							}
+							remove_dynamic_modifier = {
+								modifier = NO_PORTS_CAN_BE_BUILT
+							}
+						}
+					}
+					set_global_flag = remove_italy_father
+				}
+			}
+		}
+	}
+
+	# Paulus: if Germany or an Axis member takes Stalingrad (state 217) and later loses it, he is retired for good (germany.2103)
+	on_state_control_changed = {
+		effect = {
+			if = {
+				limit = {
+					FROM.FROM = { state = 217 }
+					NOT = { has_global_flag = GER_paulus_lost_stalingrad }
+				}
+				if = {
+					limit = {
+						NOT = { has_global_flag = GER_axis_took_stalingrad }
+						ROOT = {
+							OR = {
+								tag = GER
+								is_in_faction_with = GER
+							}
+						}
+					}
+					set_global_flag = GER_axis_took_stalingrad
+				}
+				else_if = {
+					limit = {
+						has_global_flag = GER_axis_took_stalingrad
+						ROOT = { has_war_with = GER }
+						NOT = { SOV = { has_capitulated = yes } }
+						FROM = {
+							OR = {
+								tag = GER
+								is_in_faction_with = GER
+							}
+						}
+						NOT = {
+							ROOT = {
+								OR = {
+									tag = GER
+									is_in_faction_with = GER
+								}
+							}
+						}
+						GER = { exists = yes }
+					}
+					GER = { country_event = { id = germany.2103 } }
+				}
+			}
+		}
+	}
+
+	on_state_control_changed = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { has_global_flag = remove_italy_father }
+					OR = {
+						FROM.FROM = { state = 458 }
+						FROM.FROM = { state = 665 }
+						FROM.FROM = { state = 513 }
+						FROM.FROM = { state = 460 }
+						FROM.FROM = { state = 459 }
+						FROM.FROM = { state = 461 }
+						FROM.FROM = { state = 462 }
+						FROM.FROM = { state = 118 }
+						FROM.FROM = { state = 116 }
+						FROM.FROM = { state = 183 }
+						FROM.FROM = { state = 452 }
+						FROM.FROM = { state = 1068 }
+						FROM.FROM = { state = 447 }
+						FROM.FROM = { state = 907 }
+						FROM.FROM = { state = 446 }
+						FROM.FROM = { state = 1061 }
+						FROM.FROM = { state = 453 }
+						FROM.FROM = { state = 454 }
+						FROM.FROM = { state = 553 }
+						FROM.FROM = { state = 677 }
+					}
+				}
+				ITA = {
+					every_core_state = {
+						if = {
+							limit = {
+								has_dynamic_modifier = {
+									modifier = no_father_italy
+								}
+							}
+							remove_dynamic_modifier = {
+								modifier = no_father_italy
+							}
+						}
+					}
+					set_global_flag = remove_italy_father
+				}
+			}
+		}
+	}
+
+	on_naval_invasion = {
+		effect = { 
+			THIS = {
+				if = {
+					limit = {
+						NOT = { CONTROLLER = { tag = ROOT } }
+						NOT = { CONTROLLER = { has_country_flag = notif_disable_inv_warning } }
+					}
+					save_global_event_target_as = invaded_state
+					# If the one getting dropped on, Give the alert
+					CONTROLLER = {
+						set_country_flag = ui_show_invasion_warning
+						set_variable = { ui_invaded_state = PREV }
+						set_variable = { ui_invaded_country = PREV.owner }
+						set_variable = { ui_invader_country = ROOT }
+					}
+					# If its a puppet, alert the overlord
+					if = {
+						limit = { CONTROLLER = { is_puppet = yes } }
+						CONTROLLER = {
+							OVERLORD = {
+								set_country_flag = ui_show_invasion_warning
+								set_variable = { ui_invaded_state = PREV.PREV }
+								set_variable = { ui_invaded_country = PREV.PREV.owner }
+								set_variable = { ui_invader_country = ROOT }
+							}
+						}
+					} 
+					# If its in the same faction as that country landed in, alert them
+					every_country = {
+						if = { 
+							limit = { 
+								THIS = { is_in_faction_with = PREV.PREV.CONTROLLER }
+							}
+							set_country_flag = ui_show_invasion_warning
+							set_variable = { ui_invaded_state = PREV }
+							set_variable = { ui_invaded_country = PREV.CONTROLLER }
+							set_variable = { ui_invader_country = ROOT }
+						}
+					}
+
+				}
+			}
+		}
+	}
+
+	on_paradrop = {
+		effect = { 
+			THIS = {
+				if = {
+					limit = {
+						NOT = { CONTROLLER = { tag = ROOT } }
+						NOT = { CONTROLLER = { has_country_flag = notif_disable_para_warning } }
+					}
+					# If the one getting dropped on, Give the alert
+					CONTROLLER = {
+						set_country_flag = ui_show_paradrop_warning
+						set_variable = { ui_invaded_state = PREV }
+						set_variable = { ui_invaded_country = PREV.owner }
+						set_variable = { ui_invader_country = ROOT }
+					}
+					save_global_event_target_as = paradropped_state
+					# If its a puppet, alert the overlord
+					if = {
+						limit = { CONTROLLER = { is_puppet = yes } }
+						CONTROLLER = {
+							OVERLORD = {
+								set_country_flag = ui_show_paradrop_warning
+								set_variable = { ui_invaded_state = PREV.PREV }
+								set_variable = { ui_invaded_country = PREV.PREV.owner }
+								set_variable = { ui_invader_country = ROOT }
+							}
+						}
+					} 
+					# If its in the same faction as that country landed in, alert them
+					every_country = {
+						if = { 
+							limit = { 
+								THIS = { is_in_faction_with = PREV.PREV.CONTROLLER } 
+							}
+							set_country_flag = ui_show_paradrop_warning
+							set_variable = { ui_invaded_state = PREV }
+							set_variable = { ui_invaded_country = PREV.CONTROLLER }
+							set_variable = { ui_invader_country = ROOT }
+						}
+					}
+				}
+			}
+		}
+	}
+	
+	on_declare_war = {
+		effect = {
+			# if = {
+			# 	limit = {
+			# 		ROOT = { original_tag = SOV }
+			# 		FROM = { original_tag = ROM }
+			# 		SOV = { NOT = { has_war_with = GER } }
+			# 		NOT = { ROM = { has_country_flag = bessarabia_finished } }
+			# 		NOT = { ROM = { has_country_flag = bessarabia_ceded } }
+			# 	}
+			# 	SOV = { activate_mission = SOV_besserabia_war }
+			# 	ROM = { activate_mission = ROM_bessarabia_war_timer }
+			# }
+			# Spain attacks Portugal: Portugal joins the Allies and hands its empire to South Africa (Britain if South Africa is gone)
+			if = {
+				limit = {
+					ROOT = { original_tag = SPR }
+					FROM = { tag = POR }
+					country_exists = ENG
+					ENG = {
+						is_in_faction = yes
+						NOT = { is_in_faction_with = ROOT }
+					}
+					NOT = { has_global_flag = POR_joined_allies_vs_spain }
+				}
+				set_global_flag = POR_joined_allies_vs_spain
+				POR = { remove_ideas = POR_neutrality_idea }
+				ENG = {
+					if = {
+						limit = { is_faction_leader = yes }
+						add_to_faction = POR
+					}
+					else = {
+						every_country = {
+							limit = {
+								is_faction_leader = yes
+								is_in_faction_with = ENG
+							}
+							add_to_faction = POR
+						}
+					}
+				}
+				POR = {
+					every_owned_state = {
+						limit = {
+							OR = {
+								state = 296
+								state = 540
+								state = 544
+								state = 705
+								state = 796
+								state = 891
+								state = 892
+								state = 896
+								state = 897
+							}
+						}
+						if = {
+							limit = { country_exists = SAF }
+							SAF = { transfer_state = PREV }
+						}
+						else = {
+							ENG = { transfer_state = PREV }
+						}
+					}
+					every_owned_state = {
+						limit = {
+							OR = {
+								state = 321
+								state = 697
+								state = 698
+								state = 702
+								state = 721
+								state = 729
+							}
+						}
+						ENG = { transfer_state = PREV }
+					}
+				}
+			}
+		}
+	}
+
+	on_daily_SOV = {
+		effect = {
+			if = { 
+				limit = { has_war_with_major = yes }
+				if = { 
+					limit = { NOT = { has_completed_focus = SOV_war_mobilisation } NOT = { has_country_flag = started_war_mob }}
+					set_country_flag = started_war_mob
+					activate_shine_on_focus = SOV_war_mobilisation
+					set_country_flag = { flag = SOV_war_mobilisation_in_progress_flag days = 7 value = 1 }
+					country_event = { id = SOV_auto_complete_focus.02 days = 7 } 
+				}
+				# Mobilise the Reserves starts on its own 20 days after Form the GKO completes
+				if = {
+					limit = {
+						has_completed_focus = SOV_found_state_defense_committee
+						NOT = { has_country_flag = SOV_nkvd_timer_started }
+					}
+					set_country_flag = SOV_nkvd_timer_started
+				}
+				if = {
+					limit = {
+						NOT = { has_completed_focus = SOV_mobilise_nkvd_units }
+						has_country_flag = { flag = SOV_nkvd_timer_started days > 19 }
+						NOT = { has_country_flag = started_nkvd_units }
+					}
+					set_country_flag = started_nkvd_units
+					activate_shine_on_focus = SOV_mobilise_nkvd_units
+					set_country_flag = { flag = SOV_spawn_nkvd_units_in_progress_flag days = 14 value = 1 }
+					country_event = { id = SOV_auto_complete_focus.21 days = 14 }
+				}
+				# Mobilising the Reserves mission: each of Kyiv, Gomel, Vitebsk, Bryansk and Dnipro lost takes 60 days off, once
+				if = {
+					limit = { has_active_mission = SOV_nkvd_reserve_mobilisation }
+					if = {
+						limit = { NOT = { controls_state = 202 } NOT = { has_country_flag = SOV_nkvd_reserve_lost_202 } }
+						set_country_flag = SOV_nkvd_reserve_lost_202
+						add_days_mission_timeout = { mission = SOV_nkvd_reserve_mobilisation days = -60 }
+					}
+					if = {
+						limit = { NOT = { controls_state = 241 } NOT = { has_country_flag = SOV_nkvd_reserve_lost_241 } }
+						set_country_flag = SOV_nkvd_reserve_lost_241
+						add_days_mission_timeout = { mission = SOV_nkvd_reserve_mobilisation days = -60 }
+					}
+					if = {
+						limit = { NOT = { controls_state = 207 } NOT = { has_country_flag = SOV_nkvd_reserve_lost_207 } }
+						set_country_flag = SOV_nkvd_reserve_lost_207
+						add_days_mission_timeout = { mission = SOV_nkvd_reserve_mobilisation days = -60 }
+					}
+					if = {
+						limit = { NOT = { controls_state = 224 } NOT = { has_country_flag = SOV_nkvd_reserve_lost_224 } }
+						set_country_flag = SOV_nkvd_reserve_lost_224
+						add_days_mission_timeout = { mission = SOV_nkvd_reserve_mobilisation days = -60 }
+					}
+					if = {
+						limit = { NOT = { controls_state = 226 } NOT = { has_country_flag = SOV_nkvd_reserve_lost_226 } }
+						set_country_flag = SOV_nkvd_reserve_lost_226
+						add_days_mission_timeout = { mission = SOV_nkvd_reserve_mobilisation days = -60 }
+					}
+				}
+				if = { 
+					limit = { NOT = { has_completed_focus = SOV_order_270 } has_completed_focus = SOV_war_mobilisation surrender_progress > 0.2 NOT = { has_country_flag = started_order_270 } }
+					set_country_flag = started_order_270
+					activate_shine_on_focus = SOV_order_270
+					set_country_flag = { flag = SOV_order_270_in_progress_flag days = 7 value = 1 }
+					country_event = { id = SOV_auto_complete_focus.03 days = 7 } 
+				}
+				if = { 
+					limit = { NOT = { has_completed_focus = SOV_allied_lend_lease } has_completed_focus = SOV_war_mobilisation surrender_progress > 0.1 NOT = { has_country_flag = started_lend_lease } }
+					set_country_flag = started_lend_lease
+					activate_shine_on_focus = SOV_allied_lend_lease
+					set_country_flag = { flag = SOV_allied_lend_lease_in_progress_flag days = 7 value = 1 }
+					country_event = { id = SOV_auto_complete_focus.04 days = 7 } 
+				}
+				if = { 
+					limit = { 
+						NOT = { has_completed_focus = SOV_the_road_of_life } 
+						has_completed_focus = SOV_war_mobilisation 
+						OR = {
+							NOT = { controls_state = 146 }
+							NOT = { controls_state = 208 }
+							NOT = { controls_state = 209 }
+							NOT = { controls_state = 263 }
+							NOT = { controls_state = 242 }
+							NOT = { controls_state = 246 }
+							NOT = { controls_state = 247 }
+							NOT = { controls_state = 205 }
+							NOT = { controls_state = 218 }
+							NOT = { controls_state = 234 }
+							NOT = { controls_state = 228 }
+							NOT = { controls_state = 260 }
+							NOT = { controls_state = 196 }
+							NOT = { controls_state = 234 }
+							NOT = { controls_state = 201 }
+							NOT = { controls_state = 198 }
+							NOT = { controls_state = 203 }
+							NOT = { controls_state = 234 }
+						}
+						NOT = { has_country_flag = started_road_of_life }
+					}
+					set_country_flag = started_road_of_life
+					activate_shine_on_focus = SOV_the_road_of_life
+					set_country_flag = { flag = SOV_the_road_of_life_in_progress_flag days = 35 value = 1 }
+					country_event = { id = SOV_auto_complete_focus.05 days = 35 }
+				}
+				if = { 
+					limit = { 
+						NOT = { has_completed_focus = SOV_technical_assistance } 
+						has_completed_focus = SOV_allied_lend_lease 
+						USA = { has_war_with_major = yes } 
+						NOT = { has_country_flag = started_technical_assistance }
+					}
+					set_country_flag = started_technical_assistance
+					activate_shine_on_focus = SOV_technical_assistance
+					set_country_flag = { flag = SOV_technical_assistance_in_progress_flag days = 35 value = 1 }
+					country_event = { id = SOV_auto_complete_focus.06 days = 35 } 
+				}
+				if = { 
+					limit = { NOT = { has_completed_focus = SOV_found_state_defense_committee } has_completed_focus = SOV_war_mobilisation NOT = { has_country_flag = started_defense_commitee } }
+					set_country_flag = started_defense_commitee
+					activate_shine_on_focus = SOV_found_state_defense_committee
+					set_country_flag = { flag = SOV_found_state_defense_committee_in_progress_flag days = 35 value = 1 }
+					country_event = { id = SOV_auto_complete_focus.07 days = 35 } 
+				}
+				if = { 
+					limit = { NOT = { has_completed_focus = SOV_empower_stavka } has_completed_focus = SOV_found_state_defense_committee NOT = { has_country_flag = started_empower_stavka } }
+					set_country_flag = started_empower_stavka
+					activate_shine_on_focus = SOV_empower_stavka
+					set_country_flag = { flag = SOV_empower_stavka_in_progress_flag days = 35 value = 1 }
+					country_event = { id = SOV_auto_complete_focus.08 days = 35 } 
+				}
+				if = { 
+					limit = { NOT = { has_completed_focus = SOV_american_logistical_assistance } has_completed_focus = SOV_technical_assistance surrender_progress > 0.15 NOT = { has_country_flag = started_studebaker } }
+					set_country_flag = started_studebaker
+					activate_shine_on_focus = SOV_american_logistical_assistance
+					set_country_flag = { flag = SOV_american_logistical_assistance_in_progress_flag days = 35 value = 1 }
+					country_event = { id = SOV_auto_complete_focus.09 days = 35 } 
+				}
+				if = { 
+					limit = { 
+						NOT = { has_completed_focus = SOV_defend_leningrad } 
+						has_completed_focus = SOV_found_state_defense_committee 
+						OR = {
+							NOT = { controls_state = 146 }
+							NOT = { controls_state = 208 }
+							NOT = { controls_state = 209 }
+							NOT = { controls_state = 263 }
+						}
+						controls_state = 195
+						NOT = { has_country_flag = started_lenningrad }
+					}
+					set_country_flag = started_lenningrad
+					activate_shine_on_focus = SOV_defend_leningrad
+					set_country_flag = { flag = SOV_defend_leningrad_in_progress_flag days = 14 value = 1 }
+					country_event = { id = SOV_auto_complete_focus.10 days = 14 }
+				}
+				if = { 
+					limit = { 
+						NOT = { has_completed_focus = SOV_defend_moscow } 
+						has_completed_focus = SOV_found_state_defense_committee 
+						OR = {
+							NOT = { controls_state = 242 }
+							NOT = { controls_state = 246 }
+							NOT = { controls_state = 247 }
+							NOT = { controls_state = 205 }
+						}
+						controls_state = 219
+						NOT = { has_country_flag = started_moscow }
+					}
+					set_country_flag = started_moscow
+					activate_shine_on_focus = SOV_defend_moscow
+					set_country_flag = { flag = SOV_defend_moscow_in_progress_flag days = 14 value = 1 }
+					country_event = { id = SOV_auto_complete_focus.11 days = 14 }
+				}
+				if = { 
+					limit = { 
+						NOT = { has_completed_focus = SOV_defend_stalingrad } 
+						has_completed_focus = SOV_found_state_defense_committee 
+						OR = {
+							NOT = { controls_state = 218 }
+							NOT = { controls_state = 234 }
+							NOT = { controls_state = 228 }
+							NOT = { controls_state = 260 }
+						}
+						controls_state = 217
+						NOT = { has_country_flag = started_stalingrad }
+					}
+					set_country_flag = started_stalingrad
+					activate_shine_on_focus = SOV_defend_stalingrad
+					set_country_flag = { flag = SOV_defend_stalingrad_in_progress_flag days = 14 value = 1 }
+					country_event = { id = SOV_auto_complete_focus.12 days = 14 }
+				}
+				if = { 
+					limit = { NOT = { has_completed_focus = SOV_coordinate_industry } has_completed_focus = SOV_order_270 surrender_progress > 0.25 NOT = { has_country_flag = started_coordinate } }
+					set_country_flag = started_coordinate
+					activate_shine_on_focus = SOV_coordinate_industry
+					set_country_flag = { flag = SOV_coordinate_industry_in_progress_flag days = 35 value = 1 }
+					country_event = { id = SOV_auto_complete_focus.13 days = 35 }
+				}
+				if = { 
+					limit = { NOT = { has_completed_focus = SOV_mass_tank_production } has_completed_focus = SOV_coordinate_industry surrender_progress > 0.35 NOT = { has_country_flag = started_mass_tanks } }
+					set_country_flag = started_mass_tanks
+					activate_shine_on_focus = SOV_mass_tank_production
+					set_country_flag = { flag = SOV_mass_tank_production_in_progress_flag days = 35 value = 1 }
+					country_event = { id = SOV_auto_complete_focus.14 days = 35 }
+				}
+				if = { 
+					limit = { NOT = { has_completed_focus = SOV_focus_forced_labour } has_completed_focus = SOV_coordinate_industry surrender_progress > 0.5 NOT = { has_country_flag = started_force_labour } }
+					set_country_flag = started_force_labour
+					activate_shine_on_focus = SOV_focus_forced_labour
+					set_country_flag = { flag = SOV_focus_forced_labour_in_progress_flag days = 35 value = 1 }
+					country_event = { id = SOV_auto_complete_focus.15 days = 35 }
+				}
+				if = { 
+					limit = { 
+						NOT = { has_completed_focus = SOV_reorganize_red_army }
+						has_completed_focus = SOV_empower_stavka
+						OR = {
+							NOT = { controls_state = 226 }
+							NOT = { controls_state = 242 }
+							NOT = { controls_state = 241 }
+							date > 1942.3.1
+						}
+						NOT = { has_country_flag = started_reorganize } 
+					}
+					set_country_flag = started_reorganize
+					activate_shine_on_focus = SOV_reorganize_red_army
+					set_country_flag = { flag = SOV_reorganize_red_army_in_progress_flag days = 35 value = 1 }
+					country_event = { id = SOV_auto_complete_focus.16 days = 35 }
+				}
+			}
+		}
+	}
+
+	on_send_volunteers = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { has_military_access_to = FROM }
+				}
+				FROM = { give_military_access = ROOT }
+			}
+		}
+	}
+
+	# Cash and Carry: the market closes when the USA enters a war; unsold lots return to the US stockpile
+	on_war_relation_added = {
+		effect = {
+			if = {
+				limit = {
+					OR = {
+						ROOT = { tag = USA }
+						FROM = { tag = USA }
+					}
+					USA = { has_country_flag = USA_cash_and_carry_active }
+				}
+				USA = { USA_cnc_refund_all = yes }
+			}
+		}
+	}
+}

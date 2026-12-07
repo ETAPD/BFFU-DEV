@@ -29,7 +29,7 @@ focus_tree = {
 	focus = {
 		id = USA_commence_the_louisiana_maneuvers
 		icon = GFX_USA_commence_the_louisiana_maneuvers-897013
-		x = 52
+		x = 66
 		y = 5
 		cost = 2
 		search_filters = {
@@ -48,7 +48,7 @@ focus_tree = {
 	focus = {
 		id = USA_selective_service_act
 		icon = GFX_focus_generic_manpower
-		x = 44
+		x = 58
 		y = 4
 		cost = 3
 		search_filters = {
@@ -98,8 +98,14 @@ focus_tree = {
 
 
 			
-			# TVA-ALCOA Power Compact — permanent spirit (+5% MIL output, +5% factory output, +1500 aluminium on add)
-			add_ideas = USA_tva_alcoa_power_compact
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_arms_speed = 0.05 tooltip = production_speed_arms_factory_factor_tt }
+			add_to_variable = { USA_we_output = 0.05 tooltip = industrial_capacity_factory_tt }
+			hidden_effect = {
+				set_country_flag = USA_eco_tva_alcoa_power_compact
+				force_update_dynamic_modifier = yes
+			}
+			capital_scope = { add_resource = { type = aluminium amount = 1500 } }
 
 			# Spawn resources in Tennessee — TVA/ALCOA heartland and Appalachian mineral belt
 			368 = {
@@ -254,22 +260,7 @@ focus_tree = {
 			FOCUS_FILTER_POLITICAL
 		}
 		prerequisite = { focus = USA_appoint_dupont_to_the_tva  }
-		available = {
-			OR = {
-				NOT = { has_country_flag = USA_tva_cooldown }
-				has_country_flag = USA_tva_active_merge
-			}
-		}
-		select_effect = {
-			# Start the shared TVA cooldown the moment work begins, so a queued
-			# sibling TVA focus can't slip through the instant this one completes.
-			set_country_flag = { flag = USA_tva_cooldown days = 90 }
-			set_country_flag = USA_tva_active_merge
-		}
 		completion_reward = {
-			clr_country_flag = USA_tva_active_merge # end the in-progress exemption
-			set_country_flag = { flag = USA_tva_cooldown days = 90 }
-			custom_effect_tooltip = USA_tva_cooldown_tt
 			# Display the TVA-Kaiser Conglomerate concern's
 			custom_effect_tooltip = available_industrial_concern
 			show_ideas_tooltip = USA_tva_kaiser_conglomerate
@@ -415,14 +406,22 @@ focus_tree = {
 		prerequisite = { focus = USA_issue_a_response_to_the_dust_bowl  }
 		available = {
 			has_country_leader = { character = usa_alf_landon ruling_only = yes }
-			has_dynamic_modifier = { modifier = USA_new_business_deal }
+			custom_trigger_tooltip = {
+				tooltip = USA_has_new_business_deal_tt
+				has_country_flag = USA_eco_nbd
+			}
 		}
 		mutually_exclusive = { focus = USA_the_soil_conservation_and_domestic_allotment_act  }
 		completion_reward = {
-			custom_effect_tooltip = USA_modify_new_business_deal_tt
-			add_to_variable = { USA_nbd_stability  = 0.25  tooltip = stability_factor_tt }
-			add_to_variable = { USA_nbd_ppcost     = 0.10  tooltip = political_power_cost_tt }
-			add_to_variable = { USA_nbd_consumer   = 0.10  tooltip = consumer_goods_factor_tt }
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_stab_factor = 0.25  tooltip = stability_factor_tt }
+			add_to_variable = { USA_we_pp_cost     = 0.10  tooltip = political_power_cost_tt }
+			add_to_variable = { USA_we_consumer    = 0.10  tooltip = consumer_goods_factor_tt }
+			hidden_effect = {
+				add_to_variable = { USA_nbd_stability = 0.25 }
+				add_to_variable = { USA_nbd_ppcost = 0.10 }
+				add_to_variable = { USA_nbd_consumer = 0.10 }
+			}
 		}
 	}
 
@@ -439,13 +438,17 @@ focus_tree = {
 		prerequisite = { focus = USA_issue_a_response_to_the_dust_bowl  }
 		available = {
 			has_country_leader = { character = usa_franklin_d_roosevelt }
-			has_dynamic_modifier = { modifier = USA_third_new_deal }
+			custom_trigger_tooltip = {
+				tooltip = USA_has_third_new_deal_tt
+				has_country_flag = USA_eco_tnd
+			}
 		}
 		mutually_exclusive = { focus = USA_the_agricultural_recovery_and_land_stewardship_act  }
 		completion_reward = {
 			add_stability = 0.10
-			custom_effect_tooltip = USA_modify_third_new_deal_tt
-			add_to_variable = { USA_tnd_consumer = -0.075 tooltip = consumer_goods_factor_tt }
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_consumer = -0.075 tooltip = consumer_goods_factor_tt }
+			hidden_effect = { add_to_variable = { USA_tnd_consumer = -0.075 } }
 			random_owned_controlled_state = {
 				limit = { is_core_of = USA }
 				add_extra_state_shared_building_slots = 4
@@ -491,7 +494,7 @@ focus_tree = {
 			date > 1938.11.1
 		}
 		completion_reward = {
-			custom_effect_tooltip = USA_modify_great_depression_tt
+			custom_effect_tooltip = USA_modify_war_economy_tt
 			USA_ease_depression = yes
 		}
 	}
@@ -539,9 +542,20 @@ focus_tree = {
 		}
 		completion_reward = {
 			add_stability = 0.10
-			custom_effect_tooltip = USA_modify_third_new_deal_tt
-			add_to_variable = { USA_tnd_ppcost = 0.10  tooltip = political_power_cost_tt }
-			add_to_variable = { USA_tnd_factory = 0.075 tooltip = industrial_capacity_factory_tt }
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			effect_tooltip = {
+				add_to_variable = { USA_we_pp_cost = 0.10  tooltip = political_power_cost_tt }
+				add_to_variable = { USA_we_output = 0.075 tooltip = industrial_capacity_factory_tt }
+			}
+			hidden_effect = {
+				if = {
+					limit = { has_country_flag = USA_eco_tnd }
+					add_to_variable = { USA_we_pp_cost = 0.10 }
+					add_to_variable = { USA_we_output = 0.075 }
+					add_to_variable = { USA_tnd_ppcost = 0.10 }
+					add_to_variable = { USA_tnd_factory = 0.075 }
+				}
+			}
 		}
 	}
 
@@ -581,10 +595,23 @@ focus_tree = {
 		mutually_exclusive = { focus = USA_attempt_to_pack_the_court  }
 		completion_reward = {
 			add_stability = -0.15
-			custom_effect_tooltip = USA_modify_third_new_deal_tt
-			add_to_variable = { USA_tnd_infra     = -0.25 tooltip = production_speed_infrastructure_factor_tt }
-			add_to_variable = { USA_tnd_ic        = -0.20 tooltip = production_speed_industrial_complex_factor_tt }
-			add_to_variable = { USA_tnd_consumer  = -0.20 tooltip = consumer_goods_factor_tt }
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			effect_tooltip = {
+				add_to_variable = { USA_we_infra_speed = -0.25 tooltip = production_speed_infrastructure_factor_tt }
+				add_to_variable = { USA_we_ic_speed    = -0.20 tooltip = production_speed_industrial_complex_factor_tt }
+				add_to_variable = { USA_we_consumer    = -0.20 tooltip = consumer_goods_factor_tt }
+			}
+			hidden_effect = {
+				if = {
+					limit = { has_country_flag = USA_eco_tnd }
+					add_to_variable = { USA_we_infra_speed = -0.25 }
+					add_to_variable = { USA_we_ic_speed    = -0.20 }
+					add_to_variable = { USA_we_consumer    = -0.20 }
+					add_to_variable = { USA_tnd_infra = -0.25 }
+					add_to_variable = { USA_tnd_ic = -0.20 }
+					add_to_variable = { USA_tnd_consumer = -0.20 }
+				}
+			}
 		}
 	}
 
@@ -698,7 +725,7 @@ focus_tree = {
 			date > 1937.6.1
 		}
 		completion_reward = {
-			custom_effect_tooltip = USA_modify_great_depression_tt
+			custom_effect_tooltip = USA_modify_war_economy_tt
 			USA_ease_depression = yes
 		}
 	}
@@ -759,9 +786,8 @@ focus_tree = {
 		prerequisite = { focus = USA_on_the_shoulder_of_giants  }
 		completion_reward = {
 			add_stability = 0.10
-			remove_ideas = USA_new_deal
 			custom_effect_tooltip = generic_skip_one_line_tt
-			add_dynamic_modifier = { modifier = USA_third_new_deal }
+			USA_grant_third_new_deal = yes
 		}
 	}
 
@@ -830,7 +856,7 @@ focus_tree = {
 	focus = {
 		id = USA_camp_info
 		icon = GFX_goal_generic_scientific_exchange
-		x = 22
+		x = 40
 		y = 0
 		cost = 1
 		search_filters = {
@@ -847,30 +873,54 @@ focus_tree = {
 
 		completion_reward = {
 			custom_effect_tooltip = USA_camp_info_e1
-			custom_effect_tooltip = generic_skip_one_line_tt
 			custom_effect_tooltip = USA_camp_info_e2
-			custom_effect_tooltip = generic_skip_one_line_tt
 			custom_effect_tooltip = USA_camp_info_e3
-			custom_effect_tooltip = generic_skip_one_line_tt
 			custom_effect_tooltip = USA_camp_info_e4
-			custom_effect_tooltip = generic_skip_one_line_tt
 			custom_effect_tooltip = USA_camp_info_e5
-			custom_effect_tooltip = generic_skip_one_line_tt
-			custom_effect_tooltip = USA_camp_info_e6
-			custom_effect_tooltip = generic_skip_one_line_tt
-			custom_effect_tooltip = USA_camp_info_e7
+		}
+	}
+
+	focus = {
+		id = USA_camp_season_opens
+		icon = GFX_focus_USA_camp_season_opens
+		x = 40
+		y = 1
+		cost = 5
+		search_filters = {
+			FOCUS_FILTER_POLITICAL
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = USA_camp_open_tt
+				has_country_flag = USA_1936_election_in_progress_flag
+			}
+		}
+		bypass = { has_completed_focus = USA_the_1936_election }
+		ai_will_do = { factor = 5 }
+
+		completion_reward = {
+			hidden_effect = { add_to_variable = { USA_camp_stops_done = 1 } }
+			custom_effect_tooltip = USA_camp_toward_backed_tt
+			if = {
+				limit = { check_variable = { USA_campaign_side < 0 } }
+				add_power_balance_value = { id = USA_1936_election_bop value = -0.06 }
+			}
+			else = {
+				add_power_balance_value = { id = USA_1936_election_bop value = 0.06 }
+			}
 		}
 	}
 
 	focus = {
 		id = USA_camp_defend_new_deal
-		icon = GFX_goal_generic_national_unity
-		x = 19
-		y = 1
-		cost = 10
+		icon = GFX_focus_USA_camp_defend_new_deal
+		x = 37
+		y = 2
+		cost = 5
 		search_filters = {
 			FOCUS_FILTER_POLITICAL
 		}
+		prerequisite = { focus = USA_camp_season_opens }
 		mutually_exclusive = { focus = USA_camp_liberty_league }
 		available = {
 			custom_trigger_tooltip = {
@@ -882,26 +932,28 @@ focus_tree = {
 		ai_will_do = { factor = 5 }
 
 		completion_reward = {
-			add_power_balance_value = { 
-				id = USA_1936_election_bop 
+			hidden_effect = { add_to_variable = { USA_camp_stops_done = 1 } }
+			add_power_balance_value = {
+				id = USA_1936_election_bop
 				value = -0.12
 			}
-			add_timed_idea = { 
-				idea = USA_camp_new_deal_momentum 
-				days = 90 
+			add_timed_idea = {
+				idea = USA_camp_new_deal_momentum
+				days = 90
 			}
 		}
 	}
 
 	focus = {
 		id = USA_camp_liberty_league
-		icon = GFX_goal_generic_political_pressure
-		x = 19
+		icon = GFX_focus_USA_camp_liberty_league
+		x = 43
 		y = 2
-		cost = 10
+		cost = 5
 		search_filters = {
 			FOCUS_FILTER_POLITICAL
 		}
+		prerequisite = { focus = USA_camp_season_opens }
 		mutually_exclusive = { focus = USA_camp_defend_new_deal }
 		available = {
 			custom_trigger_tooltip = {
@@ -913,28 +965,160 @@ focus_tree = {
 		ai_will_do = { factor = 5 }
 
 		completion_reward = {
+			hidden_effect = { add_to_variable = { USA_camp_stops_done = 1 } }
 			add_power_balance_value = {
 				id = USA_1936_election_bop
 				value = 0.12
 			}
-			add_timed_idea = { 
-				idea = USA_camp_business_backing 
-				days = 90 
+			add_timed_idea = {
+				idea = USA_camp_business_backing
+				days = 90
+			}
+		}
+	}
+
+	focus = {
+		id = USA_camp_soil_conservation
+		icon = GFX_focus_USA_camp_soil_conservation
+		x = 35
+		y = 3
+		cost = 5
+		search_filters = {
+			FOCUS_FILTER_POLITICAL
+		}
+		prerequisite = { focus = USA_camp_defend_new_deal }
+		mutually_exclusive = { focus = USA_camp_labor_league }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = USA_camp_open_tt
+				has_country_flag = USA_1936_election_in_progress_flag
+			}
+		}
+		bypass = { has_completed_focus = USA_the_1936_election }
+		ai_will_do = { factor = 5 }
+
+		completion_reward = {
+			hidden_effect = { add_to_variable = { USA_camp_stops_done = 1 } }
+			add_power_balance_value = {
+				id = USA_1936_election_bop
+				value = -0.06
+			}
+			add_timed_idea = {
+				idea = USA_camp_farm_belt
+				days = 90
+			}
+		}
+	}
+
+	focus = {
+		id = USA_camp_labor_league
+		icon = GFX_focus_USA_camp_labor_league
+		x = 39
+		y = 3
+		cost = 5
+		search_filters = {
+			FOCUS_FILTER_POLITICAL
+		}
+		prerequisite = { focus = USA_camp_defend_new_deal }
+		mutually_exclusive = { focus = USA_camp_soil_conservation }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = USA_camp_open_tt
+				has_country_flag = USA_1936_election_in_progress_flag
+			}
+		}
+		bypass = { has_completed_focus = USA_the_1936_election }
+		ai_will_do = { factor = 5 }
+
+		completion_reward = {
+			hidden_effect = { add_to_variable = { USA_camp_stops_done = 1 } }
+			add_power_balance_value = {
+				id = USA_1936_election_bop
+				value = -0.06
+			}
+			add_timed_idea = {
+				idea = USA_camp_union_vote
+				days = 90
+			}
+		}
+	}
+
+	focus = {
+		id = USA_camp_kansas_coolidge
+		icon = GFX_focus_USA_camp_kansas_coolidge
+		x = 41
+		y = 3
+		cost = 5
+		search_filters = {
+			FOCUS_FILTER_POLITICAL
+		}
+		prerequisite = { focus = USA_camp_liberty_league }
+		mutually_exclusive = { focus = USA_camp_hearst_press }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = USA_camp_open_tt
+				has_country_flag = USA_1936_election_in_progress_flag
+			}
+		}
+		bypass = { has_completed_focus = USA_the_1936_election }
+		ai_will_do = { factor = 5 }
+
+		completion_reward = {
+			hidden_effect = { add_to_variable = { USA_camp_stops_done = 1 } }
+			add_power_balance_value = {
+				id = USA_1936_election_bop
+				value = 0.06
+			}
+			add_timed_idea = {
+				idea = USA_camp_balanced_budget
+				days = 90
+			}
+		}
+	}
+
+	focus = {
+		id = USA_camp_hearst_press
+		icon = GFX_focus_USA_camp_hearst_press
+		x = 45
+		y = 3
+		cost = 5
+		search_filters = {
+			FOCUS_FILTER_POLITICAL
+		}
+		prerequisite = { focus = USA_camp_liberty_league }
+		mutually_exclusive = { focus = USA_camp_kansas_coolidge }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = USA_camp_open_tt
+				has_country_flag = USA_1936_election_in_progress_flag
+			}
+		}
+		bypass = { has_completed_focus = USA_the_1936_election }
+		ai_will_do = { factor = 5 }
+
+		completion_reward = {
+			hidden_effect = { add_to_variable = { USA_camp_stops_done = 1 } }
+			add_power_balance_value = {
+				id = USA_1936_election_bop
+				value = 0.06
+			}
+			add_timed_idea = {
+				idea = USA_camp_hearst_headlines
+				days = 90
 			}
 		}
 	}
 
 	focus = {
 		id = USA_camp_renominate_fdr
-		icon = GFX_goal_generic_propaganda
-		x = 21
-		y = 1
-		cost = 10
+		icon = GFX_focus_USA_camp_renominate_fdr
+		x = 37
+		y = 4
+		cost = 5
 		search_filters = {
 			FOCUS_FILTER_POLITICAL
 		}
-		prerequisite = { focus = USA_camp_defend_new_deal focus = USA_camp_liberty_league }
-		mutually_exclusive = { focus = USA_camp_nominate_landon }
+		prerequisite = { focus = USA_camp_soil_conservation focus = USA_camp_labor_league }
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = USA_camp_open_tt
@@ -945,28 +1129,28 @@ focus_tree = {
 		ai_will_do = { factor = 5 }
 
 		completion_reward = {
-			add_power_balance_value = { 
-				id = USA_1936_election_bop 
-				value = -0.08 
+			hidden_effect = { add_to_variable = { USA_camp_stops_done = 1 } }
+			add_power_balance_value = {
+				id = USA_1936_election_bop
+				value = -0.08
 			}
-			add_timed_idea = { 
-				idea = USA_camp_party_unity 
-				days = 90 
+			add_timed_idea = {
+				idea = USA_camp_party_unity
+				days = 90
 			}
 		}
 	}
 
 	focus = {
 		id = USA_camp_nominate_landon
-		icon = GFX_USA_landonsuproar-896295
-		x = 21
-		y = 2
-		cost = 10
+		icon = GFX_focus_USA_camp_nominate_landon
+		x = 43
+		y = 4
+		cost = 5
 		search_filters = {
 			FOCUS_FILTER_POLITICAL
 		}
-		prerequisite = { focus = USA_camp_defend_new_deal focus = USA_camp_liberty_league }
-		mutually_exclusive = { focus = USA_camp_renominate_fdr }
+		prerequisite = { focus = USA_camp_kansas_coolidge focus = USA_camp_hearst_press }
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = USA_camp_open_tt
@@ -977,28 +1161,96 @@ focus_tree = {
 		ai_will_do = { factor = 5 }
 
 		completion_reward = {
-			add_power_balance_value = { 
-				id = USA_1936_election_bop 
-				value = 0.08 
+			hidden_effect = { add_to_variable = { USA_camp_stops_done = 1 } }
+			add_power_balance_value = {
+				id = USA_1936_election_bop
+				value = 0.08
 			}
-			add_timed_idea = { 
-				idea = USA_camp_republican_unity 
-				days = 90 
+			add_timed_idea = {
+				idea = USA_camp_republican_unity
+				days = 90
+			}
+		}
+	}
+
+	focus = {
+		id = USA_camp_summer_campaign
+		icon = GFX_focus_USA_camp_summer_campaign
+		x = 40
+		y = 5
+		cost = 5
+		search_filters = {
+			FOCUS_FILTER_POLITICAL
+		}
+		prerequisite = { focus = USA_camp_renominate_fdr focus = USA_camp_nominate_landon }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = USA_camp_open_tt
+				has_country_flag = USA_1936_election_in_progress_flag
+			}
+		}
+		bypass = { has_completed_focus = USA_the_1936_election }
+		ai_will_do = { factor = 5 }
+
+		completion_reward = {
+			hidden_effect = { add_to_variable = { USA_camp_stops_done = 1 } }
+			custom_effect_tooltip = USA_camp_toward_backed_tt
+			if = {
+				limit = { check_variable = { USA_campaign_side < 0 } }
+				add_power_balance_value = { id = USA_1936_election_bop value = -0.06 }
+			}
+			else = {
+				add_power_balance_value = { id = USA_1936_election_bop value = 0.06 }
+			}
+		}
+	}
+
+	focus = {
+		id = USA_camp_rendezvous_destiny
+		icon = GFX_focus_USA_camp_rendezvous_destiny
+		x = 34
+		y = 6
+		cost = 5
+		search_filters = {
+			FOCUS_FILTER_POLITICAL
+		}
+		prerequisite = { focus = USA_camp_summer_campaign }
+		prerequisite = { focus = USA_camp_renominate_fdr }
+		mutually_exclusive = { focus = USA_camp_fireside_chats focus = USA_camp_drought_tour }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = USA_camp_open_tt
+				has_country_flag = USA_1936_election_in_progress_flag
+			}
+		}
+		bypass = { has_completed_focus = USA_the_1936_election }
+		ai_will_do = { factor = 5 }
+
+		completion_reward = {
+			hidden_effect = { add_to_variable = { USA_camp_stops_done = 1 } }
+			add_power_balance_value = {
+				id = USA_1936_election_bop
+				value = -0.08
+			}
+			add_timed_idea = {
+				idea = USA_camp_rendezvous
+				days = 90
 			}
 		}
 	}
 
 	focus = {
 		id = USA_camp_fireside_chats
-		icon = GFX_goal_generic_propaganda
-		x = 23
-		y = 1
-		cost = 10
+		icon = GFX_focus_generic_radio_communication
+		x = 36
+		y = 6
+		cost = 5
 		search_filters = {
 			FOCUS_FILTER_POLITICAL
 		}
-		prerequisite = { focus = USA_camp_renominate_fdr focus = USA_camp_nominate_landon }
-		mutually_exclusive = { focus = USA_camp_heartland_tour }
+		prerequisite = { focus = USA_camp_summer_campaign }
+		prerequisite = { focus = USA_camp_renominate_fdr }
+		mutually_exclusive = { focus = USA_camp_rendezvous_destiny focus = USA_camp_drought_tour }
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = USA_camp_open_tt
@@ -1009,28 +1261,98 @@ focus_tree = {
 		ai_will_do = { factor = 5 }
 
 		completion_reward = {
-			add_power_balance_value = { 
-				id = USA_1936_election_bop 
-				value = -0.12 
+			hidden_effect = { add_to_variable = { USA_camp_stops_done = 1 } }
+			add_power_balance_value = {
+				id = USA_1936_election_bop
+				value = -0.08
 			}
-			add_timed_idea = { 
-				idea = USA_camp_fireside_glow 
-				days = 90 
+			add_timed_idea = {
+				idea = USA_camp_fireside_glow
+				days = 90
+			}
+		}
+	}
+
+	focus = {
+		id = USA_camp_drought_tour
+		icon = GFX_focus_USA_camp_drought_tour
+		x = 38
+		y = 6
+		cost = 5
+		search_filters = {
+			FOCUS_FILTER_POLITICAL
+		}
+		prerequisite = { focus = USA_camp_summer_campaign }
+		prerequisite = { focus = USA_camp_renominate_fdr }
+		mutually_exclusive = { focus = USA_camp_rendezvous_destiny focus = USA_camp_fireside_chats }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = USA_camp_open_tt
+				has_country_flag = USA_1936_election_in_progress_flag
+			}
+		}
+		bypass = { has_completed_focus = USA_the_1936_election }
+		ai_will_do = { factor = 5 }
+
+		completion_reward = {
+			hidden_effect = { add_to_variable = { USA_camp_stops_done = 1 } }
+			add_power_balance_value = {
+				id = USA_1936_election_bop
+				value = -0.08
+			}
+			add_timed_idea = {
+				idea = USA_camp_drought_relief
+				days = 90
+			}
+		}
+	}
+
+	focus = {
+		id = USA_camp_topeka_notification
+		icon = GFX_focus_USA_camp_topeka_notification
+		x = 42
+		y = 6
+		cost = 5
+		search_filters = {
+			FOCUS_FILTER_POLITICAL
+		}
+		prerequisite = { focus = USA_camp_summer_campaign }
+		prerequisite = { focus = USA_camp_nominate_landon }
+		mutually_exclusive = { focus = USA_camp_heartland_tour focus = USA_camp_pay_envelope }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = USA_camp_open_tt
+				has_country_flag = USA_1936_election_in_progress_flag
+			}
+		}
+		bypass = { has_completed_focus = USA_the_1936_election }
+		ai_will_do = { factor = 5 }
+
+		completion_reward = {
+			hidden_effect = { add_to_variable = { USA_camp_stops_done = 1 } }
+			add_power_balance_value = {
+				id = USA_1936_election_bop
+				value = 0.08
+			}
+			add_timed_idea = {
+				idea = USA_camp_topeka
+				days = 90
 			}
 		}
 	}
 
 	focus = {
 		id = USA_camp_heartland_tour
-		icon = GFX_goal_generic_construct_infrastructure
-		x = 23
-		y = 2
-		cost = 10
+		icon = GFX_focus_USA_camp_heartland_tour
+		x = 44
+		y = 6
+		cost = 5
 		search_filters = {
 			FOCUS_FILTER_POLITICAL
 		}
-		prerequisite = { focus = USA_camp_renominate_fdr focus = USA_camp_nominate_landon }
-		mutually_exclusive = { focus = USA_camp_fireside_chats }
+		prerequisite = { focus = USA_camp_summer_campaign }
+		prerequisite = { focus = USA_camp_nominate_landon }
+		mutually_exclusive = { focus = USA_camp_topeka_notification focus = USA_camp_pay_envelope }
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = USA_camp_open_tt
@@ -1041,28 +1363,62 @@ focus_tree = {
 		ai_will_do = { factor = 5 }
 
 		completion_reward = {
-			add_power_balance_value = { 
-				id = USA_1936_election_bop 
-				value = 0.12 
-			} 
-			add_timed_idea = { 
-				idea = USA_camp_heartland_tour_mod 
-				days = 90 
+			hidden_effect = { add_to_variable = { USA_camp_stops_done = 1 } }
+			add_power_balance_value = {
+				id = USA_1936_election_bop
+				value = 0.08
+			}
+			add_timed_idea = {
+				idea = USA_camp_heartland_tour_mod
+				days = 90
+			}
+		}
+	}
+
+	focus = {
+		id = USA_camp_pay_envelope
+		icon = GFX_focus_USA_camp_pay_envelope
+		x = 46
+		y = 6
+		cost = 5
+		search_filters = {
+			FOCUS_FILTER_POLITICAL
+		}
+		prerequisite = { focus = USA_camp_summer_campaign }
+		prerequisite = { focus = USA_camp_nominate_landon }
+		mutually_exclusive = { focus = USA_camp_topeka_notification focus = USA_camp_heartland_tour }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = USA_camp_open_tt
+				has_country_flag = USA_1936_election_in_progress_flag
+			}
+		}
+		bypass = { has_completed_focus = USA_the_1936_election }
+		ai_will_do = { factor = 5 }
+
+		completion_reward = {
+			hidden_effect = { add_to_variable = { USA_camp_stops_done = 1 } }
+			add_power_balance_value = {
+				id = USA_1936_election_bop
+				value = 0.08
+			}
+			add_timed_idea = {
+				idea = USA_camp_payroll_fears
+				days = 90
 			}
 		}
 	}
 
 	focus = {
 		id = USA_camp_msg_rally
-		icon = GFX_USA_on_the_shoulder_of_giants-896310
-		x = 25
-		y = 1
-		cost = 10
+		icon = GFX_focus_USA_camp_msg_rally
+		x = 37
+		y = 7
+		cost = 5
 		search_filters = {
 			FOCUS_FILTER_POLITICAL
 		}
-		prerequisite = { focus = USA_camp_fireside_chats focus = USA_camp_heartland_tour }
-		mutually_exclusive = { focus = USA_camp_wall_street_push }
+		prerequisite = { focus = USA_camp_rendezvous_destiny focus = USA_camp_fireside_chats focus = USA_camp_drought_tour }
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = USA_camp_open_tt
@@ -1073,28 +1429,28 @@ focus_tree = {
 		ai_will_do = { factor = 5 }
 
 		completion_reward = {
-			add_power_balance_value = { 
-				id = USA_1936_election_bop 
-				value = -0.08 
+			hidden_effect = { add_to_variable = { USA_camp_stops_done = 1 } }
+			add_power_balance_value = {
+				id = USA_1936_election_bop
+				value = -0.08
 			}
-			add_timed_idea = { 
-				idea = USA_camp_msg_afterglow 
-				days = 90 
+			add_timed_idea = {
+				idea = USA_camp_msg_afterglow
+				days = 90
 			}
 		}
 	}
 
 	focus = {
 		id = USA_camp_wall_street_push
-		icon = GFX_goal_generic_consumer_goods
-		x = 25
-		y = 2
-		cost = 10
+		icon = GFX_focus_USA_camp_wall_street_push
+		x = 43
+		y = 7
+		cost = 5
 		search_filters = {
 			FOCUS_FILTER_POLITICAL
 		}
-		prerequisite = { focus = USA_camp_fireside_chats focus = USA_camp_heartland_tour }
-		mutually_exclusive = { focus = USA_camp_msg_rally }
+		prerequisite = { focus = USA_camp_topeka_notification focus = USA_camp_heartland_tour focus = USA_camp_pay_envelope }
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = USA_camp_open_tt
@@ -1105,13 +1461,46 @@ focus_tree = {
 		ai_will_do = { factor = 5 }
 
 		completion_reward = {
-			add_power_balance_value = { 
-				id = USA_1936_election_bop 
-				value = 0.08 
+			hidden_effect = { add_to_variable = { USA_camp_stops_done = 1 } }
+			add_power_balance_value = {
+				id = USA_1936_election_bop
+				value = 0.08
 			}
-			add_timed_idea = { 
-				idea = USA_camp_wall_street_money 
-				days = 90 
+			add_timed_idea = {
+				idea = USA_camp_wall_street_money
+				days = 90
+			}
+		}
+	}
+
+	focus = {
+		id = USA_camp_get_out_the_vote
+		icon = GFX_focus_usa_voter_registration_act
+		x = 40
+		y = 8
+		cost = 5
+		search_filters = {
+			FOCUS_FILTER_POLITICAL
+		}
+		prerequisite = { focus = USA_camp_msg_rally focus = USA_camp_wall_street_push }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = USA_camp_open_tt
+				has_country_flag = USA_1936_election_in_progress_flag
+			}
+		}
+		bypass = { has_completed_focus = USA_the_1936_election }
+		ai_will_do = { factor = 5 }
+
+		completion_reward = {
+			hidden_effect = { add_to_variable = { USA_camp_stops_done = 1 } }
+			custom_effect_tooltip = USA_camp_toward_backed_tt
+			if = {
+				limit = { check_variable = { USA_campaign_side < 0 } }
+				add_power_balance_value = { id = USA_1936_election_bop value = -0.08 }
+			}
+			else = {
+				add_power_balance_value = { id = USA_1936_election_bop value = 0.08 }
 			}
 		}
 	}
@@ -1232,7 +1621,14 @@ focus_tree = {
 		}
 		prerequisite = { focus = USA_attempt_to_pack_the_court focus = USA_work_within_congress }
 		completion_reward = {
-			add_ideas = USA_nlrb
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_max_eff = 0.075 tooltip = production_factory_max_efficiency_factor_tt }
+			add_to_variable = { USA_we_eff_gain = 0.05 tooltip = production_factory_efficiency_gain_factor_tt }
+			add_to_variable = { USA_we_start_eff = 0.05 tooltip = production_factory_start_efficiency_factor_tt }
+			hidden_effect = {
+				set_country_flag = USA_eco_nlrb
+				force_update_dynamic_modifier = yes
+			}
 			add_tech_bonus = {
 				name = USA_nlrb_industry_bonus
 				bonus = 0.75
@@ -1401,12 +1797,12 @@ focus_tree = {
 			370  = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
 			371  = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
 			372  = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
-			1083 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
-			1084 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
-			1085 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
-			1086 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
-			1087 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
-			1088 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
+			1069 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
+			1023 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
+			1024 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
+			1048 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
+			1050 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
+			1055 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
 		}
 	}
 
@@ -1425,12 +1821,24 @@ focus_tree = {
 			country_event = { id = usa.307 }
 
 			custom_effect_tooltip = USA_cwa_dispute_engineers_tt
-			effect_tooltip = { 
-				add_ideas = USA_cwa_engineers_spirit 
+			effect_tooltip = {
+				custom_effect_tooltip = USA_modify_war_economy_tt
+				add_to_variable = { USA_we_consumer = -0.075 tooltip = consumer_goods_factor_tt }
+				add_to_variable = { USA_we_dock_output = 0.075 tooltip = industrial_capacity_dockyard_tt }
+				hidden_effect = {
+					set_country_flag = USA_eco_cwa_engineers
+					force_update_dynamic_modifier = yes
+				}
 			}
 			custom_effect_tooltip = USA_cwa_dispute_social_workers_tt
-			effect_tooltip = { 
-				add_ideas = USA_cwa_social_workers_spirit 
+			effect_tooltip = {
+				custom_effect_tooltip = USA_modify_war_economy_tt
+				add_to_variable = { USA_we_output = 0.05 tooltip = industrial_capacity_factory_tt }
+				add_to_variable = { USA_we_stab_factor = 0.05 tooltip = stability_factor_tt }
+				hidden_effect = {
+					set_country_flag = USA_eco_cwa_social_workers
+					force_update_dynamic_modifier = yes
+				}
 			}
 		}
 	}
@@ -1463,7 +1871,13 @@ focus_tree = {
 		}
 		prerequisite = { focus = USA_strenghten_the_west_coast  } prerequisite = { focus = USA_fill_the_gap_in_the_midwest_corridor  } prerequisite = { focus = USA_upgrade_eastern_highways  }
 		completion_reward = {
-			add_ideas = USA_ops_spirit
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_min_export = -0.15 tooltip = min_export_tt }
+			add_to_variable = { USA_we_resources = 0.15 tooltip = local_resources_factor_tt }
+			hidden_effect = {
+				set_country_flag = USA_eco_ops
+				force_update_dynamic_modifier = yes
+			}
 		}
 	}
 
@@ -1510,7 +1924,14 @@ focus_tree = {
 		prerequisite = { focus = USA_lay_down_the_hover_dam  }
 
 		completion_reward = {
-			add_ideas = USA_rfc_spirit
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_consumer = -0.05 tooltip = consumer_goods_factor_tt }
+			add_to_variable = { USA_we_max_eff = 0.05 tooltip = production_factory_max_efficiency_factor_tt }
+			add_to_variable = { USA_we_pp_gain = 0.05 tooltip = political_power_gain_tt }
+			hidden_effect = {
+				set_country_flag = USA_eco_rfc
+				force_update_dynamic_modifier = yes
+			}
 		}
 	}
 
@@ -1684,7 +2105,7 @@ focus_tree = {
 		prerequisite = { focus = USA_civil_works_administration  } prerequisite = { focus = USA_found_the_office_of_prices_and_supply  } prerequisite = { focus = USA_begin_the_manhatten_project  } prerequisite = { focus = USA_finance_the_rubber_reserve_company  }
 		completion_reward = {
 			# Decrease depression by 1 level — tooltips shared with wealth tax focus
-			custom_effect_tooltip = USA_modify_great_depression_tt
+			custom_effect_tooltip = USA_modify_war_economy_tt
 			USA_ease_depression = yes
 		}
 	}
@@ -1693,7 +2114,7 @@ focus_tree = {
 	focus = {
 		id = USA_plans_for_the_pentagon
 		icon = GFX_focus_usa_build_the_pentagon
-		x = 48
+		x = 62
 		y = 2
 		cost = 3
 		available = {
@@ -1714,7 +2135,7 @@ focus_tree = {
 	focus = {
 		id = USA_address_the_airforce_crisis
 		icon = GFX_goal_generic_build_airforce
-		x = 38
+		x = 52
 		y = 3
 		cost = 3
 		search_filters = {
@@ -1731,7 +2152,7 @@ focus_tree = {
 	focus = {
 		id = USA_vinsontrammell_act
 		icon = GFX_USA_vinsontrammell_act-896569
-		x = 56
+		x = 70
 		y = 3
 		cost = 5
 		search_filters = {
@@ -1766,7 +2187,7 @@ focus_tree = {
 	focus = {
 		id = USA_push_forward_the_naval_act
 		icon = GFX_USA_push_forward_the_naval_act-896570
-		x = 57
+		x = 71
 		y = 4
 		cost = 7
 		search_filters = {
@@ -1782,7 +2203,11 @@ focus_tree = {
 		}
 
 		completion_reward = {
-			remove_ideas = USA_naval_treaty
+			# ends Dormant Naval Industry inside Economy of the United States
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_dock_speed = 0.10 tooltip = production_speed_dockyard_factor_tt }
+			add_to_variable = { USA_we_bunker_speed = 0.75 tooltip = production_speed_coastal_bunker_factor_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
 			# New York (Brooklyn Navy Yard) — Atlantic
 			358 = {
 				add_extra_state_shared_building_slots = 4
@@ -1817,7 +2242,7 @@ focus_tree = {
 	focus = {
 		id = USA_prepare_the_twoocean_navy_act
 		icon = GFX_USA_prepare_the_twoocean_navy_act-896571
-		x = 55
+		x = 69
 		y = 4
 		cost = 5
 		search_filters = {
@@ -1825,7 +2250,9 @@ focus_tree = {
 		}
 		prerequisite = { focus = USA_vinsontrammell_act  }
 		completion_reward = {
-			add_ideas = USA_two_ocean_navy_act
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_dock_speed = 0.05 tooltip = production_speed_dockyard_factor_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
 			navy_experience = 25
 			# New England (Fore River / Bath Iron Works) — new Atlantic construction yards
 			357 = {
@@ -1852,7 +2279,7 @@ focus_tree = {
 	focus = {
 		id = USA_congres_passes_the_bureau_of_ships
 		icon = GFX_USA_congres_passes_the_bureau_of_ships-896572
-		x = 56
+		x = 70
 		y = 5
 		cost = 5
 		available = {
@@ -1868,10 +2295,14 @@ focus_tree = {
 		prerequisite = { focus = USA_prepare_the_twoocean_navy_act  }
 		prerequisite = { focus = USA_push_forward_the_naval_act }
 		completion_reward = {
-			swap_ideas = {
-				remove_idea = USA_two_ocean_navy_act
-				add_idea = USA_bureau_of_ships
-			}
+			# Bureau of Ships replaces the Two-Ocean Navy Act's +5%/+5%: totals +25% output, +20% speed, +5% consumer goods, -0.1 political power
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_dock_output = 0.20 tooltip = industrial_capacity_dockyard_tt }
+			add_to_variable = { USA_we_dock_speed = 0.15 tooltip = production_speed_dockyard_factor_tt }
+			custom_effect_tooltip = USA_bureau_of_ships_cg_tt
+			hidden_effect = { add_to_variable = { USA_we_consumer = 0.05 } }
+			add_to_variable = { USA_we_pp_gain = -0.1 tooltip = political_power_gain_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
 			country_event = { id = USA_naval.1 days = 3 }
 		}
 	}
@@ -1880,7 +2311,7 @@ focus_tree = {
 	focus = {
 		id = USA_build_for_fy40
 		icon = GFX_USA_build_for_fy40-896573
-		x = 54
+		x = 68
 		y = 6
 		cost = 0
 		available = { always = no }
@@ -1890,7 +2321,63 @@ focus_tree = {
 		prerequisite = { focus = USA_congres_passes_the_bureau_of_ships  }
 		mutually_exclusive = { focus = USA_a_middle_ground  } mutually_exclusive = { focus = USA_plan_for_fy42  }
 		completion_reward = {
-			add_ideas = USA_fy40_funding
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_dock_output = 0.30 tooltip = industrial_capacity_dockyard_tt }
+			hidden_effect = {
+				set_country_flag = USA_eco_fy40_funding
+				force_update_dynamic_modifier = yes
+			}
+			custom_effect_tooltip = generic_skip_one_line_tt
+			362 = { # Virginia - Newport News
+				if = {
+					limit = { is_controlled_by = ROOT }
+					add_extra_state_shared_building_slots = 4
+					add_building_construction = { type = dockyard level = 4 instant_build = yes }
+				}
+			}
+			360 = { # Pennsylvania - Philadelphia
+				if = {
+					limit = { is_controlled_by = ROOT }
+					add_extra_state_shared_building_slots = 3
+					add_building_construction = { type = dockyard level = 3 instant_build = yes }
+				}
+			}
+			358 = { # New York - Brooklyn
+				if = {
+					limit = { is_controlled_by = ROOT }
+					add_extra_state_shared_building_slots = 3
+					add_building_construction = { type = dockyard level = 3 instant_build = yes }
+				}
+			}
+			1050 = { # Massachusetts - Quincy
+				if = {
+					limit = { is_controlled_by = ROOT }
+					add_extra_state_shared_building_slots = 3
+					add_building_construction = { type = dockyard level = 3 instant_build = yes }
+				}
+			}
+			359 = { # New Jersey - Camden
+				if = {
+					limit = { is_controlled_by = ROOT }
+					add_extra_state_shared_building_slots = 3
+					add_building_construction = { type = dockyard level = 3 instant_build = yes }
+				}
+			}
+			378 = { # California - Mare Island
+				if = {
+					limit = { is_controlled_by = ROOT }
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = dockyard level = 2 instant_build = yes }
+				}
+			}
+			386 = { # Washington - Puget Sound
+				if = {
+					limit = { is_controlled_by = ROOT }
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = dockyard level = 2 instant_build = yes }
+				}
+			}
+			custom_effect_tooltip = generic_skip_one_line_tt
 			custom_effect_tooltip = USA_fy40_closing_tt
 			effect_tooltip = {
 				add_to_variable = { USA_we_output = 0.05 tooltip = industrial_capacity_factory_tt }
@@ -1903,7 +2390,7 @@ focus_tree = {
 	focus = {
 		id = USA_a_middle_ground
 		icon = GFX_goal_generic_construct_naval_dockyard
-		x = 56
+		x = 70
 		y = 6
 		cost = 0
 		available = { always = no }
@@ -1913,7 +2400,13 @@ focus_tree = {
 		prerequisite = { focus = USA_congres_passes_the_bureau_of_ships  }
 		mutually_exclusive = { focus = USA_build_for_fy40  } mutually_exclusive = { focus = USA_plan_for_fy42  }
 		completion_reward = {
-			add_ideas = USA_middle_ground_naval_programme
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_dock_output = 0.15 tooltip = industrial_capacity_dockyard_tt }
+			add_to_variable = { USA_we_dock_speed = 0.15 tooltip = production_speed_dockyard_factor_tt }
+			hidden_effect = {
+				set_country_flag = USA_eco_middle_ground_naval_programme
+				force_update_dynamic_modifier = yes
+			}
 		}
 	}
 
@@ -1921,7 +2414,7 @@ focus_tree = {
 	focus = {
 		id = USA_plan_for_fy42
 		icon = GFX_USA_plan_for_fy42-896575
-		x = 58
+		x = 72
 		y = 6
 		cost = 0
 		available = { always = no }
@@ -1931,10 +2424,9 @@ focus_tree = {
 		prerequisite = { focus = USA_congres_passes_the_bureau_of_ships  }
 		mutually_exclusive = { focus = USA_build_for_fy40  } mutually_exclusive = { focus = USA_a_middle_ground  }
 		completion_reward = {
-			add_ideas = USA_long_term_funding
-			custom_effect_tooltip = USA_fy42_wartime_swap_tt
-			# Show the wartime replacement idea's real modifiers natively (no stale numbers).
-			show_ideas_tooltip = USA_superior_naval_shipbuilding
+			custom_effect_tooltip = USA_two_ocean_surge_tt
+			custom_effect_tooltip = generic_skip_one_line_tt
+			custom_effect_tooltip = USA_fleet_vs_japan_tt
 		}
 	}
 
@@ -1942,7 +2434,7 @@ focus_tree = {
 	focus = {
 		id = USA_research_new_ship_classes
 		icon = GFX_USA_research_new_ship_classes-896578
-		x = 56
+		x = 70
 		y = 7
 		cost = 5
 		search_filters = {
@@ -1964,7 +2456,7 @@ focus_tree = {
 	focus = {
 		id = USA_battleship_primacy
 		icon = GFX_USA_battleship_primacy-896579
-		x = 52
+		x = 66
 		y = 8
 		cost = 5
 		search_filters = {
@@ -1995,7 +2487,7 @@ focus_tree = {
 		id = USA_lay_down_the_montanna_class
 		mutually_exclusive = { focus = USA_rush_new_battlecruisers }
 		icon = GFX_USA_lay_down_the_montanna_class-896779
-		x = 51
+		x = 65
 		y = 9
 		cost = 5
 		search_filters = {
@@ -2072,7 +2564,7 @@ focus_tree = {
 	focus = {
 		id = USA_rush_new_battlecruisers
 		icon = GFX_USA_rush_new_battlecruisers-645516
-		x = 53
+		x = 67
 		y = 9
 		cost = 5
 		search_filters = {
@@ -2095,7 +2587,7 @@ focus_tree = {
 	focus = {
 		id = USA_update_the_role_of_the_cruiser
 		icon = GFX_USA_update_the_role_of_the_cruiser-645910
-		x = 56
+		x = 70
 		y = 10
 		cost = 5
 		search_filters = {
@@ -2130,7 +2622,7 @@ focus_tree = {
 	focus = {
 		id = USA_carrier_primacy
 		icon = GFX_USA_carrier_primacy-898138
-		x = 60
+		x = 74
 		y = 8
 		cost = 5
 		search_filters = {
@@ -2162,7 +2654,7 @@ focus_tree = {
 	focus = {
 		id = USA_further_fund_the_bureau_of_aeronautics
 		icon = GFX_USA_further_fund_the_bureau_of_aeronautics-896789
-		x = 59
+		x = 73
 		y = 9
 		cost = 5
 		search_filters = {
@@ -2188,7 +2680,7 @@ focus_tree = {
 	focus = {
 		id = USA_study_the_kido_butai
 		icon = GFX_USA_study_the_kido_butai-896799
-		x = 61
+		x = 75
 		y = 9
 		cost = 5
 		search_filters = {
@@ -2208,13 +2700,14 @@ focus_tree = {
 	focus = {
 		id = USA_lay_down_the_midway_class
 		icon = GFX_USA_lay_down_the_midway_class-896787
-		x = 60
+		x = 74
 		y = 10
 		cost = 5
 		search_filters = {
 			FOCUS_FILTER_RESEARCH
 		}
 		prerequisite = { focus = USA_further_fund_the_bureau_of_aeronautics  } prerequisite = { focus = USA_study_the_kido_butai  }
+		available = { date > 1941.1.1 }
 
 		completion_reward = {
 			create_equipment_variant = {
@@ -2282,7 +2775,7 @@ focus_tree = {
 	focus = {
 		id = USA_expand_the_repair_yards
 		icon = GFX_USA_expand_the_repair_yards-896807
-		x = 54
+		x = 68
 		y = 8
 		cost = 5
 		search_filters = {
@@ -2299,7 +2792,7 @@ focus_tree = {
 	focus = {
 		id = USA_capital_ship_hunters
 		icon = GFX_USA_capital_ship_hunters-896814
-		x = 55
+		x = 69
 		y = 9
 		cost = 5
 		search_filters = {
@@ -2323,7 +2816,7 @@ focus_tree = {
 	focus = {
 		id = USA_advanced_radar_and_fire_control_systems
 		icon = GFX_goal_generic_radar
-		x = 58
+		x = 72
 		y = 8
 		cost = 3
 		search_filters = {
@@ -2351,7 +2844,7 @@ focus_tree = {
 	focus = {
 		id = USA_procure_the_liberty_ship
 		icon = GFX_USA_procure_the_liberty_ship-896816
-		x = 57
+		x = 71
 		y = 9
 		cost = 3
 		search_filters = {
@@ -2368,7 +2861,7 @@ focus_tree = {
 	focus = {
 		id = USA_propose_foward_naval_basing
 		icon = GFX_USA_propose_foward_naval_basing-896817
-		x = 54
+		x = 68
 		y = 10
 		cost = 3
 		search_filters = {
@@ -2414,7 +2907,7 @@ focus_tree = {
 	focus = {
 		id = USA_start_the_creation_of_independant_airforce
 		icon = GFX_USA_start_the_creation_of_independant_airforce-896820
-		x = 35
+		x = 49
 		y = 4
 		cost = 3
 		search_filters = {
@@ -2435,7 +2928,7 @@ focus_tree = {
 	focus = {
 		id = USA_keep_the_army_air_corps
 		icon = GFX_USA_keep_the_army_air_corps-896838
-		x = 41
+		x = 55
 		y = 4
 		cost = 3
 		search_filters = {
@@ -2456,7 +2949,7 @@ focus_tree = {
 	focus = {
 		id = USA_establish_the_general_headquarter_air_force
 		icon = GFX_USA_establish_the_general_headquarter_air_force-896847
-		x = 38
+		x = 52
 		y = 5
 		cost = 5
 		search_filters = {
@@ -2472,7 +2965,7 @@ focus_tree = {
 	focus = {
 		id = USA_give_power_to_the_bomber_mafia
 		icon = GFX_USA_give_power_to_the_bomber_mafia-896849
-		x = 34
+		x = 48
 		y = 5
 		cost = 5
 		search_filters = {
@@ -2499,7 +2992,7 @@ focus_tree = {
 	focus = {
 		id = USA_offer_a_compromise
 		icon = GFX_USA_offer_a_compromise-896850
-		x = 36
+		x = 50
 		y = 5
 		cost = 5
 		search_filters = {
@@ -2528,7 +3021,7 @@ focus_tree = {
 	focus = {
 		id = USA_buildforbigweek
 		icon = GFX_USA_buildforbigweek-896851
-		x = 34
+		x = 48
 		y = 6
 		cost = 5
 		search_filters = {
@@ -2547,7 +3040,7 @@ focus_tree = {
 	focus = {
 		id = USA_promote_combined_heavy_aircraft_operations
 		icon = GFX_USA_promote_combined_heavy_aircraft_operations-896852
-		x = 36
+		x = 50
 		y = 6
 		cost = 5
 		search_filters = {
@@ -2566,7 +3059,7 @@ focus_tree = {
 	focus = {
 		id = USA_theherosofthethemightyeighth
 		icon = GFX_USA_theherosofthethemightyeighth-646323
-		x = 35
+		x = 49
 		y = 7
 		cost = 5
 		search_filters = {
@@ -2582,7 +3075,7 @@ focus_tree = {
 	focus = {
 		id = USA_napalm_research_breakthrough
 		icon = GFX_USA_napalm_research_breakthrough-896862
-		x = 35
+		x = 49
 		y = 8
 		cost = 5
 		search_filters = {
@@ -2607,7 +3100,7 @@ focus_tree = {
 	focus = {
 		id = USA_form_the_usaaf
 		icon = GFX_USA_form_the_usaaf-896863
-		x = 37
+		x = 51
 		y = 9
 		cost = 5
 		search_filters = {
@@ -2627,7 +3120,7 @@ focus_tree = {
 	focus = {
 		id = USA_clairechennaultsexperiance
 		icon = GFX_USA_clairechennaultsexperiance-896864
-		x = 40
+		x = 54
 		y = 5
 		cost = 5
 		search_filters = {
@@ -2655,7 +3148,7 @@ focus_tree = {
 	focus = {
 		id = USA_model_after_the_4th_fighter_group
 		icon = GFX_goal_generic_air_fighter2
-		x = 41
+		x = 55
 		y = 8
 		cost = 3
 		search_filters = {
@@ -2671,7 +3164,7 @@ focus_tree = {
 	focus = {
 		id = USA_side_with_the_buccaneer
 		icon = GFX_USA_side_with_the_buccaneer-896866
-		x = 42
+		x = 56
 		y = 5
 		cost = 5
 		search_filters = {
@@ -2700,7 +3193,7 @@ focus_tree = {
 	focus = {
 		id = USA_the_perfect_stikers
 		icon = GFX_USA_the_perfect_stikers-645903
-		x = 42
+		x = 56
 		y = 6
 		cost = 5
 		search_filters = {
@@ -2719,7 +3212,7 @@ focus_tree = {
 	focus = {
 		id = USA_double_down_on_fighter_armaments
 		icon = GFX_focus_usa_escort_fighters
-		x = 40
+		x = 54
 		y = 6
 		cost = 5
 		search_filters = {
@@ -2738,7 +3231,7 @@ focus_tree = {
 	focus = {
 		id = USA_a_fully_decentralised_airforce
 		icon = GFX_USA_a_fully_decentralised_airforce-645961
-		x = 39
+		x = 53
 		y = 9
 		cost = 3
 		search_filters = {
@@ -2758,7 +3251,7 @@ focus_tree = {
 	focus = {
 		id = USA_achieve_victory_through_airpower
 		icon = GFX_goal_generic_air_doctrine
-		x = 38
+		x = 52
 		y = 7
 		cost = 6
 		search_filters = {
@@ -2780,7 +3273,7 @@ focus_tree = {
 	focus = {
 		id = USA_expand_the_usmc
 		icon = GFX_goal_generic_amphibious_assault
-		x = 61
+		x = 75
 		y = 4
 		cost = 5
 		search_filters = {
@@ -2800,7 +3293,7 @@ focus_tree = {
 	focus = {
 		id = USA_the_us_army
 		icon = GFX_USA_the_us_army-896895
-		x = 48
+		x = 62
 		y = 3
 		cost = 5
 		search_filters = {
@@ -2824,7 +3317,7 @@ focus_tree = {
 	focus = {
 		id = USA_analyse_the_scw
 		icon = GFX_focus_intervention_spain_republic
-		x = 51
+		x = 65
 		y = 4
 		cost = 2
 		search_filters = {
@@ -2846,7 +3339,7 @@ focus_tree = {
 	focus = {
 		id = USA_analyse_the_french_defeat
 		icon = GFX_focus_chi_reach_out_to_france
-		x = 53
+		x = 67
 		y = 4
 		cost = 2
 		search_filters = {
@@ -2869,7 +3362,7 @@ focus_tree = {
 	focus = {
 		id = USA_service_extension_act
 		icon = GFX_focus_generic_little_entente
-		x = 44
+		x = 58
 		y = 5
 		cost = 3
 		search_filters = {
@@ -2892,7 +3385,7 @@ focus_tree = {
 	focus = {
 		id = USA_createthewomensarmycorps
 		icon = GFX_USA_createthewomensarmycorps-262028
-		x = 44
+		x = 58
 		y = 6
 		cost = 3
 		search_filters = {
@@ -2914,7 +3407,7 @@ focus_tree = {
 	focus = {
 		id = USA_finish_the_final_army_reforms
 		icon = GFX_focus_chi_army_reform
-		x = 52
+		x = 66
 		y = 6
 		cost = 5
 		search_filters = {
@@ -2954,7 +3447,7 @@ focus_tree = {
 	focus = {
 		id = USA_initalise_the_armour_branch
 		icon = GFX_USA_initalise_the_armour_branch-897243
-		x = 48
+		x = 62
 		y = 4
 		cost = 3
 		search_filters = {
@@ -2981,7 +3474,7 @@ focus_tree = {
 	focus = {
 		id = USA_develop_the_sherman_series
 		icon = GFX_USA_develop_the_sherman_series-897244
-		x = 46
+		x = 60
 		y = 5
 		cost = 3
 		search_filters = {
@@ -3002,7 +3495,7 @@ focus_tree = {
 	focus = {
 		id = USA_invest_into_the_transportation_corps
 		icon = GFX_USA_invest_into_the_transportation_corps-262129
-		x = 48
+		x = 62
 		y = 5
 		cost = 3
 		search_filters = {
@@ -3025,7 +3518,7 @@ focus_tree = {
 	focus = {
 		id = USA_give_pershing_full_support
 		icon = GFX_goal_USA_heavy_tank_doctrine
-		x = 50
+		x = 64
 		y = 5
 		cost = 3
 		search_filters = {
@@ -3047,7 +3540,7 @@ focus_tree = {
 	focus = {
 		id = USA_expand_for_global_operations
 		icon = GFX_USA_expand_for_global_operations-897246
-		x = 61
+		x = 75
 		y = 5
 		cost = 3
 		search_filters = {
@@ -3085,7 +3578,7 @@ focus_tree = {
 	focus = {
 		id = USA_prepare_for_a_large_scale_invasion
 		icon = GFX_USA_prepare_for_a_large_scale_invasion-897247
-		x = 60
+		x = 74
 		y = 6
 		cost = 3
 		search_filters = {
@@ -3106,7 +3599,7 @@ focus_tree = {
 	focus = {
 		id = USA_train_for_an_island_campaign
 		icon = GFX_USA_train_for_an_island_campaign-897248
-		x = 62
+		x = 76
 		y = 6
 		cost = 3
 		search_filters = {
@@ -3126,7 +3619,7 @@ focus_tree = {
 	focus = {
 		id = USA_rushthefirstmbts
 		icon = GFX_goal_USA_main_battle_tanks
-		x = 50
+		x = 64
 		y = 6
 		cost = 5
 		search_filters = {
@@ -3158,7 +3651,7 @@ focus_tree = {
 	focus = {
 		id = USA_streamline_the_sherman_family
 		icon = GFX_focus_generic_tank_production
-		x = 46
+		x = 60
 		y = 6
 		cost = 5
 		search_filters = {
@@ -3184,7 +3677,7 @@ focus_tree = {
 	focus = {
 		id = USA_shatter_the_panzers_5th_generation
 		icon = GFX_focus_generic_anti_fascist_diplomacy
-		x = 48
+		x = 62
 		y = 7
 		cost = 5
 		search_filters = {
@@ -3204,7 +3697,7 @@ focus_tree = {
 	focus = {
 		id = USA_procure_little_rock_island
 		icon = GFX_USA_procure_little_rock_island-897250
-		x = 45
+		x = 59
 		y = 7
 		cost = 3
 		search_filters = {
@@ -3226,7 +3719,7 @@ focus_tree = {
 	focus = {
 		id = USA_offer_invasion_advisors
 		icon = GFX_USA_offer_invasion_advisors-645632
-		x = 61
+		x = 75
 		y = 7
 		cost = 5
 		search_filters = {
@@ -3248,7 +3741,7 @@ focus_tree = {
 	focus = {
 		id = USA_perfect_the_timeontarget_system
 		icon = GFX_USA_perfect_the_timeontarget_system-897251
-		x = 45
+		x = 59
 		y = 8
 		cost = 5
 		search_filters = {
@@ -3267,7 +3760,7 @@ focus_tree = {
 	focus = {
 		id = USA_learn_from_the_fifth_army
 		icon = GFX_USA_learn_from_the_fifth_army-897252
-		x = 45
+		x = 59
 		y = 9
 		cost = 5
 		search_filters = {
@@ -3290,7 +3783,7 @@ focus_tree = {
 	focus = {
 		id = USA_first_special_service_force
 		icon = GFX_USA_first_special_service_force-897253
-		x = 44
+		x = 58
 		y = 10
 		cost = 5
 		search_filters = {
@@ -3310,7 +3803,7 @@ focus_tree = {
 	focus = {
 		id = USA_army_rangers
 		icon = GFX_USA_army_rangers-897254
-		x = 46
+		x = 60
 		y = 10
 		cost = 5
 		search_filters = {
@@ -3336,7 +3829,7 @@ focus_tree = {
 	focus = {
 		id = USA_commision_the_m29
 		icon = GFX_USA_commision_the_m29-897255
-		x = 45
+		x = 59
 		y = 11
 		cost = 5
 		search_filters = {
@@ -3386,9 +3879,20 @@ focus_tree = {
 			hidden_effect = { set_variable = { USA_jpmorgan_trust = 1 } }
 			custom_effect_tooltip = USA_look_towards_jp_morgan_corp_tt
 			custom_effect_tooltip = generic_skip_one_line_tt
-			custom_effect_tooltip = USA_modify_new_business_deal_tt
-			add_to_variable = { USA_nbd_ic        = 0.20  tooltip = production_speed_industrial_complex_factor_tt }
-			add_to_variable = { USA_nbd_consumer  = 0.10  tooltip = consumer_goods_factor_tt }
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			effect_tooltip = {
+				add_to_variable = { USA_we_ic_speed = 0.20  tooltip = production_speed_industrial_complex_factor_tt }
+				add_to_variable = { USA_we_consumer = 0.10  tooltip = consumer_goods_factor_tt }
+			}
+			hidden_effect = {
+				if = {
+					limit = { has_country_flag = USA_eco_nbd }
+					add_to_variable = { USA_we_ic_speed = 0.20 }
+					add_to_variable = { USA_we_consumer = 0.10 }
+					add_to_variable = { USA_nbd_ic = 0.20 }
+					add_to_variable = { USA_nbd_consumer = 0.10 }
+				}
+			}
 		}
 	}
 
@@ -3404,11 +3908,7 @@ focus_tree = {
 		}
 		prerequisite = { focus = USA_dennounce_the_nye_comitee  }
 		completion_reward = {
-			remove_ideas = USA_new_deal
-			custom_effect_tooltip = generic_skip_one_line_tt
-			add_dynamic_modifier = {
-				modifier = USA_new_business_deal
-			}
+			USA_grant_new_business_deal = yes
 			
 		}
 	}
@@ -3424,24 +3924,9 @@ focus_tree = {
 			FOCUS_FILTER_POLITICAL
 		}
 		prerequisite = { focus = USA_cancel_deficit_spending  }
-		available = {
-			OR = {
-				NOT = { has_country_flag = USA_tva_cooldown }
-				has_country_flag = USA_tva_active_selloff
-			}
-		}
-		select_effect = {
-			# Start the shared TVA cooldown the moment work begins, so a queued
-			# sibling TVA focus can't slip through the instant this one completes.
-			set_country_flag = { flag = USA_tva_cooldown days = 90 }
-			set_country_flag = USA_tva_active_selloff
-		}
 		completion_reward = {
-			clr_country_flag = USA_tva_active_selloff # end the in-progress exemption
-			custom_effect_tooltip = USA_modify_great_depression_tt
+			custom_effect_tooltip = USA_modify_war_economy_tt
 			USA_ease_depression = yes
-			set_country_flag = { flag = USA_tva_cooldown days = 90 }
-			custom_effect_tooltip = USA_tva_cooldown_tt
 		}
 	}
 
@@ -3568,24 +4053,9 @@ focus_tree = {
 		prerequisite = { focus = USA_force_a_merge_between_tva_and_kaiser  }
 		prerequisite = { focus = USA_appoint_dupont_to_the_tva  }
 		prerequisite = { focus = USA_sell_off_government_control_of_the_tva  }
-		available = {
-			OR = {
-				NOT = { has_country_flag = USA_tva_cooldown }
-				has_country_flag = USA_tva_active_utilise
-			}
-		}
-		select_effect = {
-			# Start the shared TVA cooldown the moment work begins, so a queued
-			# sibling TVA focus can't slip through the instant this one completes.
-			set_country_flag = { flag = USA_tva_cooldown days = 90 }
-			set_country_flag = USA_tva_active_utilise
-		}
 		completion_reward = {
-			clr_country_flag = USA_tva_active_utilise # end the in-progress exemption
-			custom_effect_tooltip = USA_modify_great_depression_tt
+			custom_effect_tooltip = USA_modify_war_economy_tt
 			USA_ease_depression = yes
-			set_country_flag = { flag = USA_tva_cooldown days = 90 }
-			custom_effect_tooltip = USA_tva_cooldown_tt
 		}
 	}
 
@@ -3601,7 +4071,7 @@ focus_tree = {
 		}
 		prerequisite = { focus = USA_give_north_american_aviation_military_contracts }
 		completion_reward = {
-			custom_effect_tooltip = USA_modify_great_depression_tt
+			custom_effect_tooltip = USA_modify_war_economy_tt
 			USA_ease_depression = yes
 		}
 	}
@@ -3624,16 +4094,16 @@ focus_tree = {
 			effect_tooltip = {
 				# mirrors timeout_effect of USA_north_american_aviation_contracts_mission (common/decisions/USA.txt)
 				random_owned_controlled_state = {
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+					add_extra_state_shared_building_slots = 4
+					add_building_construction = { type = arms_factory level = 4 instant_build = yes }
 				}
 				random_owned_controlled_state = {
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+					add_extra_state_shared_building_slots = 4
+					add_building_construction = { type = arms_factory level = 4 instant_build = yes }
 				}
 				random_owned_controlled_state = {
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+					add_extra_state_shared_building_slots = 4
+					add_building_construction = { type = arms_factory level = 4 instant_build = yes }
 				}
 			}
 		}
@@ -3715,7 +4185,15 @@ focus_tree = {
 		prerequisite = { focus = USA_preventthebonusarmy  focus = USA_contracts_towards_big_gas  } prerequisite = { focus = USA_chrysler_sponsored_roadways  } prerequisite = { focus = USA_utilise_tva_profits  }
 		completion_reward = {
 			hidden_effect = { USA_remove_new_business_deal = yes }
-			add_ideas = USA_domestic_economy_growth_achieved
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_build_speed = 0.15 tooltip = production_speed_buildings_factor_tt }
+			add_to_variable = { USA_we_stab_factor = 0.20 tooltip = stability_factor_tt }
+			add_to_variable = { USA_we_ws_factor = 0.15 tooltip = war_support_factor_tt }
+			add_to_variable = { USA_we_consumer = -0.15 tooltip = consumer_goods_factor_tt }
+			hidden_effect = {
+				set_country_flag = USA_eco_domestic_economy_growth_achieved
+				force_update_dynamic_modifier = yes
+			}
 		}
 	}
 
@@ -3731,7 +4209,14 @@ focus_tree = {
 		}
 		prerequisite = { focus = USA_new_cheque_for_a_new_deal  }
 		completion_reward = {
-			add_ideas = USA_ccc
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_build_speed = 0.15 tooltip = production_speed_buildings_factor_tt }
+			add_to_variable = { USA_we_local_slots = 0.15 tooltip = local_building_slots_factor_tt }
+			add_to_variable = { USA_we_resources = 0.10 tooltip = local_resources_factor_tt }
+			hidden_effect = {
+				set_country_flag = USA_eco_ccc
+				force_update_dynamic_modifier = yes
+			}
 		}
 	}
 
@@ -3747,7 +4232,13 @@ focus_tree = {
 		}
 		prerequisite = { focus = USA_wilkiebreaksthestreak  }
 		completion_reward = {
-			add_ideas = USA_backed_by_big_business
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_stab_factor = -0.10 tooltip = stability_factor_tt }
+			add_to_variable = { USA_we_consumer = -0.25 tooltip = consumer_goods_factor_tt }
+			hidden_effect = {
+				set_country_flag = USA_eco_backed_by_big_business
+				force_update_dynamic_modifier = yes
+			}
 		}
 	}
 
@@ -3994,7 +4485,7 @@ focus_tree = {
 		prerequisite = { focus = USA_december71941adatewhichwillliveininfamy  }
 
 		completion_reward = {
-			remove_dynamic_modifier = { modifier = USA_great_depression }
+			USA_end_great_depression = yes
 			custom_effect_tooltip = USA_modify_war_economy_tt
 			add_to_variable = { USA_we_cg_expected = -0.025 tooltip = consumer_goods_expected_value_tt }
 		}
@@ -4014,7 +4505,7 @@ focus_tree = {
 
 		completion_reward = {
 			custom_effect_tooltip = USA_modify_war_economy_tt
-			add_to_variable = { USA_we_pp_gain = 0.15 tooltip = political_power_gain_tt }
+			add_to_variable = { USA_we_pp_gain = 0.25 tooltip = political_power_gain_tt } # +0.15, plus the day-one -0.1 removed
 			add_to_variable = { USA_we_conscription = 0.05 tooltip = conscription_factor_tt }
 			add_to_variable = { USA_we_stability = -0.001 tooltip = stability_weekly_tt }
 		}
@@ -4120,7 +4611,13 @@ focus_tree = {
 		}
 		prerequisite = { focus = USA_continued_tax_breaks_for_big_business  } prerequisite = { focus = USA_total_peacetime_support_for_the_allies  }
 		completion_reward = {
-			add_ideas = USA_cio_union_backing
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_max_eff = 0.10 tooltip = production_factory_max_efficiency_factor_tt }
+			add_to_variable = { USA_we_start_eff = 0.10 tooltip = production_factory_start_efficiency_factor_tt }
+			hidden_effect = {
+				set_country_flag = USA_eco_cio_union_backing
+				force_update_dynamic_modifier = yes
+			}
 		}
 	}
 
@@ -4344,7 +4841,7 @@ focus_tree = {
 		available = {
 			115 = { is_controlled_by_ROOT_or_ally = yes }  # Sicily
 			458 = { is_controlled_by_ROOT_or_ally = yes }  # Tunisia
-			1082 = { is_controlled_by_ROOT_or_ally = yes } # El-Alamein
+			1068 = { is_controlled_by_ROOT_or_ally = yes } # El-Alamein
 			47 = { is_controlled_by_ROOT_or_ally = yes }   # Athens
 		}
 
