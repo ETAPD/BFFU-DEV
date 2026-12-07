@@ -228,6 +228,7 @@ ideas = {
 			modifier = {
 				production_speed_infrastructure_factor = 0.15
 				production_speed_rail_way_factor = 0.15
+				production_speed_supply_node_factor = 0.15
 			}
 			on_add = {
 				add_to_variable = { MAN_dt_smr = 5 }
@@ -250,7 +251,7 @@ ideas = {
 		MAN_mange_concern = {
 			picture = MAN_mangyo_concern
 			allowed = { original_tag = MAN }
-			available = { has_country_flag = MAN_mangyo_founded }
+			available = { custom_trigger_tooltip = { tooltip = MAN_tt_con_mangyo has_country_flag = MAN_mangyo_founded } }
 			cost = 150
 			modifier = {
 				industrial_capacity_factory = 0.05
@@ -282,7 +283,9 @@ ideas = {
 			available = { OR = { has_completed_focus = MAN_eco_showa_steel } }
 			cost = 150
 			modifier = {
-				production_factory_start_efficiency_factor = 0.05
+				production_speed_steel_refinery_factor = 0.2
+				production_factory_start_efficiency_factor = 0.1
+				local_resources_factor = 0.05
 			}
 			on_add = {
 				add_to_variable = { MAN_qb_steel = 0.2 }
@@ -305,7 +308,10 @@ ideas = {
 			available = { OR = { has_completed_focus = MAN_eco_zone_planning } }
 			cost = 150
 			modifier = {
-				production_speed_buildings_factor = 0.05
+				production_speed_buildings_factor = 0.1
+			}
+			research_bonus = {
+				industry = 0.1
 			}
 			on_add = {
 				add_to_variable = { MAN_qb_power = 0.25 }
@@ -328,7 +334,11 @@ ideas = {
 			available = { OR = { has_completed_focus = MAN_eco_fushun_shale } }
 			cost = 150
 			modifier = {
+				local_resources_factor = 0.1
 				fuel_gain_factor = 0.1
+			}
+			research_bonus = {
+				excavation_tech = 0.15
 			}
 			on_add = {
 				add_to_variable = { MAN_qb_coal = 0.2 }
@@ -351,10 +361,24 @@ ideas = {
 			available = { OR = { has_completed_focus = MAN_eco_powder_company has_completed_focus = MAN_eco_synthetic_fuel has_completed_focus = MAN_eco_hydrogenation } }
 			cost = 125
 			modifier = {
-				production_speed_synthetic_refinery_factor = 0.1
+				production_speed_synthetic_refinery_factor = 0.2
+				production_speed_synthetic_rubber_refinery_factor = 0.2
 			}
 			research_bonus = {
-				synth_resources = 0.15
+				synth_resources = 0.2
+			}
+			on_add = {
+				add_to_variable = { MAN_qb_coal = 0.1 }
+				custom_effect_tooltip = MAN_tt_adv_manchuria_chemical_0
+				hidden_effect = { MAN_pol_compute = yes MAN_plan_recalc = yes MAN_ui_refresh = yes }
+			}
+			on_remove = {
+				hidden_effect = {
+					subtract_from_variable = { MAN_qb_coal = 0.1 }
+					MAN_pol_compute = yes
+					MAN_plan_recalc = yes
+					MAN_ui_refresh = yes
+				}
 			}
 			ai_will_do = { factor = 1 }
 		}
@@ -363,8 +387,12 @@ ideas = {
 			allowed = { original_tag = MAN }
 			available = { OR = { has_completed_focus = MAN_eco_manshu_hikoki } }
 			cost = 150
+			modifier = {
+				production_speed_air_base_factor = 0.15
+				air_accidents_factor = -0.1
+			}
 			research_bonus = {
-				air_equipment = 0.15
+				air_equipment = 0.2
 			}
 			on_add = {
 				add_to_variable = { MAN_qb_mach = 0.1 }
@@ -386,17 +414,21 @@ ideas = {
 			allowed = { original_tag = MAN }
 			available = { OR = { has_completed_focus = MAN_eco_dowa } }
 			cost = 125
+			modifier = {
+				truck_attrition_factor = -0.15
+				supply_consumption_factor = -0.03
+			}
 			research_bonus = {
-				motorized_equipment = 0.15
+				motorized_equipment = 0.2
 			}
 			on_add = {
-				add_to_variable = { MAN_qb_mach = 0.05 }
+				add_to_variable = { MAN_qb_mach = 0.1 }
 				custom_effect_tooltip = MAN_tt_adv_dowa_automobile_0
 				hidden_effect = { MAN_pol_compute = yes MAN_plan_recalc = yes MAN_ui_refresh = yes }
 			}
 			on_remove = {
 				hidden_effect = {
-					subtract_from_variable = { MAN_qb_mach = 0.05 }
+					subtract_from_variable = { MAN_qb_mach = 0.1 }
 					MAN_pol_compute = yes
 					MAN_plan_recalc = yes
 					MAN_ui_refresh = yes
@@ -410,7 +442,8 @@ ideas = {
 			available = { OR = { has_completed_focus = MAN_eco_labour_agency } }
 			cost = 125
 			modifier = {
-				production_speed_industrial_complex_factor = 0.05
+				production_speed_industrial_complex_factor = 0.1
+				production_speed_arms_factory_factor = 0.1
 			}
 			on_add = {
 				add_to_variable = { MAN_labour_income = 1.0 }
@@ -433,19 +466,23 @@ ideas = {
 		MAN_korean_colonisation_company = {
 			picture = MAN_korean_colonisation_company
 			allowed = { original_tag = MAN }
-			available = { OR = { has_country_flag = MAN_korean_colonisation_unlocked has_completed_focus = MAN_eco_korean_settlers has_completed_focus = MAN_eco_million_households } }
+			available = { custom_trigger_tooltip = { tooltip = MAN_tt_con_korean OR = { has_country_flag = MAN_korean_colonisation_unlocked has_completed_focus = MAN_eco_korean_settlers has_completed_focus = MAN_eco_million_households } } }
 			cost = 125
 			modifier = {
 				recruitable_population_factor = 0.03
+				monthly_population = 0.15
 			}
 			on_add = {
 				add_to_variable = { MAN_zone_cap = 1 }
 				custom_effect_tooltip = MAN_tt_adv_korean_colonisation_company_0
+				add_to_variable = { MAN_labour_income = 0.5 }
+				custom_effect_tooltip = MAN_tt_adv_korean_colonisation_company_1
 				hidden_effect = { MAN_pol_compute = yes MAN_plan_recalc = yes MAN_ui_refresh = yes }
 			}
 			on_remove = {
 				hidden_effect = {
 					subtract_from_variable = { MAN_zone_cap = 1 }
+					subtract_from_variable = { MAN_labour_income = 0.5 }
 					MAN_pol_compute = yes
 					MAN_plan_recalc = yes
 					MAN_ui_refresh = yes
@@ -456,15 +493,16 @@ ideas = {
 		MAN_manchukuo_film_association = {
 			picture = MAN_manchukuo_film_association
 			allowed = { original_tag = MAN }
-			available = { OR = { has_country_flag = MAN_film_association_unlocked date > 1937.8.21 } }
+			available = { custom_trigger_tooltip = { tooltip = MAN_tt_con_film OR = { has_country_flag = MAN_film_association_unlocked date > 1937.8.21 } } }
 			cost = 125
 			modifier = {
 				stability_weekly = 0.001
-				war_support_weekly = 0.001
+				war_support_weekly = 0.002
 				power_balance_weekly = 0.001
+				political_power_factor = 0.05
 			}
 			research_bonus = {
-				electronics = 0.1
+				electronics = 0.15
 			}
 			ai_will_do = { factor = 1 }
 		}
