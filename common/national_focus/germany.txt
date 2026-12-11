@@ -13403,7 +13403,7 @@ completion_reward = {
 		icon = GFX_GER_fuhrerprinzip2
 
 		prerequisite = { focus = GER_remilitarize_the_rhineland }
-		x = 15
+		x = 16
 		y = 1
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = 2
@@ -14714,7 +14714,7 @@ completion_reward = {
 		id = GER_ascension_of_himmler
 		icon = GFX_GER_ascension_of_himmler
 		prerequisite = { focus = GER_fuhrerprinzip }
-		x = 15
+		x = 16
 		y = 2
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = 2
@@ -14851,14 +14851,164 @@ completion_reward = {
 	}
 
 	focus = {
-		id = GER_expand_gestapo
-		icon = GFX_GER_absorb_gestapo
+		id = GER_absorb_the_abwehr
+		icon = GFX_GER_ss_expand_duties
 		prerequisite = { focus = GER_ascension_of_himmler }
-		mutually_exclusive = { focus = GER_expand_ss_security_duties }
+		mutually_exclusive = { focus = GER_strengthen_the_waffen_ss focus = GER_expand_gestapo }
 
 		text_icon = GER_inner_circle_focus_style
 
 		x = 14
+		y = 3
+		relative_position_id = GER_remilitarize_the_rhineland
+		cost = @inner_circle_time_tier_1
+		
+		available = {
+			if = { #ADVISOR WORKING ON THE FOCUS (Show progress)
+				limit = {
+					has_country_flag = GER_absorb_the_abwehr_in_progress_flag
+				}
+				set_temp_variable = { temp_focus_days = @inner_circle_time_tier_1 } #For tooltip purposes
+				multiply_temp_variable = { temp_focus_days = 7 } #The constant uses focus cost which is in weeks, so convert to days
+				custom_override_tooltip = {
+					tooltip = {
+						localization_key = GER_inner_circle_focus_in_progress_tt
+						CHARACTER = GER_heinrich_himmler
+						FLAG_DAYS = [?GER_absorb_the_abwehr_in_progress_flag:days]
+					}
+					always = no 
+				}
+			}
+			else = { #NOT BEEN WORKED ON (Just Explain)
+				custom_override_tooltip = {
+					tooltip = {
+						localization_key = GER_focus_can_only_be_completed_by_advisor_tt
+						CHARACTER = GER_heinrich_himmler
+						FOCUS = GER_ascension_of_himmler
+					}
+					always = no
+				}
+			}
+		}
+
+		search_filters = { FOCUS_FILTER_INNER_CIRCLE FOCUS_FILTER_POLITICAL_CHARACTER }
+
+		completion_reward = {
+			custom_effect_tooltip = {
+				localization_key = GER_ascended_character_trait_swap_tt
+				CHARACTER = GER_heinrich_himmler
+			}
+			swap_ideas = {
+				remove_idea = GER_himmler_chief_of_german_police
+				add_idea = GER_himmler_director_reich_security
+			}
+
+			GER_create_operative_eleysa_bazna = yes
+			custom_effect_tooltip = generic_skip_one_line_tt
+			GER_add_or_modify_military_intelligence_service = yes
+			add_to_variable = { 
+				GER_military_intelligence_service_intelligence_agency_defense = 0.15
+				tooltip = intelligence_agency_defense_tt
+			}
+			add_to_variable = { 
+				GER_military_intelligence_service_agency_upgrade_time = -0.2
+				tooltip = agency_upgrade_time_tt
+			}
+			custom_effect_tooltip = unlock_propaganda_campaign_tt
+			unlock_decision_tooltip = GER_intel_prop
+		}
+	}
+
+	focus = {
+		id = GER_strengthen_the_waffen_ss
+		icon = GFX_GER_absorb_abwehr
+		prerequisite = { focus = GER_ascension_of_himmler }
+		mutually_exclusive = { focus = GER_absorb_the_abwehr focus = GER_expand_gestapo }
+
+		text_icon = GER_inner_circle_focus_style
+
+		x = 16
+		y = 3
+		relative_position_id = GER_remilitarize_the_rhineland
+		cost = @inner_circle_time_tier_1
+		
+		available = {
+			if = { #ADVISOR WORKING ON THE FOCUS (Show progress)
+				limit = {
+					has_country_flag = GER_strengthen_the_waffen_ss_in_progress_flag
+				}
+				set_temp_variable = { temp_focus_days = @inner_circle_time_tier_1 } #For tooltip purposes
+				multiply_temp_variable = { temp_focus_days = 7 } #The constant uses focus cost which is in weeks, so convert to days
+				custom_override_tooltip = {
+					tooltip = {
+						localization_key = GER_inner_circle_focus_in_progress_tt
+						CHARACTER = GER_heinrich_himmler
+						FLAG_DAYS = [?GER_strengthen_the_waffen_ss_in_progress_flag:days]
+					}
+					always = no 
+				}
+			}
+			else = { #NOT BEEN WORKED ON (Just Explain)
+				custom_override_tooltip = {
+					tooltip = {
+						localization_key = GER_focus_can_only_be_completed_by_advisor_tt
+						CHARACTER = GER_heinrich_himmler
+						FOCUS = GER_ascension_of_himmler
+					}
+					always = no
+				}
+			}
+		}
+
+		search_filters = { FOCUS_FILTER_INNER_CIRCLE FOCUS_FILTER_POLITICAL_CHARACTER FOCUS_FILTER_ARMY_XP FOCUS_FILTER_MANPOWER FOCUS_FILTER_MILITARY_CHARACTER }
+
+		completion_reward = {
+			custom_effect_tooltip = {
+				localization_key = GER_ascended_character_trait_swap_tt
+				CHARACTER = GER_heinrich_himmler
+			}
+			swap_ideas = {
+				remove_idea = GER_himmler_chief_of_german_police
+				add_idea = GER_himmler_reichsfuhrer_ss
+			}
+
+			custom_effect_tooltip = generic_skip_one_line_tt
+			show_unit_leaders_tooltip = GER_felix_steiner
+			show_unit_leaders_tooltip = GER_walter_kruger
+			show_unit_leaders_tooltip = GER_sepp_dietrich
+			show_unit_leaders_tooltip = GER_paul_hausser
+			show_unit_leaders_tooltip = GER_joachim_peiper
+			show_unit_leaders_tooltip = GER_michael_wittmann
+
+			custom_effect_tooltip = generic_skip_one_line_tt
+
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_template = "Waffen-SS Panzer Division" } }
+					SS_armored_division_standard = yes
+				}
+			}
+			if = {
+				limit = { has_completed_focus = GER_waffen_ss_primacy }
+				GER_increase_SS_cap_double = yes
+				GER_paul_hausser = { add_unit_leader_trait = panzer_leader }
+				GER_sepp_dietrich = { add_unit_leader_trait = panzer_leader }
+			}
+			else = {
+				GER_increase_SS_cap = yes
+			}
+		}
+	}
+
+	focus = {
+		id = GER_expand_gestapo
+		icon = GFX_GER_absorb_gestapo
+		prerequisite = { focus = GER_ascension_of_himmler }
+		mutually_exclusive = { focus = GER_absorb_the_abwehr focus = GER_strengthen_the_waffen_ss }
+
+		text_icon = GER_inner_circle_focus_style
+
+		x = 18
 		y = 3
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = @inner_circle_time_tier_1
@@ -14891,18 +15041,20 @@ completion_reward = {
 			}
 		}
 
-		search_filters = { FOCUS_FILTER_INNER_CIRCLE FOCUS_FILTER_INDUSTRY }
+		search_filters = { FOCUS_FILTER_INNER_CIRCLE FOCUS_FILTER_POLITICAL_CHARACTER }
 
 		completion_reward = {
+			custom_effect_tooltip = {
+				localization_key = GER_ascended_character_trait_swap_tt
+				CHARACTER = GER_heinrich_himmler
+			}
+			swap_ideas = {
+				remove_idea = GER_himmler_chief_of_german_police
+				add_idea = GER_himmler_director_reich_security
+			}
+
+			custom_effect_tooltip = generic_skip_one_line_tt
 			GER_add_or_modify_military_intelligence_service = yes
-			add_to_variable = { 
-				GER_military_intelligence_service_intelligence_agency_defense = 0.15
-				tooltip = intelligence_agency_defense_tt
-			}
-			add_to_variable = { 
-				GER_military_intelligence_service_agency_upgrade_time = -0.2
-				tooltip = agency_upgrade_time_tt
-			}
 			add_to_variable = { 
 				GER_military_intelligence_root_out_resistance_effectiveness_factor = 0.2
 				tooltip = root_out_resistance_effectiveness_factor_tt
@@ -14950,13 +15102,14 @@ completion_reward = {
 	}
 
 	focus = {
-		id = GER_absorb_the_abwehr
-		icon = GFX_GER_absorb_abwehr
-		prerequisite = { focus = GER_expand_gestapo }
+		id = GER_expand_ss_security_duties
+		icon = GFX_GER_himmler_sscorp
+		prerequisite = { focus = GER_absorb_the_abwehr focus = GER_strengthen_the_waffen_ss focus = GER_expand_gestapo }
+		mutually_exclusive = { focus = GER_jedem_das_seine }
 
 		text_icon = GER_inner_circle_focus_style
 
-		x = 14
+		x = 15
 		y = 4
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = @inner_circle_time_tier_2
@@ -14964,70 +15117,9 @@ completion_reward = {
 		available = {
 			if = { #ADVISOR WORKING ON THE FOCUS (Show progress)
 				limit = {
-					has_country_flag = GER_absorb_the_abwehr_in_progress_flag
-				}
-				set_temp_variable = { temp_focus_days = @inner_circle_time_tier_2 } #For tooltip purposes
-				multiply_temp_variable = { temp_focus_days = 7 } #The constant uses focus cost which is in weeks, so convert to days
-				custom_override_tooltip = {
-					tooltip = {
-						localization_key = GER_inner_circle_focus_in_progress_tt
-						CHARACTER = GER_heinrich_himmler
-						FLAG_DAYS = [?GER_absorb_the_abwehr_in_progress_flag:days]
-					}
-					always = no 
-				}
-			}
-			else = { #NOT BEEN WORKED ON (Just Explain)
-				custom_override_tooltip = {
-					tooltip = {
-						localization_key = GER_focus_can_only_be_completed_by_advisor_tt
-						CHARACTER = GER_heinrich_himmler
-						FOCUS = GER_ascension_of_himmler
-					}
-					always = no
-				}
-			}
-		}
-
-		search_filters = { FOCUS_FILTER_INNER_CIRCLE FOCUS_FILTER_POLITICAL_CHARACTER }
-
-		completion_reward = {
-			custom_effect_tooltip = {
-				localization_key = GER_ascended_character_trait_swap_tt
-				CHARACTER = GER_heinrich_himmler
-			}
-			swap_ideas = {
-				remove_idea = GER_himmler_chief_of_german_police
-				add_idea = GER_himmler_director_reich_security
-			}
-
-			GER_create_operative_eleysa_bazna = yes
-			custom_effect_tooltip = generic_skip_one_line_tt
-			GER_modify_army_modifier = yes
-			add_to_variable = { GER_military_planning_speed = 0.10 tooltip = planning_speed_tt }
-			add_to_variable = { GER_military_initiative_factor = 0.05 tooltip = initiative_factor_tt }
-		}
-	}
-
-	focus = {
-		id = GER_expand_ss_security_duties
-		icon = GFX_GER_ss_expand_duties
-		prerequisite = { focus = GER_ascension_of_himmler }
-		mutually_exclusive = { focus = GER_expand_gestapo }
-
-		text_icon = GER_inner_circle_focus_style
-
-		x = 16
-		y = 3
-		relative_position_id = GER_remilitarize_the_rhineland
-		cost = @inner_circle_time_tier_1
-		
-		available = {
-			if = { #ADVISOR WORKING ON THE FOCUS (Show progress)
-				limit = {
 					has_country_flag = GER_expand_ss_security_duties_in_progress_flag
 				}
-				set_temp_variable = { temp_focus_days = @inner_circle_time_tier_1 } #For tooltip purposes
+				set_temp_variable = { temp_focus_days = @inner_circle_time_tier_2 } #For tooltip purposes
 				multiply_temp_variable = { temp_focus_days = 7 } #The constant uses focus cost which is in weeks, so convert to days
 				custom_override_tooltip = {
 					tooltip = {
@@ -15050,51 +15142,32 @@ completion_reward = {
 			}
 		}
 
-		search_filters = { FOCUS_FILTER_INNER_CIRCLE FOCUS_FILTER_POLITICAL_CHARACTER FOCUS_FILTER_RESEARCH }
+		search_filters = { FOCUS_FILTER_INNER_CIRCLE FOCUS_FILTER_ARMY_XP }
 
 		completion_reward = {
-			custom_effect_tooltip = {
-				localization_key = GER_ascended_character_trait_swap_tt
-				CHARACTER = GER_heinrich_himmler
-			}
-			swap_ideas = {
-				remove_idea = GER_himmler_chief_of_german_police
-				add_idea = GER_himmler_director_reich_security
-			}
-
-			GER_create_operative_eleysa_bazna = yes
-
-			custom_effect_tooltip = generic_skip_one_line_tt
-
-			add_tech_bonus = {
-				name = GER_expand_ss_security_duties
-				bonus = 0.5
-				uses = 1
-				category = military_police_tech
-			}
-			custom_effect_tooltip = unlock_propaganda_campaign_tt
-			unlock_decision_tooltip = GER_intel_prop
-			custom_effect_tooltip = generic_skip_one_line_tt
 			GER_modify_army_modifier = yes
-			add_to_variable = { GER_military_experience_gain_army_factor = 0.05 tooltip = experience_gain_army_factor_tt }
+			add_to_variable = { GER_military_planning_speed = 0.10 tooltip = planning_speed_tt }
+			add_to_variable = { GER_military_initiative_factor = 0.05 tooltip = initiative_factor_tt }
 		}
 	}
 
 	focus = {
-		id = GER_strengthen_the_waffen_ss
-		icon = GFX_GER_himmler_sscorp
-		prerequisite = { focus = GER_expand_ss_security_duties }
+		id = GER_jedem_das_seine
+		icon = GFX_focus_GER_hegemony_of_the_ss
+		prerequisite = { focus = GER_absorb_the_abwehr focus = GER_strengthen_the_waffen_ss focus = GER_expand_gestapo }
+		mutually_exclusive = { focus = GER_expand_ss_security_duties }
 
 		text_icon = GER_inner_circle_focus_style
 
-		x = 16
+		x = 17
 		y = 4
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = @inner_circle_time_tier_2
+		
 		available = {
 			if = { #ADVISOR WORKING ON THE FOCUS (Show progress)
 				limit = {
-					has_country_flag = GER_strengthen_the_waffen_ss_in_progress_flag
+					has_country_flag = GER_jedem_das_seine_in_progress_flag
 				}
 				set_temp_variable = { temp_focus_days = @inner_circle_time_tier_2 } #For tooltip purposes
 				multiply_temp_variable = { temp_focus_days = 7 } #The constant uses focus cost which is in weeks, so convert to days
@@ -15102,7 +15175,7 @@ completion_reward = {
 					tooltip = {
 						localization_key = GER_inner_circle_focus_in_progress_tt
 						CHARACTER = GER_heinrich_himmler
-						FLAG_DAYS = [?GER_strengthen_the_waffen_ss_in_progress_flag:days]
+						FLAG_DAYS = [?GER_jedem_das_seine_in_progress_flag:days]
 					}
 					always = no 
 				}
@@ -15119,54 +15192,29 @@ completion_reward = {
 			}
 		}
 
-		search_filters = { FOCUS_FILTER_INNER_CIRCLE FOCUS_FILTER_POLITICAL_CHARACTER FOCUS_FILTER_ARMY_XP FOCUS_FILTER_MANPOWER FOCUS_FILTER_MILITARY_CHARACTER }
+		search_filters = { FOCUS_FILTER_INNER_CIRCLE FOCUS_FILTER_RESEARCH FOCUS_FILTER_ARMY_XP }
 
 		completion_reward = {
-			custom_effect_tooltip = {
-				localization_key = GER_ascended_character_trait_swap_tt
-				CHARACTER = GER_heinrich_himmler
+			add_tech_bonus = {
+				name = GER_jedem_das_seine
+				bonus = 0.5
+				uses = 1
+				category = military_police_tech
 			}
-			
 			custom_effect_tooltip = generic_skip_one_line_tt
-			swap_ideas = {
-				remove_idea = GER_himmler_director_reich_security
-				add_idea = GER_himmler_reichsfuhrer_ss
-			}
-
-			custom_effect_tooltip = generic_skip_one_line_tt
-			show_unit_leaders_tooltip = GER_felix_steiner
-			show_unit_leaders_tooltip = GER_walter_kruger
-			show_unit_leaders_tooltip = GER_sepp_dietrich
-			show_unit_leaders_tooltip = GER_paul_hausser
-
-			custom_effect_tooltip = generic_skip_one_line_tt
-
-			hidden_effect = {
-				if = {
-					limit = { NOT = { has_template = "Waffen-SS Panzer Division" } }
-					SS_armored_division_standard = yes
-				}
-			}
-			if = {
-				limit = { has_completed_focus = GER_waffen_ss_primacy }
-				GER_increase_SS_cap_double = yes
-				GER_paul_hausser = { add_unit_leader_trait = panzer_leader }
-				GER_sepp_dietrich = { add_unit_leader_trait = panzer_leader }
-			}
-			else = {
-				GER_increase_SS_cap = yes
-			}
+			GER_modify_army_modifier = yes
+			add_to_variable = { GER_military_experience_gain_army_factor = 0.05 tooltip = experience_gain_army_factor_tt }
 		}
 	}
 
 	focus = {
 		id = GER_hegemony_of_the_ss
 		icon = GFX_GER_himmler_path
-		prerequisite = { focus = GER_absorb_the_abwehr focus = GER_strengthen_the_waffen_ss }
+		prerequisite = { focus = GER_expand_ss_security_duties focus = GER_jedem_das_seine }
 
 		text_icon = GER_inner_circle_focus_style
 
-		x = 15
+		x = 16
 		y = 5
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = @inner_circle_time_tier_3
@@ -15253,7 +15301,7 @@ completion_reward = {
 		icon = GFX_GER_ascension_of_cook
 		prerequisite = { focus = GER_fuhrerprinzip }
 
-		x = 18
+		x = 20
 		y = 2
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = 2
@@ -15392,7 +15440,7 @@ completion_reward = {
 
 		text_icon = GER_inner_circle_focus_style
 
-		x = 18
+		x = 20
 		y = 3
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = @inner_circle_time_tier_1
@@ -15450,7 +15498,7 @@ completion_reward = {
 
 		text_icon = GER_inner_circle_focus_style
 
-		x = 18
+		x = 20
 		y = 4
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = @inner_circle_time_tier_2
@@ -15511,7 +15559,7 @@ completion_reward = {
 
 		text_icon = GER_inner_circle_focus_style
 
-		x = 18
+		x = 20
 		y = 5
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = @inner_circle_time_tier_3
@@ -15561,7 +15609,7 @@ completion_reward = {
 		icon = GFX_GER_chancellor_hess
 		prerequisite = { focus = GER_fuhrerprinzip }
 		mutually_exclusive = { focus = GER_party_chancellor_bormann }
-		x = 20
+		x = 22
 		y = 2
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = 2
@@ -15706,7 +15754,7 @@ completion_reward = {
 		icon = GFX_GER_chancellor_bormann
 		prerequisite = { focus = GER_fuhrerprinzip }
 		mutually_exclusive = { focus = GER_party_chancellor_hess }
-		x = 22
+		x = 24
 		y = 2
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = 2
@@ -15853,7 +15901,7 @@ completion_reward = {
 
 		text_icon = GER_inner_circle_focus_style
 
-		x = 21
+		x = 23
 		y = 3
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = @inner_circle_time_tier_1
@@ -15918,7 +15966,7 @@ completion_reward = {
 
 		text_icon = GER_inner_circle_focus_style
 
-		x = 20
+		x = 22
 		y = 4
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = @inner_circle_time_tier_2
@@ -15973,7 +16021,7 @@ completion_reward = {
 
 		text_icon = GER_inner_circle_focus_style
 
-		x = 22
+		x = 24
 		y = 4
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = @inner_circle_time_tier_2
@@ -16026,7 +16074,7 @@ completion_reward = {
 
 		text_icon = GER_inner_circle_focus_style
 
-		x = 21
+		x = 23
 		y = 5
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = @inner_circle_time_tier_3
@@ -16127,7 +16175,7 @@ completion_reward = {
 		icon = GFX_GER_strong_successor
 		prerequisite = { focus = GER_hegemony_of_the_ss focus = GER_wunderwaffe focus = GER_integration_of_puppet_economies focus = GER_propaganda_master focus = GER_total_control_over_domestic_affairs }
 		mutually_exclusive = { focus = GER_loyalty_to_the_fuhrer }
-		x = 13
+		x = 14
 		y = 6
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = 5
@@ -16239,7 +16287,7 @@ completion_reward = {
 		icon = GFX_GER_loyalty
 		prerequisite = { focus = GER_hegemony_of_the_ss focus = GER_wunderwaffe focus = GER_integration_of_puppet_economies focus = GER_propaganda_master focus = GER_total_control_over_domestic_affairs }
 		mutually_exclusive = { focus = GER_a_strong_successor }
-		x = 17
+		x = 18
 		y = 6
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = 5
