@@ -4272,7 +4272,13 @@ focus_tree = {
 				remove_ideas = USA_nye_committee_denounced
 			}
 			# Schedule the Arcadia Conference event 30 days after entering the war
-			country_event = { id = usa.504 days = 30 }
+			if = {
+				limit = { has_country_flag = USA_early_war_entry }
+				complete_national_focus = USA_arcadia_conference
+			}
+			else = {
+				country_event = { id = usa.504 days = 30 }
+			}
 			# Join the Allies if not already in a faction and ENG is leading one
 			if = {
 				limit = {
@@ -4283,7 +4289,10 @@ focus_tree = {
 			}
 			# Declare war on Japan if not already at war with them
 			if = {
-				limit = { NOT = { has_war_with = JAP } }
+				limit = {
+					NOT = { has_war_with = JAP }
+					NOT = { has_country_flag = USA_early_war_entry }
+				}
 				declare_war_on = {
 					target = JAP
 					type = annex_everything
@@ -4347,6 +4356,7 @@ focus_tree = {
 				add_to_variable = { USA_we_slots = 2 tooltip = global_building_slots_factor_tt }	
 				add_ideas = militarised_keynesianism_wartime 
 			}
+			clr_country_flag = USA_early_war_entry
 		}
 	}
 
