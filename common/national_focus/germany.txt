@@ -271,9 +271,9 @@ focus_tree = {
 	focus = {
 		id = GER_brandenburgers
 		icon = GFX_ger_kampfgruppen
-		prerequisite = { focus = GER_legion_condor }
-		x = -16
-		y = 3
+		prerequisite = { focus = GER_kriegsakademie }
+		x = -14
+		y = 2
 		relative_position_id = GER_develop_modern_maneuver_warfare
 		cost = 3
 		ai_will_do = {
@@ -749,6 +749,7 @@ focus_tree = {
 	focus = {
 		id = GER_instill_auftragstaktik
 		icon = GFX_ger_fur_das_vaterland
+		text = GER_victory_promotions_focus
 		prerequisite = { focus = GER_kriegsakademie }
 		#prerequisite = { focus = GER_the_prussian_legacy focus = GER_adopt_new_panzer_doctrine }
 
@@ -757,6 +758,28 @@ focus_tree = {
 		relative_position_id = GER_develop_modern_maneuver_warfare
 		cost = 4.3
 		available = {
+			OR = {
+				custom_trigger_tooltip = {
+					tooltip = GER_victory_promotions_france_tt
+					OR = {
+						has_global_flag = fall_of_france
+						controls_state = 16
+						AND = {
+							country_exists = FRA
+							FRA = { has_capitulated = yes }
+						}
+					}
+				}
+				custom_trigger_tooltip = {
+					tooltip = GER_victory_promotions_spain_total_tt
+					SPR = { has_completed_focus = SPA_Total_Axis_Victory }
+				}
+				custom_trigger_tooltip = {
+					tooltip = GER_victory_promotions_spain_tt
+					has_global_flag = nationalist_victory
+					date > 1940.1.1
+				}
+			}
 		}
 
 		search_filters = { FOCUS_FILTER_ARMY_XP FOCUS_FILTER_HISTORICAL FOCUS_FILTER_MILITARY_CHARACTER }
@@ -770,6 +793,38 @@ focus_tree = {
 			custom_effect_tooltip = GER_combined_arms_breakthrough_tt
 			hidden_effect = { unlock_tactic = tactic_breakthrough }
 			custom_effect_tooltip = generic_skip_one_line_tt
+			custom_effect_tooltip = GER_victory_promotions_tt
+			hidden_effect = {
+				if = {
+					limit = { GER_gerd_von_rundstedt = { is_field_marshal = no } }
+					GER_gerd_von_rundstedt = { promote_leader = yes }
+				}
+				if = {
+					limit = { GER_fedor_von_bock = { is_field_marshal = no } }
+					GER_fedor_von_bock = { promote_leader = yes }
+				}
+				if = {
+					limit = { GER_wilhelm_ritter_von_leeb = { is_field_marshal = no } }
+					GER_wilhelm_ritter_von_leeb = { promote_leader = yes }
+				}
+				if = {
+					limit = { GER_gunther_von_kluge = { is_field_marshal = no } }
+					GER_gunther_von_kluge = { promote_leader = yes }
+				}
+				if = {
+					limit = { GER_wilhelm_list = { is_field_marshal = no } }
+					GER_wilhelm_list = { promote_leader = yes }
+				}
+				if = {
+					limit = { GER_erwin_von_witzleben = { is_field_marshal = no } }
+					GER_erwin_von_witzleben = { promote_leader = yes }
+				}
+				if = {
+					limit = { GER_albert_kesselring = { is_field_marshal = no } }
+					GER_albert_kesselring = { promote_leader = yes }
+				}
+			}
+			custom_effect_tooltip = generic_skip_one_line_tt
 			custom_effect_tooltip = GER_auftragstaktik_trait_tt
 			hidden_effect = {
 				every_army_leader = {
@@ -778,134 +833,6 @@ focus_tree = {
 						NOT = { has_trait = GER_auftragstaktik_trait }
 					}
 					add_unit_leader_trait = GER_auftragstaktik_trait
-				}
-			}
-		}
-	}
-
-	focus = {
-		id = GER_waffen_ss_primacy
-		icon = GFX_ger_waffen_ss
-		prerequisite = { focus = GER_instill_auftragstaktik }
-		mutually_exclusive = { focus = GER_heer_primacy }
-		x = -11
-		y = 3
-		relative_position_id = GER_develop_modern_maneuver_warfare
-		cost = 3
-		available = {
-			has_tech = mechanised_infantry
-		}
-		ai_will_do = {
-			factor = 1
-		}
-
-		search_filters = { FOCUS_FILTER_ARMY_XP FOCUS_FILTER_MILITARY_CHARACTER }
-
-		completion_reward = {
-			add_advisor_role = {
-				character = GER_paul_hausser
-				advisor = {
-					slot = high_command
-					cost = 150
-					can_be_fired = yes
-					idea_token = GER_hausser_ss_organiser
-					traits = { GER_trait_waffen_ss_organiser }
-				}
-			}
-			custom_effect_tooltip = generic_skip_one_line_tt
-			custom_effect_tooltip = GER_ss_primacy_himmler_tt
-			if = {
-				limit = { has_completed_focus = GER_strengthen_the_waffen_ss }
-				GER_increase_SS_cap = yes
-				GER_paul_hausser = { add_unit_leader_trait = panzer_leader }
-				GER_sepp_dietrich = { add_unit_leader_trait = panzer_leader }
-			}
-		}
-	}
-
-	focus = {
-		id = GER_heer_primacy
-		icon = GFX_GER_pakfront
-		prerequisite = { focus = GER_instill_auftragstaktik }
-		mutually_exclusive = { focus = GER_waffen_ss_primacy }
-		x = -13
-		y = 3
-		relative_position_id = GER_develop_modern_maneuver_warfare
-		cost = 3
-		available = {
-			has_tech = mechanised_infantry
-			has_equipment = { medium_tank_chassis > 999 }
-		}
-		ai_will_do = {
-			factor = 1
-		}
-
-		search_filters = { FOCUS_FILTER_ARMY_XP FOCUS_FILTER_MILITARY_CHARACTER }
-
-		completion_reward = {
-			GER_modify_army_modifier = yes
-			#add_to_variable = { GER_military_army_morale_factor = 0.05 tooltip = army_morale_factor_tt }
-			add_to_variable = { GER_military_army_org_factor = 0.05 tooltip = army_org_factor_tt }
-			custom_effect_tooltip = generic_skip_one_line_tt
-			custom_effect_tooltip = GER_grossdeutschland_tt
-			add_equipment_to_stockpile = { type = medium_tank_chassis amount = -1000 }
-			hidden_effect = {
-				division_template = {
-					name = "Großdeutschland"
-					is_locked = yes
-					division_cap = 3
-					regiments = {
-						mechanized = { x = 0 y = 0 }
-						mechanized = { x = 0 y = 1 }
-						mechanized = { x = 0 y = 2 }
-
-						mechanized = { x = 1 y = 0 }
-						mechanized = { x = 1 y = 1 }
-						mechanized = { x = 1 y = 2 }
-
-						medium_armor = { x = 2 y = 0 }
-						medium_armor = { x = 2 y = 1 }
-						medium_armor = { x = 2 y = 2 }
-
-						medium_armor = { x = 3 y = 0 }
-						medium_armor = { x = 3 y = 1 }
-						medium_armor = { x = 3 y = 2 }
-
-						medium_armor = { x = 4 y = 0 }
-						medium_armor = { x = 4 y = 1 }
-						medium_armor = { x = 4 y = 2 }
-					}
-					support = {
-						signal_company = { x = 0 y = 0 }
-						field_hospital = { x = 0 y = 1 }
-						logistics_company = { x = 0 y = 2 }
-						maintenance_company = { x = 0 y = 3 }
-						military_police = { x = 0 y = 4 }
-						recon = { x = 0 y = 5 }
-					}
-				}
-				capital_scope = {
-					create_unit = {
-						division = "name = \"Panzergrenadier-Division Großdeutschland\" division_template = \"Großdeutschland\" start_experience_factor = 1 start_equipment_factor = 1 start_manpower_factor = 1"
-						officer = { name = GER_officer_hasso_von_manteuffel portraits = { army = { large = GFX_portrait_GER_hasso_von_manteuffel small = GFX_portrait_GER_hasso_von_manteuffel_small } } }
-						owner = ROOT
-					}
-					create_unit = {
-						division = "name = \"Panzergrenadier-Division Brandenburg\" division_template = \"Großdeutschland\" start_experience_factor = 1 start_equipment_factor = 1 start_manpower_factor = 1"
-						owner = ROOT
-					}
-					create_unit = {
-						division = "name = \"Panzer-Division Kurmark\" division_template = \"Großdeutschland\" start_experience_factor = 1 start_equipment_factor = 1 start_manpower_factor = 1"
-						owner = ROOT
-					}
-				}
-				every_country_division = {
-					limit = { has_officer_name = GER_officer_hasso_von_manteuffel }
-					add_history_entry = {
-						key = GER_grossdeutschland_entry
-						allow = yes
-					}
-					add_unit_medal_to_latest_entry = { unit_medals = GER_close_combat_clasp }
 				}
 			}
 		}
@@ -1545,6 +1472,18 @@ focus_tree = {
 						GER_gotthard_heinrici = {
 							add_trait = { trait = unyielding_defender }
 						}
+					}
+				}
+			}
+			custom_effect_tooltip = generic_skip_one_line_tt
+			custom_effect_tooltip = GER_defend_vaterland_ss_tt
+			hidden_effect = {
+				GER_ss_create_historical_templates = yes
+				capital_scope = {
+					create_unit = {
+						division = "division_template = \"SS-Panzer-Division\" start_experience_factor = 0.6 start_equipment_factor = 1"
+						owner = ROOT
+						count = 9
 					}
 				}
 			}
@@ -6170,275 +6109,6 @@ completion_reward = {
 	}
 	
 	focus = {
-		id = GER_101st_SS_Heavy_Panzer_Battalion
-		icon = GFX_ger_armor_production
-		prerequisite = { focus = GER_increase_armor_quality }
-		prerequisite = { focus = GER_bust_down_strategy }
-        #mutually_exclusive = { focus = GER_Sturmtiger_infantry_support_division focus = GER_SS-Panzer-Division_Das_Reich }
-
-		x = -1
-		y = 5
-		relative_position_id = GER_develop_modern_maneuver_warfare
-		cost = 4.3
-		available = {
-			has_war_with = SOV
-			has_completed_focus = GER_hegemony_of_the_ss
-			NOT = { has_completed_focus = GER_SS-Panzer-Division_Das_Reich }
-			NOT = { has_completed_focus = GER_Sturmtiger_infantry_support_division }
-		}
-
-		search_filters = { FOCUS_FILTER_ARMY_XP FOCUS_FILTER_HISTORICAL FOCUS_FILTER_MILITARY_CHARACTER }
-
-		completion_reward = {
-			custom_effect_tooltip = GER_ss_heavy_tank_corps_tt
-        hidden_effect = {
-					division_template = {
-						name = "SS Schwere Panzer-Division"
-						priority = 2
-						division_names_group = GER_SS_01
-						is_locked = yes
-						force_allow_recruiting = yes
-						division_cap = 3 
-						template_counter = 107		
-						regiments = {
-							ss_mechanized = { x = 0 y = 0 }
-							ss_mechanized = { x = 0 y = 1 }
-							ss_mechanized = { x = 0 y = 2 }
-
-							ss_mechanized = { x = 1 y = 0 }
-							ss_mechanized = { x = 1 y = 1 }
-							ss_mechanized = { x = 1 y = 2 }
-
-							ss_heavy_armor = { x = 2 y = 0 }
-							ss_heavy_armor = { x = 2 y = 1 }
-							ss_heavy_armor = { x = 2 y = 2 }
-
-							ss_heavy_armor = { x = 3 y = 0 }
-							ss_heavy_armor = { x = 3 y = 1 }
-							ss_heavy_armor = { x = 3 y = 2 }
-
-							ss_heavy_armor = { x = 4 y = 0 }
-							ss_heavy_armor = { x = 4 y = 1 }
-							ss_heavy_armor = { x = 4 y = 2 }
-						}
-						support = {
-						pioneer_support = {x = 0 y = 0 }
-						rangers_support = { x = 0 y = 1 }
-						armored_signal = { x = 0 y = 2 }
-						mot_anti_air_brigade = { x = 0 y = 3 }
-						logistics_company_mot = { x = 0 y = 4 }
-						armored_maintenance = { x = 0 y = 5 }
-						}
-					}
-
-				every_controlled_state = {
-					limit = { 
-						state = 64	
-					}
-					create_unit = {
-						division = "name = \"1. SS Schwere Panzer-Division Das Reich'\" division_template = \"SS Schwere Panzer-Division\" start_experience_factor = 0.6 start_equipment_factor = 1"
-						owner = GER
-						 officer = {
-							name = "Michael Wittmann"
-							portraits = {
-							army = {
-								small = GFX_idea_GER_wittmann
-							}
-						}
-						}
-					}
-					create_unit = {
-						division = "division_template = \"SS Schwere Panzer-Division\" start_experience_factor = 0.6 start_equipment_factor = 1"
-						owner = GER
-					}
-					create_unit = {
-						division = "division_template = \"SS Schwere Panzer-Division\"  start_experience_factor = 0.6 start_equipment_factor = 1"
-						owner = GER
-					}
-				}
-			}
-		}
-	}
-
-	focus = {
-		id = GER_Sturmtiger_infantry_support_division
-		icon = GFX_GER_heavy_tiger #GFX_ger_goal_TD_2
-		prerequisite = { focus = GER_bust_down_strategy }
-        #mutually_exclusive = { focus = GER_101st_SS_Heavy_Panzer_Battalion focus = GER_SS-Panzer-Division_Das_Reich }
-
-		x = -5
-		y = 4
-		relative_position_id = GER_develop_modern_maneuver_warfare
-		cost = 4.3
-		available = {
-			has_war_with = SOV
-			has_completed_focus = GER_hegemony_of_the_ss
-			NOT = { has_completed_focus = GER_SS-Panzer-Division_Das_Reich }
-			NOT = { has_completed_focus = GER_101st_SS_Heavy_Panzer_Battalion }
-		}
-
-		search_filters = { FOCUS_FILTER_ARMY_XP FOCUS_FILTER_HISTORICAL FOCUS_FILTER_MILITARY_CHARACTER }
-
-		completion_reward = {
-			custom_effect_tooltip = GER_ss_heavy_tank_assault_corps_tt
-        hidden_effect = {
-					division_template = {
-						name = "SS Schwere Panzer-Division"
-						priority = 2
-						division_names_group = GER_SS_01
-						is_locked = yes
-						force_allow_recruiting = yes
-						division_cap = 3 
-						template_counter = 107		
-						regiments = {
-							ss_mechanized = { x = 0 y = 0 }
-							ss_mechanized = { x = 0 y = 1 }
-							ss_mechanized = { x = 0 y = 2 }
-							ss_mechanized = { x = 1 y = 0 }
-							ss_mechanized = { x = 1 y = 1 }
-							ss_mechanized = { x = 1 y = 2 }
-							ss_mechanized = { x = 1 y = 3 }
-
-							ss_heavy_assault_gun_brigade = { x = 2 y = 0 }
-							ss_heavy_assault_gun_brigade = { x = 2 y = 1 }
-							ss_heavy_assault_gun_brigade = { x = 2 y = 2 }
-							ss_heavy_assault_gun_brigade = { x = 2 y = 3 }
-							ss_heavy_assault_gun_brigade = { x = 3 y = 0 }
-							ss_heavy_assault_gun_brigade = { x = 3 y = 1 }
-							ss_heavy_assault_gun_brigade = { x = 3 y = 2 }
-							ss_heavy_assault_gun_brigade = { x = 3 y = 3 }
-						}
-						support = {
-						armored_engineer = {x = 0 y = 0 }
-						rangers_support = { x = 0 y = 1 }
-						armored_signal = { x = 0 y = 2 }
-						mot_anti_air_brigade = { x = 0 y = 3 }
-						logistics_company_mot = { x = 0 y = 4 }
-						armored_maintenance = { x = 0 y = 5 }
-						}
-					}
-
-				every_controlled_state = {
-					limit = { 
-						state = 64	
-					}
-					create_unit = {
-						division = "name = \"1. SS Schwere Panzer-Division Das Reich'\" division_template = \"SS Schwere Panzer-Division\" start_experience_factor = 0.6 start_equipment_factor = 1"
-						owner = GER
-						 officer = {
-							name = "Michael Wittmann"
-							portraits = {
-							army = {
-								small = GFX_idea_GER_wittmann
-							}
-						}
-						}
-					}
-					create_unit = {
-						division = "division_template = \"SS Schwere Panzer-Division\" start_experience_factor = 0.6 start_equipment_factor = 1"
-						owner = GER
-					}
-					create_unit = {
-						division = "division_template = \"SS Schwere Panzer-Division\"  start_experience_factor = 0.6 start_equipment_factor = 1"
-						owner = GER
-					}
-				}
-			}
-		}
-	}
-
-	focus = {
-		id = GER_SS-Panzer-Division_Das_Reich
-		icon = GFX_SS_panzer_elite
-		prerequisite = { focus = GER_deliver_panzerschokolade focus = GER_combined_arms }
-        #mutually_exclusive = { focus = GER_Sturmtiger_infantry_support_division focus = GER_101st_SS_Heavy_Panzer_Battalion }
-	
-
-		x = 5
-		y = 6
-		relative_position_id = GER_develop_modern_maneuver_warfare
-		cost = 4.3
-		available = {
-		    has_war_with = SOV
-			has_completed_focus = GER_hegemony_of_the_ss
-			NOT = { has_completed_focus = GER_101st_SS_Heavy_Panzer_Battalion }
-			NOT = { has_completed_focus = GER_Sturmtiger_infantry_support_division }
-		}
-
-		search_filters = { FOCUS_FILTER_ARMY_XP FOCUS_FILTER_HISTORICAL FOCUS_FILTER_MILITARY_CHARACTER }
-
-		completion_reward = {
-			custom_effect_tooltip = GER_ss_panzer_corps_tt
-		hidden_effect = {
-					division_template = {
-						name = "SS Schwere Panzer-Division"
-						priority = 2
-						division_names_group = GER_SS_01
-						is_locked = yes
-						force_allow_recruiting = yes
-						division_cap = 3 
-						template_counter = 107		
-						regiments = {
-							ss_mechanized = { x = 0 y = 0 }
-							ss_mechanized = { x = 0 y = 1 }
-							ss_mechanized = { x = 0 y = 2 }
-
-							ss_mechanized = { x = 1 y = 0 }
-							ss_mechanized = { x = 1 y = 1 }
-							ss_mechanized = { x = 1 y = 2 }
-
-							ss_medium_armor = { x = 2 y = 0 }
-							ss_medium_armor = { x = 2 y = 1 }
-							ss_medium_armor = { x = 2 y = 2 }
-
-							ss_medium_armor = { x = 3 y = 0 }
-							ss_medium_armor = { x = 3 y = 1 }
-							ss_medium_armor = { x = 3 y = 2 }
-
-							ss_medium_armor = { x = 4 y = 0 }
-							ss_medium_armor = { x = 4 y = 1 }
-							ss_medium_armor = { x = 4 y = 2 }
-						}
-						support = {
-						pioneer_support = {x = 0 y = 0 }
-						rangers_support = { x = 0 y = 1 }
-						armored_signal = { x = 0 y = 2 }
-						mot_anti_air_brigade = { x = 0 y = 3 }
-						logistics_company_mot = { x = 0 y = 4 }
-						armored_maintenance = { x = 0 y = 5 }
-						}
-					}
-
-				every_controlled_state = {
-					limit = { 
-						state = 64	
-					}
-					create_unit = {
-						division = "name = \"1. SS Schwere Panzer-Division Das Reich'\" division_template = \"SS Schwere Panzer-Division\" start_experience_factor = 0.6 start_equipment_factor = 1"
-						owner = GER
-						 officer = {
-							name = "Michael Wittmann"
-							portraits = {
-							army = {
-								small = GFX_idea_GER_wittmann
-							}
-						}
-						}
-					}
-					create_unit = {
-						division = "division_template = \"SS Schwere Panzer-Division\" start_experience_factor = 0.6 start_equipment_factor = 1"
-						owner = GER
-					}
-					create_unit = {
-						division = "division_template = \"SS Schwere Panzer-Division\"  start_experience_factor = 0.6 start_equipment_factor = 1"
-						owner = GER
-					}
-				}
-			}	
-		}
-	}
-
-	focus = {
 		id = GER_sturmpanzer_doctrine
 		icon = GFX_GER_hummel_spg
 		prerequisite = { focus = GER_howitzer_barrage }
@@ -9352,6 +9022,30 @@ completion_reward = {
 		}
 	}
 
+	focus = {
+		id = GER_italy_friend2
+		icon = GFX_ger_alliance_with_italy
+		prerequisite = { focus = GER_heed_von_neuraths_concerns focus = GER_reorganize_the_wehrmacht }
+		x = 2
+		y = 2
+		relative_position_id = GER_remilitarize_the_rhineland
+		cost = 2
+		available = {
+			country_exists = ITA
+			ITA = { is_puppet = no }
+			NOT = { has_war_with = ITA }
+		}
+		available_if_capitulated = yes
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_ideas = GER_ITA_trade
+			ITA = {
+				add_ideas = ITA_GER_trade
+				add_offsite_building = { type = industrial_complex level = 2 }
+			}
+		}
+	}
+
 	
 	
 	
@@ -9362,7 +9056,7 @@ completion_reward = {
 		prerequisite = { focus = GER_heed_von_neuraths_concerns focus = GER_reorganize_the_wehrmacht }
 		#prerequisite = { focus = GER_heed_von_neuraths_concerns focus = GER_reorganize_the_wehrmacht }
 
-		x = 4
+		x = 30
 		y = 2
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = 5
@@ -9387,159 +9081,180 @@ completion_reward = {
 
 	focus = {
 		id = GER_expand_ss_recruitment
-		icon = GFX_focus_generic_fascist_troops
-		prerequisite = { focus = GER_uplift_the_rosenberg_office }
-
+		icon = GFX_GER_ss_expand_recruitment
+		prerequisite = { focus = GER_heed_von_neuraths_concerns focus = GER_reorganize_the_wehrmacht }
 		x = 4
-		y = 3
+		y = 2
 		relative_position_id = GER_remilitarize_the_rhineland
-		cost = 5
+		cost = 2
 		available = {
-			has_government = fascism
-			OR = {
-				any_controlled_state = {
-					NOT = {
-						is_core_of = ROOT
-					}
-					is_on_continent = europe
-				}
-				any_subject_country = {
-					capital_scope = {
-						is_on_continent = europe
-					}
-				}
-			}
+			has_completed_focus = GER_ascension_of_himmler
 		}
 
 		search_filters = { FOCUS_FILTER_HISTORICAL FOCUS_FILTER_MANPOWER }
 
 		completion_reward = {
-			custom_effect_tooltip = GER_SS_recruitment_tt
-
+			unlock_decision_category_tooltip = GER_SS_divisions
 			custom_effect_tooltip = generic_skip_one_line_tt
-
-			if = {
-				limit = {
-					NOT = { has_template = "Waffen-SS Division" }
-				}
-				division_template = {
-					name = "Waffen-SS Division"
-					priority = 2
-					division_names_group = GER_SS_01
-					template_counter = 101
-					is_locked = yes #Unlocked in Strengthen the Waffen-SS focus under Himmler
-					regiments = {
-						militia = { x = 0 y = 0 }
-						militia = { x = 0 y = 1 }
-						militia = { x = 0 y = 2 }
-					
-						militia = { x = 1 y = 0 }
-						militia = { x = 1 y = 1 }
-						militia = { x = 1 y = 2 }
-					}
-					support = {
-						#artillery = { x = 0 y = 0 }
-						engineer = { x = 0 y = 1 }
-						mot_recon = { x = 0 y = 0 }
-					}
-					override_model = GER_militia
-				}
+			custom_effect_tooltip = generic_remove_as_political_advisor_tt
+			show_ideas_tooltip = GER_wilhelm_canaris
+			custom_effect_tooltip = generic_skip_one_line_tt
+			GER_add_or_modify_military_intelligence_service = yes
+			add_to_variable = {
+				GER_military_intelligence_service_operative_slot = 1
+				tooltip = operative_slot_tt
 			}
-			if = {
-				limit = {
-					64 = {
-						is_fully_controlled_by = ROOT
-					}
-				}
-				64 = {
-					custom_effect_tooltip = GER_create_four_militia_units_tt
-					hidden_effect = {
-						create_unit = {
-							division = "division_template =\"Waffen-SS Division\" start_experience_factor = 0.2 start_equipment_factor = 0.7"
-							owner = ROOT
-							count = 4
-						}
-					}
-				}
-			}
-			else = {
-				random_core_state = {
-					limit = {
-						is_fully_controlled_by = ROOT
-					}
-					custom_effect_tooltip = GER_create_four_militia_units_tt
-					hidden_effect = {
-						create_unit = {
-							division = "division_template =\"Waffen-SS Division\" start_experience_factor = 0.2 start_equipment_factor = 0.7"
-							owner = ROOT
-							count = 4
-						}
-					}
-				}
-			}
-
-
-			if = {
-				limit = {
-					NOT = { has_template = "SS-Verfügungstruppe" }
-				}
-				division_template = {
-					name = "SS-Verfügungstruppe"
-					priority = 2
-					division_names_group = GER_SS_01
-					is_locked = yes
-					regiments = {
-						ss_motorized = { x = 0 y = 0 }
-						ss_motorized = { x = 0 y = 1 }
-						ss_motorized = { x = 0 y = 2 }
-
-						ss_motorized = { x = 1 y = 0 }
-						ss_motorized = { x = 1 y = 1 }
-						ss_motorized = { x = 1 y = 2 }
-
-					}
-					support = {
-						#artillery = { x = 0 y = 0 }
-						engineer = { x = 0 y = 1 }
-						mot_recon = { x = 0 y = 0 }
-					}
-					override_model = GER_infantry_alt_0_entity
-				}
-			}
-			if = {
-				limit = {
-					64 = {
-						is_fully_controlled_by = ROOT
-					}
-				}
-				64 = {
-					custom_effect_tooltip = GER_create_two_motorized_units_tt
-					hidden_effect = {
-						create_unit = {
-							division = "division_template =\"SS-Verfügungstruppe\" start_experience_factor = 0.2 start_equipment_factor = 0.4"
-							owner = ROOT
-							count = 2
-						}
-					}
-				}
-			}
-			else = {
-				random_core_state = {
-					limit = {
-						is_fully_controlled_by = ROOT
-					}
-					custom_effect_tooltip = GER_create_two_motorized_units_tt
-					hidden_effect = {
-						create_unit = {
-							division = "division_template =\"SS-Verfügungstruppe\" start_experience_factor = 0.2 start_equipment_factor = 0.4"
-							owner = ROOT
-							count = 2
-						}
-					}
-				}
+			add_to_variable = {
+				GER_military_intelligence_service_agency_upgrade_time = -0.15
+				tooltip = agency_upgrade_time_tt
 			}
 		}
 	}
+
+	focus = {
+		id = GER_ss_economic_main_office
+		icon = GFX_GER_ss_economic_main_office
+		prerequisite = { focus = GER_expand_ss_recruitment }
+		x = 3
+		y = 3
+		relative_position_id = GER_remilitarize_the_rhineland
+		cost = 2
+		available = {
+			has_completed_focus = GER_ascension_of_himmler
+		}
+		search_filters = { FOCUS_FILTER_HISTORICAL FOCUS_FILTER_MANPOWER FOCUS_FILTER_INNER_CIRCLE }
+		completion_reward = {
+			GER_modify_industrial_modifier = yes
+			add_to_variable = { GER_industrial_production_speed_infrastructure_factor = 0.10 tooltip = production_speed_infrastructure_factor_tt }
+			add_to_variable = { GER_industrial_production_lack_of_resource_penalty_factor = -0.10 tooltip = production_lack_of_resource_penalty_factor_tt }
+			custom_effect_tooltip = generic_skip_one_line_tt
+			add_stability = 0.10
+			custom_effect_tooltip = generic_skip_one_line_tt
+			unlock_decision_tooltip = GER_ss_deploy_grenadier_reich
+		}
+	}
+
+	focus = {
+		id = GER_ss_totenkopf_verbande
+		icon = GFX_GER_ss_totenkopf_verbande
+		prerequisite = { focus = GER_ss_economic_main_office }
+		x = 2
+		y = 4
+		relative_position_id = GER_remilitarize_the_rhineland
+		cost = 2
+		available = {
+			has_completed_focus = GER_ascension_of_himmler
+		}
+		search_filters = { FOCUS_FILTER_HISTORICAL FOCUS_FILTER_MANPOWER FOCUS_FILTER_INNER_CIRCLE }
+		completion_reward = {
+			GER_modify_industrial_modifier = yes
+			add_to_variable = { GER_industrial_compliance_growth = 0.05 tooltip = compliance_growth_tt }
+			add_to_variable = { GER_industrial_production_speed_buildings_factor = 0.05 tooltip = production_speed_buildings_factor_tt }
+			custom_effect_tooltip = generic_skip_one_line_tt
+			unlock_decision_tooltip = GER_ss_deploy_panzer_early
+			unlock_decision_tooltip = GER_ss_deploy_grenadier_baltic
+			unlock_decision_tooltip = GER_ss_deploy_sturmgeschutz
+		}
+	}
+
+	focus = {
+		id = GER_ss_verfugungstruppe
+		icon = GFX_GER_ss_verfugungstruppe
+		prerequisite = { focus = GER_expand_ss_recruitment }
+		x = 5
+		y = 3
+		relative_position_id = GER_remilitarize_the_rhineland
+		cost = 2
+		available = {
+			has_completed_focus = GER_ascension_of_himmler
+		}
+		search_filters = { FOCUS_FILTER_HISTORICAL FOCUS_FILTER_MANPOWER FOCUS_FILTER_MILITARY_CHARACTER }
+		completion_reward = {
+			add_advisor_role = {
+				character = GER_paul_hausser
+				advisor = {
+					slot = high_command
+					cost = 150
+					can_be_fired = yes
+					idea_token = GER_hausser_ss_organiser
+					traits = { GER_trait_waffen_ss_organiser }
+				}
+			}
+			custom_effect_tooltip = generic_skip_one_line_tt
+			unlock_decision_tooltip = GER_ss_deploy_panzer_early
+			unlock_decision_tooltip = GER_ss_deploy_sturmgeschutz
+		}
+	}
+
+	focus = {
+		id = GER_ss_germanic_volunteers
+		icon = GFX_GER_ss_germanic_volunteers
+		prerequisite = { focus = GER_ss_verfugungstruppe }
+		x = 4
+		y = 4
+		relative_position_id = GER_remilitarize_the_rhineland
+		cost = 2
+		available = {
+			has_completed_focus = GER_ascension_of_himmler
+		}
+		search_filters = { FOCUS_FILTER_HISTORICAL FOCUS_FILTER_MANPOWER }
+		completion_reward = {
+			GER_modify_industrial_modifier = yes
+			add_to_variable = { GER_industrial_conscription_factor = 0.05 tooltip = conscription_factor_tt }
+			custom_effect_tooltip = generic_skip_one_line_tt
+			unlock_decision_tooltip = GER_ss_deploy_grenadier_germanic
+		}
+	}
+
+	focus = {
+		id = GER_ss_foreign_legions
+		icon = GFX_GER_ss_foreign_legions
+		prerequisite = { focus = GER_ss_germanic_volunteers }
+		x = 5
+		y = 5
+		relative_position_id = GER_remilitarize_the_rhineland
+		cost = 2
+		available = {
+			has_completed_focus = GER_ascension_of_himmler
+		}
+		search_filters = { FOCUS_FILTER_HISTORICAL FOCUS_FILTER_MANPOWER }
+		completion_reward = {
+			GER_modify_industrial_modifier = yes
+			add_to_variable = { GER_industrial_conscription_factor = 0.05 tooltip = conscription_factor_tt }
+			add_to_variable = { GER_industrial_compliance_growth = 0.03 tooltip = compliance_growth_tt }
+			custom_effect_tooltip = generic_skip_one_line_tt
+			unlock_decision_tooltip = GER_ss_deploy_gebirgs
+			unlock_decision_tooltip = GER_ss_deploy_grenadier_baltic
+		}
+	}
+
+	focus = {
+		id = GER_ss_panzer_arm
+		icon = GFX_GER_ss_panzer_arm
+		prerequisite = { focus = GER_ss_verfugungstruppe }
+		x = 6
+		y = 4
+		relative_position_id = GER_remilitarize_the_rhineland
+		cost = 2
+		available = {
+			has_completed_focus = GER_strengthen_the_waffen_ss
+		}
+		search_filters = { FOCUS_FILTER_ARMY_XP FOCUS_FILTER_MILITARY_CHARACTER }
+		completion_reward = {
+			GER_increase_SS_cap = yes
+			add_tech_bonus = {
+				name = GER_ss_panzer_arm
+				bonus = 0.5
+				uses = 2
+				category = armor
+			}
+			custom_effect_tooltip = generic_skip_one_line_tt
+			unlock_decision_tooltip = GER_ss_deploy_panzer_late
+			unlock_decision_tooltip = GER_ss_deploy_grenadier_reich
+			unlock_decision_tooltip = GER_ss_deploy_schwere
+		}
+	}
+
 	
 	focus = {
 		id = GER_demand_sudetenland
@@ -11574,7 +11289,7 @@ completion_reward = {
 		id = GER_reorganize_secret_services
 		icon = GFX_GER_reorganize
 		prerequisite = { focus = GER_heed_von_neuraths_concerns focus = GER_reorganize_the_wehrmacht }
-		x = 2
+		x = 28
 		y = 2
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = 5
@@ -11640,7 +11355,7 @@ completion_reward = {
 		icon = GFX_GER_crush
 		prerequisite = { focus = GER_reorganize_secret_services }
 
-		x = 2
+		x = 28
 		y = 3
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = 5
@@ -11680,7 +11395,7 @@ completion_reward = {
 				NOT = { has_war_with = ITA }
 			}
 		}
-		x = 6
+		x = 26
 		y = 2
 		cost = 3
 		
@@ -13258,7 +12973,7 @@ completion_reward = {
 		#prerequisite = { focus = GER_japan_friend2 }
 		#prerequisite = { focus = GER_italy_friend2 }
 		prerequisite = { focus = GER_italy_friend }
-		x = 6
+		x = 26
 		y = 3
 		cost = 1
 		#relative_position_id = GER_japan_friend2
@@ -13403,7 +13118,7 @@ completion_reward = {
 		icon = GFX_GER_fuhrerprinzip2
 
 		prerequisite = { focus = GER_remilitarize_the_rhineland }
-		x = 15
+		x = 16
 		y = 1
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = 2
@@ -14714,7 +14429,7 @@ completion_reward = {
 		id = GER_ascension_of_himmler
 		icon = GFX_GER_ascension_of_himmler
 		prerequisite = { focus = GER_fuhrerprinzip }
-		x = 15
+		x = 16
 		y = 2
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = 2
@@ -14851,10 +14566,10 @@ completion_reward = {
 	}
 
 	focus = {
-		id = GER_expand_gestapo
-		icon = GFX_GER_absorb_gestapo
+		id = GER_absorb_the_abwehr
+		icon = GFX_GER_ss_expand_duties
 		prerequisite = { focus = GER_ascension_of_himmler }
-		mutually_exclusive = { focus = GER_expand_ss_security_duties }
+		mutually_exclusive = { focus = GER_strengthen_the_waffen_ss focus = GER_expand_gestapo }
 
 		text_icon = GER_inner_circle_focus_style
 
@@ -14866,107 +14581,9 @@ completion_reward = {
 		available = {
 			if = { #ADVISOR WORKING ON THE FOCUS (Show progress)
 				limit = {
-					has_country_flag = GER_expand_gestapo_in_progress_flag
-				}
-				set_temp_variable = { temp_focus_days = @inner_circle_time_tier_1 } #For tooltip purposes
-				multiply_temp_variable = { temp_focus_days = 7 } #The constant uses focus cost which is in weeks, so convert to days
-				custom_override_tooltip = {
-					tooltip = {
-						localization_key = GER_inner_circle_focus_in_progress_tt
-						CHARACTER = GER_heinrich_himmler
-						FLAG_DAYS = [?GER_expand_gestapo_in_progress_flag:days]
-					}
-					always = no 
-				}
-			}
-			else = { #NOT BEEN WORKED ON (Just Explain)
-				custom_override_tooltip = {
-					tooltip = {
-						localization_key = GER_focus_can_only_be_completed_by_advisor_tt
-						CHARACTER = GER_heinrich_himmler
-						FOCUS = GER_ascension_of_himmler
-					}
-					always = no
-				}
-			}
-		}
-
-		search_filters = { FOCUS_FILTER_INNER_CIRCLE FOCUS_FILTER_INDUSTRY }
-
-		completion_reward = {
-			GER_add_or_modify_military_intelligence_service = yes
-			add_to_variable = { 
-				GER_military_intelligence_service_intelligence_agency_defense = 0.15
-				tooltip = intelligence_agency_defense_tt
-			}
-			add_to_variable = { 
-				GER_military_intelligence_service_agency_upgrade_time = -0.2
-				tooltip = agency_upgrade_time_tt
-			}
-			add_to_variable = { 
-				GER_military_intelligence_root_out_resistance_effectiveness_factor = 0.2
-				tooltip = root_out_resistance_effectiveness_factor_tt
-			}
-			custom_effect_tooltip = unlock_propaganda_campaign_tt
-			unlock_decision_tooltip = GER_intel_prop
-			custom_effect_tooltip = generic_skip_one_line_tt
-			custom_effect_tooltip = GER_ss_polizei_division_tt
-			show_unit_leaders_tooltip = GER_walter_kruger
-			hidden_effect = {
-				if = {
-					limit = { NOT = { has_template = "SS-Polizei-Division" } }
-					division_template = {
-						name = "SS-Polizei-Division"
-						priority = 2
-						division_names_group = GER_SS_01
-						is_locked = no
-						regiments = {
-							infantry = { x = 0 y = 0 }
-							infantry = { x = 0 y = 1 }
-							infantry = { x = 0 y = 2 }
-							infantry = { x = 1 y = 0 }
-							infantry = { x = 1 y = 1 }
-							infantry = { x = 1 y = 2 }
-							infantry = { x = 2 y = 0 }
-							infantry = { x = 2 y = 1 }
-							infantry = { x = 2 y = 2 }
-						}
-						support = {
-							engineer = { x = 0 y = 0 }
-							recon = { x = 0 y = 1 }
-							field_guns = { x = 0 y = 2 }
-							military_police = { x = 0 y = 3 }
-						}
-					}
-				}
-				capital_scope = {
-					create_unit = {
-						division = "name = \"SS-Polizei-Division\" division_template = \"SS-Polizei-Division\" start_experience_factor = 0.3 start_equipment_factor = 1"
-						owner = ROOT
-					}
-				}
-			}
-		}
-	}
-
-	focus = {
-		id = GER_absorb_the_abwehr
-		icon = GFX_GER_absorb_abwehr
-		prerequisite = { focus = GER_expand_gestapo }
-
-		text_icon = GER_inner_circle_focus_style
-
-		x = 14
-		y = 4
-		relative_position_id = GER_remilitarize_the_rhineland
-		cost = @inner_circle_time_tier_2
-		
-		available = {
-			if = { #ADVISOR WORKING ON THE FOCUS (Show progress)
-				limit = {
 					has_country_flag = GER_absorb_the_abwehr_in_progress_flag
 				}
-				set_temp_variable = { temp_focus_days = @inner_circle_time_tier_2 } #For tooltip purposes
+				set_temp_variable = { temp_focus_days = @inner_circle_time_tier_1 } #For tooltip purposes
 				multiply_temp_variable = { temp_focus_days = 7 } #The constant uses focus cost which is in weeks, so convert to days
 				custom_override_tooltip = {
 					tooltip = {
@@ -15000,20 +14617,14 @@ completion_reward = {
 				remove_idea = GER_himmler_chief_of_german_police
 				add_idea = GER_himmler_director_reich_security
 			}
-
-			GER_create_operative_eleysa_bazna = yes
-			custom_effect_tooltip = generic_skip_one_line_tt
-			GER_modify_army_modifier = yes
-			add_to_variable = { GER_military_planning_speed = 0.10 tooltip = planning_speed_tt }
-			add_to_variable = { GER_military_initiative_factor = 0.05 tooltip = initiative_factor_tt }
 		}
 	}
 
 	focus = {
-		id = GER_expand_ss_security_duties
-		icon = GFX_GER_ss_expand_duties
+		id = GER_strengthen_the_waffen_ss
+		icon = GFX_GER_absorb_abwehr
 		prerequisite = { focus = GER_ascension_of_himmler }
-		mutually_exclusive = { focus = GER_expand_gestapo }
+		mutually_exclusive = { focus = GER_absorb_the_abwehr focus = GER_expand_gestapo }
 
 		text_icon = GER_inner_circle_focus_style
 
@@ -15025,78 +14636,9 @@ completion_reward = {
 		available = {
 			if = { #ADVISOR WORKING ON THE FOCUS (Show progress)
 				limit = {
-					has_country_flag = GER_expand_ss_security_duties_in_progress_flag
-				}
-				set_temp_variable = { temp_focus_days = @inner_circle_time_tier_1 } #For tooltip purposes
-				multiply_temp_variable = { temp_focus_days = 7 } #The constant uses focus cost which is in weeks, so convert to days
-				custom_override_tooltip = {
-					tooltip = {
-						localization_key = GER_inner_circle_focus_in_progress_tt
-						CHARACTER = GER_heinrich_himmler
-						FLAG_DAYS = [?GER_expand_ss_security_duties_in_progress_flag:days]
-					}
-					always = no 
-				}
-			}
-			else = { #NOT BEEN WORKED ON (Just Explain)
-				custom_override_tooltip = {
-					tooltip = {
-						localization_key = GER_focus_can_only_be_completed_by_advisor_tt
-						CHARACTER = GER_heinrich_himmler
-						FOCUS = GER_ascension_of_himmler
-					}
-					always = no
-				}
-			}
-		}
-
-		search_filters = { FOCUS_FILTER_INNER_CIRCLE FOCUS_FILTER_POLITICAL_CHARACTER FOCUS_FILTER_RESEARCH }
-
-		completion_reward = {
-			custom_effect_tooltip = {
-				localization_key = GER_ascended_character_trait_swap_tt
-				CHARACTER = GER_heinrich_himmler
-			}
-			swap_ideas = {
-				remove_idea = GER_himmler_chief_of_german_police
-				add_idea = GER_himmler_director_reich_security
-			}
-
-			GER_create_operative_eleysa_bazna = yes
-
-			custom_effect_tooltip = generic_skip_one_line_tt
-
-			add_tech_bonus = {
-				name = GER_expand_ss_security_duties
-				bonus = 0.5
-				uses = 1
-				category = military_police_tech
-			}
-			custom_effect_tooltip = unlock_propaganda_campaign_tt
-			unlock_decision_tooltip = GER_intel_prop
-			custom_effect_tooltip = generic_skip_one_line_tt
-			GER_modify_army_modifier = yes
-			add_to_variable = { GER_military_experience_gain_army_factor = 0.05 tooltip = experience_gain_army_factor_tt }
-		}
-	}
-
-	focus = {
-		id = GER_strengthen_the_waffen_ss
-		icon = GFX_GER_himmler_sscorp
-		prerequisite = { focus = GER_expand_ss_security_duties }
-
-		text_icon = GER_inner_circle_focus_style
-
-		x = 16
-		y = 4
-		relative_position_id = GER_remilitarize_the_rhineland
-		cost = @inner_circle_time_tier_2
-		available = {
-			if = { #ADVISOR WORKING ON THE FOCUS (Show progress)
-				limit = {
 					has_country_flag = GER_strengthen_the_waffen_ss_in_progress_flag
 				}
-				set_temp_variable = { temp_focus_days = @inner_circle_time_tier_2 } #For tooltip purposes
+				set_temp_variable = { temp_focus_days = @inner_circle_time_tier_1 } #For tooltip purposes
 				multiply_temp_variable = { temp_focus_days = 7 } #The constant uses focus cost which is in weeks, so convert to days
 				custom_override_tooltip = {
 					tooltip = {
@@ -15119,27 +14661,17 @@ completion_reward = {
 			}
 		}
 
-		search_filters = { FOCUS_FILTER_INNER_CIRCLE FOCUS_FILTER_POLITICAL_CHARACTER FOCUS_FILTER_ARMY_XP FOCUS_FILTER_MANPOWER FOCUS_FILTER_MILITARY_CHARACTER }
+		search_filters = { FOCUS_FILTER_INNER_CIRCLE FOCUS_FILTER_MILITARY_CHARACTER }
 
 		completion_reward = {
-			custom_effect_tooltip = {
-				localization_key = GER_ascended_character_trait_swap_tt
-				CHARACTER = GER_heinrich_himmler
-			}
-			
-			custom_effect_tooltip = generic_skip_one_line_tt
-			swap_ideas = {
-				remove_idea = GER_himmler_director_reich_security
-				add_idea = GER_himmler_reichsfuhrer_ss
-			}
-
-			custom_effect_tooltip = generic_skip_one_line_tt
 			show_unit_leaders_tooltip = GER_felix_steiner
 			show_unit_leaders_tooltip = GER_walter_kruger
 			show_unit_leaders_tooltip = GER_sepp_dietrich
 			show_unit_leaders_tooltip = GER_paul_hausser
-
-			custom_effect_tooltip = generic_skip_one_line_tt
+			show_unit_leaders_tooltip = GER_joachim_peiper
+			show_unit_leaders_tooltip = GER_fritz_witt
+			show_unit_leaders_tooltip = GER_kurt_meyer
+			show_unit_leaders_tooltip = GER_wilhelm_mohnke
 
 			hidden_effect = {
 				if = {
@@ -15147,14 +14679,186 @@ completion_reward = {
 					SS_armored_division_standard = yes
 				}
 			}
+		}
+	}
+
+	focus = {
+		id = GER_expand_gestapo
+		icon = GFX_GER_absorb_gestapo
+		prerequisite = { focus = GER_ascension_of_himmler }
+		mutually_exclusive = { focus = GER_absorb_the_abwehr focus = GER_strengthen_the_waffen_ss }
+
+		text_icon = GER_inner_circle_focus_style
+
+		x = 18
+		y = 3
+		relative_position_id = GER_remilitarize_the_rhineland
+		cost = @inner_circle_time_tier_1
+		
+		available = {
+			if = { #ADVISOR WORKING ON THE FOCUS (Show progress)
+				limit = {
+					has_country_flag = GER_expand_gestapo_in_progress_flag
+				}
+				set_temp_variable = { temp_focus_days = @inner_circle_time_tier_1 } #For tooltip purposes
+				multiply_temp_variable = { temp_focus_days = 7 } #The constant uses focus cost which is in weeks, so convert to days
+				custom_override_tooltip = {
+					tooltip = {
+						localization_key = GER_inner_circle_focus_in_progress_tt
+						CHARACTER = GER_heinrich_himmler
+						FLAG_DAYS = [?GER_expand_gestapo_in_progress_flag:days]
+					}
+					always = no 
+				}
+			}
+			else = { #NOT BEEN WORKED ON (Just Explain)
+				custom_override_tooltip = {
+					tooltip = {
+						localization_key = GER_focus_can_only_be_completed_by_advisor_tt
+						CHARACTER = GER_heinrich_himmler
+						FOCUS = GER_ascension_of_himmler
+					}
+					always = no
+				}
+			}
+		}
+
+		search_filters = { FOCUS_FILTER_INNER_CIRCLE FOCUS_FILTER_POLITICAL_CHARACTER }
+
+		completion_reward = {
+			GER_reinhard_heydrich = {
+				add_trait = {
+					slot = political_advisor
+					trait = GER_section_iv_a_budget
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = GER_expand_ss_security_duties
+		icon = GFX_GER_himmler_sscorp
+		prerequisite = { focus = GER_absorb_the_abwehr focus = GER_strengthen_the_waffen_ss focus = GER_expand_gestapo }
+		mutually_exclusive = { focus = GER_jedem_das_seine }
+
+		text_icon = GER_inner_circle_focus_style
+
+		x = 15
+		y = 4
+		relative_position_id = GER_remilitarize_the_rhineland
+		cost = @inner_circle_time_tier_2
+		
+		available = {
+			if = { #ADVISOR WORKING ON THE FOCUS (Show progress)
+				limit = {
+					has_country_flag = GER_expand_ss_security_duties_in_progress_flag
+				}
+				set_temp_variable = { temp_focus_days = @inner_circle_time_tier_2 } #For tooltip purposes
+				multiply_temp_variable = { temp_focus_days = 7 } #The constant uses focus cost which is in weeks, so convert to days
+				custom_override_tooltip = {
+					tooltip = {
+						localization_key = GER_inner_circle_focus_in_progress_tt
+						CHARACTER = GER_heinrich_himmler
+						FLAG_DAYS = [?GER_expand_ss_security_duties_in_progress_flag:days]
+					}
+					always = no 
+				}
+			}
+			else = { #NOT BEEN WORKED ON (Just Explain)
+				custom_override_tooltip = {
+					tooltip = {
+						localization_key = GER_focus_can_only_be_completed_by_advisor_tt
+						CHARACTER = GER_heinrich_himmler
+						FOCUS = GER_ascension_of_himmler
+					}
+					always = no
+				}
+			}
+		}
+
+		search_filters = { FOCUS_FILTER_INNER_CIRCLE FOCUS_FILTER_POLITICAL_CHARACTER FOCUS_FILTER_STABILITY }
+
+		completion_reward = {
+			custom_effect_tooltip = {
+				localization_key = GER_ascended_character_trait_swap_tt
+				CHARACTER = GER_heinrich_himmler
+			}
 			if = {
-				limit = { has_completed_focus = GER_waffen_ss_primacy }
-				GER_increase_SS_cap_double = yes
-				GER_paul_hausser = { add_unit_leader_trait = panzer_leader }
-				GER_sepp_dietrich = { add_unit_leader_trait = panzer_leader }
+				limit = { has_idea = GER_himmler_director_reich_security }
+				swap_ideas = {
+					remove_idea = GER_himmler_director_reich_security
+					add_idea = GER_himmler_director_reich_security_loyalty
+				}
 			}
 			else = {
-				GER_increase_SS_cap = yes
+				swap_ideas = {
+					remove_idea = GER_himmler_chief_of_german_police
+					add_idea = GER_himmler_chief_of_german_police_loyalty
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = GER_jedem_das_seine
+		icon = GFX_focus_GER_hegemony_of_the_ss
+		prerequisite = { focus = GER_absorb_the_abwehr focus = GER_strengthen_the_waffen_ss focus = GER_expand_gestapo }
+		mutually_exclusive = { focus = GER_expand_ss_security_duties }
+
+		text_icon = GER_inner_circle_focus_style
+
+		x = 17
+		y = 4
+		relative_position_id = GER_remilitarize_the_rhineland
+		cost = @inner_circle_time_tier_2
+		
+		available = {
+			if = { #ADVISOR WORKING ON THE FOCUS (Show progress)
+				limit = {
+					has_country_flag = GER_jedem_das_seine_in_progress_flag
+				}
+				set_temp_variable = { temp_focus_days = @inner_circle_time_tier_2 } #For tooltip purposes
+				multiply_temp_variable = { temp_focus_days = 7 } #The constant uses focus cost which is in weeks, so convert to days
+				custom_override_tooltip = {
+					tooltip = {
+						localization_key = GER_inner_circle_focus_in_progress_tt
+						CHARACTER = GER_heinrich_himmler
+						FLAG_DAYS = [?GER_jedem_das_seine_in_progress_flag:days]
+					}
+					always = no 
+				}
+			}
+			else = { #NOT BEEN WORKED ON (Just Explain)
+				custom_override_tooltip = {
+					tooltip = {
+						localization_key = GER_focus_can_only_be_completed_by_advisor_tt
+						CHARACTER = GER_heinrich_himmler
+						FOCUS = GER_ascension_of_himmler
+					}
+					always = no
+				}
+			}
+		}
+
+		search_filters = { FOCUS_FILTER_INNER_CIRCLE FOCUS_FILTER_POLITICAL_CHARACTER FOCUS_FILTER_INDUSTRY FOCUS_FILTER_WAR_SUPPORT }
+
+		completion_reward = {
+			custom_effect_tooltip = {
+				localization_key = GER_ascended_character_trait_swap_tt
+				CHARACTER = GER_heinrich_himmler
+			}
+			if = {
+				limit = { has_idea = GER_himmler_director_reich_security }
+				swap_ideas = {
+					remove_idea = GER_himmler_director_reich_security
+					add_idea = GER_himmler_director_reich_security_order
+				}
+			}
+			else = {
+				swap_ideas = {
+					remove_idea = GER_himmler_chief_of_german_police
+					add_idea = GER_himmler_chief_of_german_police_order
+				}
 			}
 		}
 	}
@@ -15162,11 +14866,11 @@ completion_reward = {
 	focus = {
 		id = GER_hegemony_of_the_ss
 		icon = GFX_GER_himmler_path
-		prerequisite = { focus = GER_absorb_the_abwehr focus = GER_strengthen_the_waffen_ss }
+		prerequisite = { focus = GER_expand_ss_security_duties focus = GER_jedem_das_seine }
 
 		text_icon = GER_inner_circle_focus_style
 
-		x = 15
+		x = 16
 		y = 5
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = @inner_circle_time_tier_3
@@ -15199,52 +14903,10 @@ completion_reward = {
 			}
 		}
 
-		search_filters = { FOCUS_FILTER_INNER_CIRCLE FOCUS_FILTER_MILITARY_CHARACTER }
+		search_filters = { FOCUS_FILTER_INNER_CIRCLE }
 
 		completion_reward = {
 			custom_effect_tooltip = GER_ss_hegemony_armour_focuses_tt
-			custom_effect_tooltip = generic_skip_one_line_tt
-			if = {
-				limit = { has_completed_focus = GER_strengthen_the_waffen_ss }
-				GER_increase_SS_cap_double = yes
-				GER_modify_army_modifier = yes
-				add_to_variable = { GER_military_army_morale_factor = 0.05 tooltip = army_morale_factor_tt }
-				add_to_variable = { GER_military_experience_gain_army_factor = 0.10 tooltip = experience_gain_army_factor_tt }
-				GER_paul_hausser = {
-					add_attack = 1
-					add_planning = 1
-				}
-				if = {
-					limit = { has_completed_focus = GER_waffen_ss_primacy }
-					GER_sepp_dietrich = {
-						add_attack = 1
-						add_logistics = 1
-					}
-				}
-			}
-			else = {
-				custom_effect_tooltip = {
-					localization_key = GER_ascended_character_trait_swap_tt
-					CHARACTER = GER_heinrich_himmler
-				}
-				swap_ideas = {
-					remove_idea = GER_himmler_director_reich_security
-					add_idea = GER_himmler_reichsfuhrer_ss
-				}
-				custom_effect_tooltip = generic_skip_one_line_tt
-				custom_effect_tooltip = GER_himmler_ersatzheer_tt
-				GER_modify_army_modifier = yes
-				add_to_variable = { GER_military_minimum_training_level = 0.10 tooltip = minimum_training_level_tt }
-				add_to_variable = { GER_military_mobilization_speed = 0.10 tooltip = mobilization_speed_tt }
-				add_to_variable = { GER_military_army_org_factor = 0.05 tooltip = army_org_factor_tt }
-				hidden_effect = {
-					if = {
-						limit = { NOT = { has_template = "Waffen-SS Panzer Division" } }
-						SS_armored_division_standard = yes
-					}
-				}
-				GER_increase_SS_cap_double = yes
-			}
 		}
 	}
 
@@ -15253,7 +14915,7 @@ completion_reward = {
 		icon = GFX_GER_ascension_of_cook
 		prerequisite = { focus = GER_fuhrerprinzip }
 
-		x = 18
+		x = 20
 		y = 2
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = 2
@@ -15392,7 +15054,7 @@ completion_reward = {
 
 		text_icon = GER_inner_circle_focus_style
 
-		x = 18
+		x = 20
 		y = 3
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = @inner_circle_time_tier_1
@@ -15450,7 +15112,7 @@ completion_reward = {
 
 		text_icon = GER_inner_circle_focus_style
 
-		x = 18
+		x = 20
 		y = 4
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = @inner_circle_time_tier_2
@@ -15511,7 +15173,7 @@ completion_reward = {
 
 		text_icon = GER_inner_circle_focus_style
 
-		x = 18
+		x = 20
 		y = 5
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = @inner_circle_time_tier_3
@@ -15561,7 +15223,7 @@ completion_reward = {
 		icon = GFX_GER_chancellor_hess
 		prerequisite = { focus = GER_fuhrerprinzip }
 		mutually_exclusive = { focus = GER_party_chancellor_bormann }
-		x = 20
+		x = 22
 		y = 2
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = 2
@@ -15706,7 +15368,7 @@ completion_reward = {
 		icon = GFX_GER_chancellor_bormann
 		prerequisite = { focus = GER_fuhrerprinzip }
 		mutually_exclusive = { focus = GER_party_chancellor_hess }
-		x = 22
+		x = 24
 		y = 2
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = 2
@@ -15853,7 +15515,7 @@ completion_reward = {
 
 		text_icon = GER_inner_circle_focus_style
 
-		x = 21
+		x = 23
 		y = 3
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = @inner_circle_time_tier_1
@@ -15918,7 +15580,7 @@ completion_reward = {
 
 		text_icon = GER_inner_circle_focus_style
 
-		x = 20
+		x = 22
 		y = 4
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = @inner_circle_time_tier_2
@@ -15973,7 +15635,7 @@ completion_reward = {
 
 		text_icon = GER_inner_circle_focus_style
 
-		x = 22
+		x = 24
 		y = 4
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = @inner_circle_time_tier_2
@@ -16026,7 +15688,7 @@ completion_reward = {
 
 		text_icon = GER_inner_circle_focus_style
 
-		x = 21
+		x = 23
 		y = 5
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = @inner_circle_time_tier_3
@@ -16127,7 +15789,7 @@ completion_reward = {
 		icon = GFX_GER_strong_successor
 		prerequisite = { focus = GER_hegemony_of_the_ss focus = GER_wunderwaffe focus = GER_integration_of_puppet_economies focus = GER_propaganda_master focus = GER_total_control_over_domestic_affairs }
 		mutually_exclusive = { focus = GER_loyalty_to_the_fuhrer }
-		x = 13
+		x = 14
 		y = 6
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = 5
@@ -16239,7 +15901,7 @@ completion_reward = {
 		icon = GFX_GER_loyalty
 		prerequisite = { focus = GER_hegemony_of_the_ss focus = GER_wunderwaffe focus = GER_integration_of_puppet_economies focus = GER_propaganda_master focus = GER_total_control_over_domestic_affairs }
 		mutually_exclusive = { focus = GER_a_strong_successor }
-		x = 17
+		x = 18
 		y = 6
 		relative_position_id = GER_remilitarize_the_rhineland
 		cost = 5
