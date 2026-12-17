@@ -177,6 +177,7 @@ on_actions = {
 	on_weekly_JAP = {
 		effect = {
 			JAP_occ_weekly = yes
+			JAP_soa_refresh = yes
 			if = { limit = { has_country_flag = JAP_sl_active } JAP_sl_weekly = yes }
 			JAP_war_autocomplete_check = yes
 			if = {
@@ -284,6 +285,19 @@ on_actions = {
 						remove_ideas = JAP_imperial_directive_501
 					}
 				}
+			}
+		}
+	}
+
+	# The State of Asia map: refresh at game start and when a state in Asia or Oceania changes hands
+	on_startup = {
+		effect = { JAP = { JAP_soa_refresh = yes } }
+	}
+	on_state_control_changed = {
+		effect = {
+			if = {
+				limit = { FROM.FROM = { OR = { is_on_continent = asia is_on_continent = australia } } JAP = { exists = yes } }
+				JAP = { JAP_soa_refresh = yes }
 			}
 		}
 	}

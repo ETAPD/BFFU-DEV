@@ -17,10 +17,10 @@ JAP_strike_south = {
 	}
 	every_army_leader = { remove_unit_leader_trait = jap_kwantung_veto }
 
-	# The USA gets the mirrored spirit at the same tier; from here the two move in opposite directions
-	# (every island Japan takes drops the USA a tier, every island the Allies retake raises it).
-	add_ideas = JAP_island_hopping8
-	if = { limit = { country_exists = USA } USA = { add_ideas = USA_island_hopping8 } }
+	# State of Asia: Japan starts at tier 8 and the USA mirror at tier 8; from here the two move in opposite
+	# directions as the Sphere takes or loses State of Asia targets (JAP_soa_spirit, JAP_state_of_asia_effects.txt).
+	clear_variable = JAP_soa_base
+	JAP_soa_refresh = yes
 
 	declare_war_on = { target = USA type = annex_everything }
 	declare_war_on = { target = ENG type = annex_everything }
@@ -108,26 +108,6 @@ JAP_pacific_recompute = {
 
 	# Europe is handled by the "State of the Pacific" state modifiers (driven separately by
 	# on_state_control_changed), so nothing cross-theatre is rescaled here.
-}
-
-# on every Allied country (same scope as island hopping).
-USA_allies_pacific_war_level_up = {
-	if = {
-		limit = { NOT = { has_idea = ALLIES_pacific_war_1 has_idea = ALLIES_pacific_war_2 has_idea = ALLIES_pacific_war_3 has_idea = ALLIES_pacific_war_4 has_idea = ALLIES_pacific_war_5 } }
-		add_ideas = ALLIES_pacific_war_1
-	}
-	else_if = { limit = { has_idea = ALLIES_pacific_war_1 } swap_ideas = { remove_idea = ALLIES_pacific_war_1 add_idea = ALLIES_pacific_war_2 } }
-	else_if = { limit = { has_idea = ALLIES_pacific_war_2 } swap_ideas = { remove_idea = ALLIES_pacific_war_2 add_idea = ALLIES_pacific_war_3 } }
-	else_if = { limit = { has_idea = ALLIES_pacific_war_3 } swap_ideas = { remove_idea = ALLIES_pacific_war_3 add_idea = ALLIES_pacific_war_4 } }
-	else_if = { limit = { has_idea = ALLIES_pacific_war_4 } swap_ideas = { remove_idea = ALLIES_pacific_war_4 add_idea = ALLIES_pacific_war_5 } }
-}
-
-USA_allies_pacific_war_level_down = {
-	if = { limit = { has_idea = ALLIES_pacific_war_5 } swap_ideas = { remove_idea = ALLIES_pacific_war_5 add_idea = ALLIES_pacific_war_4 } }
-	else_if = { limit = { has_idea = ALLIES_pacific_war_4 } swap_ideas = { remove_idea = ALLIES_pacific_war_4 add_idea = ALLIES_pacific_war_3 } }
-	else_if = { limit = { has_idea = ALLIES_pacific_war_3 } swap_ideas = { remove_idea = ALLIES_pacific_war_3 add_idea = ALLIES_pacific_war_2 } }
-	else_if = { limit = { has_idea = ALLIES_pacific_war_2 } swap_ideas = { remove_idea = ALLIES_pacific_war_2 add_idea = ALLIES_pacific_war_1 } }
-	else_if = { limit = { has_idea = ALLIES_pacific_war_1 } remove_ideas = ALLIES_pacific_war_1 }
 }
 
 # War tree: completes the automatic focuses once their condition is met. Called from the
