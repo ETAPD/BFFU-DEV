@@ -282,6 +282,8 @@ NDefines.NMilitary.LOW_ORG_FOR_ATTACK = 0.5                      -- at what org 
 NDefines.NMilitary.PLANNING_DECAY = 0.03
 NDefines.NMilitary.PLAYER_ORDER_PLANNING_DECAY = 0.3				-- Amount of planning lost due to player manual order
 NDefines.NMilitary.PLANNING_MAX = 0.1                           	-- can get more from techs
+NDefines.NMilitary.NAVAL_INVASION_PLANNING_BONUS_GAIN = 0.04		-- Planning Bonus gain per day for naval invasions
+NDefines.NMilitary.NAVAL_INVASION_PLANNING_BONUS_MALUS = -0.3		-- Multiplicative malus applied on top of the planning bonus gain for naval invasions. With deployable generals the HQ-distance comms scaling is the primary "no HQ / far HQ" malus; this define is kept at 0 by default and can be tuned by designers if a flat malus is desired.
 NDefines.NMilitary.CIVILWAR_ORGANIZATION_FACTOR = 0.4			  	-- Multiplier of org for both sides when civilwar.	
 NDefines.NMilitary.PLAN_MIN_AUTOMATED_EMPTY_POCKET_SIZE = 5		-- The battle plan system will only automatically attack provinces in pockets that has no resistance and are no bigger than these many provinces
 NDefines.NMilitary.PLAN_SPREAD_ATTACK_WEIGHT = 5.0				-- The higher the value the less it should crowd provinces with multiple attacks.
@@ -392,7 +394,7 @@ NDefines.NAir.PORT_STRIKES_DELAY_MULTIPLIER = 4                 -- multplies HOU
 NDefines.NAir.NAVAL_STRIKE_DAMAGE_TO_ORG = 1			-- Balancing value to convert damage ( naval_strike_attack * hits ) to Organisation reduction.
 NDefines.NAir.NAVAL_COMBAT_EXTERNAL_PLANES_JOIN_RATIO = 0.03		-- Max planes that can join a combat comparing to the total strength of the ships
 NDefines.NAir.NAVAL_COMBAT_EXTERNAL_PLANES_JOIN_RATIO_PER_DAY = 0.09 -- max extra plane % that can join every day
-NDefines.NAir.NAVAL_COMBAT_EXTERNAL_PLANES_MIN_CAP = 300		-- Min cap for planes that can join naval combat
+NDefines.NAir.NAVAL_COMBAT_EXTERNAL_PLANES_MIN_CAP = 20		-- Min cap for planes that can join naval combat
 NDefines.NAir.COMBAT_MAX_WINGS_AT_ONCE_PORT_STRIKE = 10         -- we can really pounce a naval strike and escalate (10k Vanilla)
 NDefines.NAir.ACE_WING_SIZE =  100								-- size of wing ace bonuses are set up for. if lower more bonus if higher less bonus
 NDefines.NAir.SUPPLY_NEED_FACTOR = 0.25 							-- multiplies supply usage
@@ -516,7 +518,7 @@ NDefines.NNavy.NAVAL_COMBAT_AIR_CONVOY_TARGET_SCALE = 1.0
 NDefines.NNavy.NAVAL_COMBAT_AIR_STRENGTH_TARGET_SCORE = 5                         -- how much score factor from low health (scales between 0->this number)
 NDefines.NNavy.NAVAL_COMBAT_AIR_LOW_AA_TARGET_SCORE = 50                           -- how much score factor from low AA guns (scales between 0->this number)
 
-NDefines.NNavy.NAVAL_COMBAT_PLANE_MIN_STACKING_PENALTY = 800
+NDefines.NNavy.NAVAL_COMBAT_PLANE_MIN_STACKING_PENALTY = 80
 NDefines.NNavy.NAVAL_COMBAT_PLANE_STACKING_PENALTY_EFFECT = 0.002				-- Each plane above the optimal amount decreases the amount of airplanes being able to takeoff by such %. Subject to diminishing returns
 
 NDefines.NNavy.SCREEN_CAP_REDUCTION_FACTOR = 0.005							-- Reduces screen silhouette weight if there are caps present, screenval * 1/(1+caps*weight)
@@ -544,7 +546,10 @@ NDefines.NNavy.ESCAPE_SPEED_SUB_BASE = 0.15									-- subs get faster escape sp
 NDefines.NNavy.ESCAPE_SPEED_HIDDEN_SUB = 0.2									-- hidden subs get faster escape speed
 NDefines.NNavy.SUB_DETECTION_CHANCE_SPOTTING_SPEED_EFFECT = 1.0				-- effect of spotting speed for initial spotting of pure submarine forces. this along with prev value is added together and rolled against a random to start spotting
 NDefines.NNavy.UNIT_TRANSFER_SPOTTING_SPEED_MULT = 1.0						-- spotting speed mult against unit transfers
-NDefines.NNavy.NAVAL_INVASION_SPOTTING_SPEED_MULT = 1.0						-- spotting speed mult against naval invasion armies
+NDefines.NNavy.NAVAL_INVASION_SPOTTING_SPEED_MULT = 50.0						-- spotting speed mult against naval invasion armies
+NDefines.NNavy.BASE_NAVAL_INVASION_SPOTTING_SPEED = 0.8						-- daily base spotting speed against unit transfers
+NDefines.NNavy.BASE_SPOTTING_EFFECT_FOR_INITIAL_NAVAL_INVASION_SPOTTING = 6		-- same as BASE_SPOTTING_EFFECT_FOR_INITIAL_CONVOY_SPOTTING, but for naval invasion convoys
+NDefines.NNavy.SPOTTING_SPEED_EFFECT_FOR_INITIAL_NAVAL_INVASION_SPOTTING = 0.5	-- same as SPOTTING_SPEED_EFFECT_FOR_INITIAL_CONVOY_SPOTTING, but for naval invasion convoys
 NDefines.NNavy.UNIT_TRANSFER_DETECTION_CHANCE_BASE = 4.12							-- unit transfer and naval invasion base chance detection percentage (if this fails no detection is done on that tick)
 NDefines.NNavy.BASE_JOIN_COMBAT_HOURS						= 72				-- the taskforces that wants to join existing combats will wait for at least this amount
 NDefines.NNavy.BASE_POSITIONING												= 0.8	-- base value for positioning
@@ -750,10 +755,11 @@ NDefines.NNavy.MISSION_DOMINANCE_RATIOS = { -- dominance multipliers for differe
 }
 
 NDefines.NNavy.AMPHIBIOUS_LANDING_PENALTY = -0.75		-- amphibious landing penalty
-NDefines.NNavy.AMPHIBIOUS_INVADE_ATTACK_LOW = 0.25 		-- low and high cap of attack modifier scale. Scale interpolated by invasion progress.
-NDefines.NNavy.AMPHIBIOUS_INVADE_DEFEND_LOW = 1.6 		-- low and high cap of defend modifier scale. Scale interpolated by invasion progress.
-NDefines.NNavy.NAVAL_INVASION_PREPARE_DAYS = 50								-- base days needed to prepare a naval invasion
-NDefines.NNavy.NAVAL_INVASION_PLAN_CAP = 2									-- base cap of naval invasions can be planned at the same time
+NDefines.NNavy.AMPHIBIOUS_INVADE_ATTACK_LOW = 0.2 		-- low and high cap of attack modifier scale. Scale interpolated by invasion progress.
+NDefines.NNavy.AMPHIBIOUS_INVADE_DEFEND_LOW = 1.5 		-- low and high cap of defend modifier scale. Scale interpolated by invasion progress.
+NDefines.NNavy.AMPHIBIOUS_INVADE_SPEED_BASE = 0.1 		-- every hour movement progress on amphibious invasion
+NDefines.NNavy.NAVAL_INVASION_PREPARE_DAYS = 1								-- base days needed to prepare a naval invasion
+NDefines.NNavy.NAVAL_INVASION_PLAN_CAP = 6									-- base cap of naval invasions can be planned at the same time
 NDefines.NNavy.BASE_NAVAL_INVASION_DIVISION_CAP = 6							-- base cap of divisions that can be assigned in a naval invasion
 
 NDefines.NNavy.NAVAL_DOMINANCE_STRIKE_FORCE_MULTIREGION_DECAY = 0.02			-- Percentage that the strike force mission's naval dominance multiplier decreases with for each additional assigned region
