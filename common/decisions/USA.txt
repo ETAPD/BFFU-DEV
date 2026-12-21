@@ -2916,6 +2916,60 @@ USA_campaign_trail_cat = {
 		days_mission_timeout = 307
 	}
 
+	USA_debug_skip_roosevelt = {
+		icon = GFX_decision_generic_political_rally
+		visible = {
+			is_debug = yes
+			is_ai = no
+		}
+		cost = 0
+		complete_effect = {
+			hidden_effect = {
+				set_variable = { USA_campaign_side = -1 }
+				if = {
+					limit = { check_variable = { USA_camp_stops_done < 4 } }
+					set_variable = { USA_camp_stops_done = 4 }
+				}
+				set_power_balance = {
+					id = USA_1936_election_bop
+					left_side = USA_roosevelt_side
+					right_side = USA_landon_side
+					set_value = -0.55
+				}
+				remove_mission = USA_campaign_overview
+				country_event = { id = usa.230 }
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	USA_debug_skip_landon = {
+		icon = GFX_decision_generic_political_rally
+		visible = {
+			is_debug = yes
+			is_ai = no
+		}
+		cost = 0
+		complete_effect = {
+			hidden_effect = {
+				set_variable = { USA_campaign_side = 1 }
+				if = {
+					limit = { check_variable = { USA_camp_stops_done < 4 } }
+					set_variable = { USA_camp_stops_done = 4 }
+				}
+				set_power_balance = {
+					id = USA_1936_election_bop
+					left_side = USA_roosevelt_side
+					right_side = USA_landon_side
+					set_value = 0.55
+				}
+				remove_mission = USA_campaign_overview
+				country_event = { id = usa.230 }
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
 	USA_campaign_back_roosevelt = {
 		icon = GFX_decision_generic_political_rally
 		available = {
@@ -3750,45 +3804,619 @@ USA_recovery_debate_cat = {
 		ai_will_do = { factor = 0 }
 	}
 
-	USA_rd_relief_bill = {
+	USA_bg_works_bill = {
 		icon = GFX_decision_generic_welfare
-		visible = { NOT = { has_country_flag = USA_1936_election_in_progress_flag } }
+		visible = { has_power_balance = { id = USA_butter_guns_bop } }
 		cost = 50
 		days_re_enable = 90
 		complete_effect = {
 			custom_effect_tooltip = {
-				localization_key = USA_rd_push_relief_tt
-				AMOUNT = "12%"
+				localization_key = USA_bg_push_left_tt
+				AMOUNT = "6%"
 			}
-			hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.12 } }
+			hidden_effect = { add_power_balance_value = { id = USA_butter_guns_bop value = -0.06 } }
 		}
 		ai_will_do = {
 			factor = 1
 			modifier = {
 				factor = 0
-				power_balance_value = { id = USA_1936_election_bop value > 0 }
+				date > 1938.1.1
 			}
 		}
 	}
 
-	USA_rd_retrenchment = {
-		icon = GFX_decision_generic_fundraising
-		visible = { NOT = { has_country_flag = USA_1936_election_in_progress_flag } }
+	USA_bg_preparedness = {
+		icon = GFX_decision_generic_factory
+		visible = { has_power_balance = { id = USA_butter_guns_bop } }
 		cost = 50
 		days_re_enable = 90
 		complete_effect = {
 			custom_effect_tooltip = {
-				localization_key = USA_rd_push_sm_tt
-				AMOUNT = "12%"
+				localization_key = USA_bg_push_right_tt
+				AMOUNT = "6%"
 			}
-			hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.12 } }
+			hidden_effect = { add_power_balance_value = { id = USA_butter_guns_bop value = 0.06 } }
 		}
 		ai_will_do = {
 			factor = 1
 			modifier = {
 				factor = 0
-				power_balance_value = { id = USA_1936_election_bop value < 0 }
+				date < 1938.1.1
+			}
+			modifier = {
+				factor = 0
+				check_variable = { USA_war_debt > 20 }
 			}
 		}
+	}
+
+	USA_mw_small_business = {
+		icon = GFX_decision_generic_welfare
+		visible = { has_power_balance = { id = USA_main_wall_bop } }
+		cost = 50
+		days_re_enable = 90
+		complete_effect = {
+			custom_effect_tooltip = {
+				localization_key = USA_mw_push_left_tt
+				AMOUNT = "6%"
+			}
+			hidden_effect = { add_power_balance_value = { id = USA_main_wall_bop value = -0.06 } }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = {
+				factor = 0
+				power_balance_value = { id = USA_main_wall_bop value > 0 }
+			}
+		}
+	}
+
+	USA_mw_big_banks = {
+		icon = GFX_decision_generic_fundraising
+		visible = { has_power_balance = { id = USA_main_wall_bop } }
+		cost = 50
+		days_re_enable = 90
+		complete_effect = {
+			custom_effect_tooltip = {
+				localization_key = USA_mw_push_right_tt
+				AMOUNT = "6%"
+			}
+			hidden_effect = { add_power_balance_value = { id = USA_main_wall_bop value = 0.06 } }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = {
+				factor = 0
+				power_balance_value = { id = USA_main_wall_bop value < 0 }
+			}
+			modifier = {
+				factor = 0
+				check_variable = { USA_war_debt > 20 }
+			}
+		}
+	}
+
+	USA_war_debt_bond_drive = {
+		icon = GFX_decision_generic_fundraising
+		visible = {
+			has_country_flag = USA_war_debt_called
+			check_variable = { USA_war_debt > 0 }
+		}
+		cost = 50
+		days_re_enable = 90
+		complete_effect = {
+			custom_effect_tooltip = {
+				localization_key = USA_war_debt_repay_tt
+				AMOUNT = "6"
+			}
+			hidden_effect = {
+				set_temp_variable = { usa_wd_change = -6 }
+				USA_war_debt_change = yes
+			}
+		}
+		ai_will_do = { factor = 5 }
+	}
+
+	USA_crisis_strikes_left = {
+		icon = GFX_decision_generic_political_discourse
+		activation = { always = no }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = USA_crisis_goal_pay_tt
+				NOT = { check_variable = { USA_crisis_paid < USA_crisis_goal } }
+			}
+		}
+		days_mission_timeout = 180
+		is_good = no
+		complete_effect = {
+			USA_bar_left_15 = yes
+			custom_effect_tooltip = generic_skip_one_line_tt
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_eff_gain = 0.05 tooltip = production_factory_efficiency_gain_factor_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
+			hidden_effect = { USA_crisis_end = yes }
+		}
+		timeout_effect = {
+			USA_bar_right_10 = yes
+			add_stability = -0.05
+			hidden_effect = { USA_crisis_end = yes }
+		}
+	}
+
+	USA_crisis_strikes_pay = {
+		icon = GFX_decision_generic_welfare
+		visible = { has_active_mission = USA_crisis_strikes_left }
+		cost = 35
+		days_re_enable = 30
+		complete_effect = {
+			custom_effect_tooltip = USA_crisis_pay_tt
+			hidden_effect = { add_to_variable = { USA_crisis_paid = 1 } }
+		}
+		ai_will_do = { factor = 10 }
+	}
+
+	USA_crisis_strikes_right = {
+		icon = GFX_decision_generic_factory
+		activation = { always = no }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = USA_crisis_goal_pay_tt
+				NOT = { check_variable = { USA_crisis_paid < USA_crisis_goal } }
+			}
+		}
+		days_mission_timeout = 180
+		is_good = no
+		complete_effect = {
+			USA_bar_right_15 = yes
+			custom_effect_tooltip = generic_skip_one_line_tt
+			custom_effect_tooltip = USA_crisis_strikes_right_reward_tt
+			hidden_effect = {
+				261 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				}
+				396 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				}
+			}
+			hidden_effect = { USA_crisis_end = yes }
+		}
+		timeout_effect = {
+			USA_bar_left_10 = yes
+			add_stability = -0.05
+			hidden_effect = { USA_crisis_end = yes }
+		}
+	}
+
+	USA_crisis_strikes_arms = {
+		icon = GFX_decision_generic_political_rally
+		visible = { has_active_mission = USA_crisis_strikes_right }
+		cost = 25
+		days_remove = 45
+		modifier = {
+			stability_factor = -0.05
+		}
+		remove_effect = {
+			if = {
+				limit = { has_active_mission = USA_crisis_strikes_right }
+				custom_effect_tooltip = USA_crisis_pay_tt
+				hidden_effect = { add_to_variable = { USA_crisis_paid = 1 } }
+			}
+		}
+		ai_will_do = { factor = 10 }
+	}
+
+	USA_crisis_china_left = {
+		icon = GFX_decision_generic_political_discourse
+		activation = { always = no }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = USA_crisis_goal_pay_tt
+				NOT = { check_variable = { USA_crisis_paid < USA_crisis_goal } }
+			}
+		}
+		days_mission_timeout = 180
+		is_good = no
+		complete_effect = {
+			USA_bar_left_15 = yes
+			custom_effect_tooltip = generic_skip_one_line_tt
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_ic_speed = 0.05 tooltip = production_speed_industrial_complex_factor_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
+			hidden_effect = { USA_crisis_end = yes }
+		}
+		timeout_effect = {
+			USA_bar_right_10 = yes
+			add_stability = -0.05
+			hidden_effect = { USA_crisis_end = yes }
+		}
+	}
+
+	USA_crisis_china_pay = {
+		icon = GFX_decision_generic_speech
+		visible = { has_active_mission = USA_crisis_china_left }
+		cost = 60
+		days_re_enable = 30
+		complete_effect = {
+			custom_effect_tooltip = USA_crisis_pay_tt
+			hidden_effect = { add_to_variable = { USA_crisis_paid = 1 } }
+		}
+		ai_will_do = { factor = 10 }
+	}
+
+	USA_crisis_china_right = {
+		icon = GFX_decision_generic_factory
+		activation = { always = no }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = USA_crisis_goal_dock_tt
+				NOT = { check_variable = { num_of_naval_factories < USA_crisis_goal } }
+			}
+		}
+		days_mission_timeout = 180
+		is_good = no
+		complete_effect = {
+			USA_bar_right_15 = yes
+			custom_effect_tooltip = generic_skip_one_line_tt
+			custom_effect_tooltip = USA_crisis_china_right_reward_tt
+			hidden_effect = {
+				362 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = dockyard level = 2 instant_build = yes }
+				}
+				364 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = dockyard level = 2 instant_build = yes }
+				}
+				370 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = dockyard level = 2 instant_build = yes }
+				}
+			}
+			hidden_effect = { USA_crisis_end = yes }
+		}
+		timeout_effect = {
+			USA_bar_left_10 = yes
+			add_stability = -0.05
+			hidden_effect = { USA_crisis_end = yes }
+		}
+	}
+
+	USA_crisis_recession_left = {
+		icon = GFX_decision_generic_political_discourse
+		activation = { always = no }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = USA_crisis_goal_pay_tt
+				NOT = { check_variable = { USA_crisis_paid < USA_crisis_goal } }
+			}
+		}
+		days_mission_timeout = 180
+		is_good = no
+		complete_effect = {
+			USA_bar_left_15 = yes
+			custom_effect_tooltip = generic_skip_one_line_tt
+			custom_effect_tooltip = USA_crisis_recession_left_reward_tt
+			hidden_effect = {
+				393 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+				261 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+				395 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+				360 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+			}
+			hidden_effect = { USA_crisis_end = yes }
+		}
+		timeout_effect = {
+			USA_bar_right_10 = yes
+			add_stability = -0.05
+			hidden_effect = { USA_crisis_end = yes }
+		}
+	}
+
+	USA_crisis_recession_pay = {
+		icon = GFX_decision_generic_welfare
+		visible = { has_active_mission = USA_crisis_recession_left }
+		cost = 75
+		days_remove = 45
+		modifier = {
+			consumer_goods_expected_value = 0.05
+		}
+		remove_effect = {
+			if = {
+				limit = { has_active_mission = USA_crisis_recession_left }
+				custom_effect_tooltip = USA_crisis_pay_tt
+				hidden_effect = { add_to_variable = { USA_crisis_paid = 1 } }
+			}
+		}
+		ai_will_do = { factor = 10 }
+	}
+
+	USA_crisis_recession_right = {
+		icon = GFX_decision_generic_factory
+		activation = { always = no }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = USA_crisis_goal_pay_tt
+				NOT = { check_variable = { USA_crisis_paid < USA_crisis_goal } }
+			}
+		}
+		days_mission_timeout = 180
+		is_good = no
+		complete_effect = {
+			USA_bar_right_15 = yes
+			custom_effect_tooltip = generic_skip_one_line_tt
+			custom_effect_tooltip = USA_crisis_recession_right_reward_tt
+			hidden_effect = {
+				358 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				}
+				375 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				}
+				396 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				}
+			}
+			hidden_effect = { USA_crisis_end = yes }
+		}
+		timeout_effect = {
+			USA_bar_left_10 = yes
+			add_stability = -0.05
+			hidden_effect = { USA_crisis_end = yes }
+		}
+	}
+
+	USA_crisis_recession_arms = {
+		icon = GFX_decision_generic_factory
+		visible = { has_active_mission = USA_crisis_recession_right }
+		cost = 50
+		days_remove = 45
+		complete_effect = {
+			custom_effect_tooltip = {
+				localization_key = USA_war_debt_add_tt
+				AMOUNT = "4"
+			}
+			hidden_effect = {
+				set_temp_variable = { usa_wd_change = 4 }
+				USA_war_debt_change = yes
+			}
+		}
+		remove_effect = {
+			if = {
+				limit = { has_active_mission = USA_crisis_recession_right }
+				custom_effect_tooltip = USA_crisis_pay_tt
+				hidden_effect = { add_to_variable = { USA_crisis_paid = 1 } }
+			}
+		}
+		ai_will_do = { factor = 10 }
+	}
+
+	USA_crisis_munich_left = {
+		icon = GFX_decision_generic_political_discourse
+		activation = { always = no }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = USA_crisis_goal_pay_tt
+				NOT = { check_variable = { USA_crisis_paid < USA_crisis_goal } }
+			}
+		}
+		days_mission_timeout = 180
+		is_good = no
+		complete_effect = {
+			USA_bar_left_15 = yes
+			custom_effect_tooltip = generic_skip_one_line_tt
+			custom_effect_tooltip = USA_crisis_munich_left_reward_tt
+			hidden_effect = {
+				358 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+				375 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+				365 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+				378 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+			}
+			hidden_effect = { USA_crisis_end = yes }
+		}
+		timeout_effect = {
+			USA_bar_right_10 = yes
+			add_stability = -0.05
+			hidden_effect = { USA_crisis_end = yes }
+		}
+	}
+
+	USA_crisis_munich_pay = {
+		icon = GFX_decision_generic_fundraising
+		visible = { has_active_mission = USA_crisis_munich_left }
+		cost = 100
+		days_remove = 75
+		modifier = {
+			consumer_goods_expected_value = 0.06
+		}
+		remove_effect = {
+			if = {
+				limit = { has_active_mission = USA_crisis_munich_left }
+				custom_effect_tooltip = USA_crisis_pay_tt
+				hidden_effect = { add_to_variable = { USA_crisis_paid = 1 } }
+			}
+		}
+		ai_will_do = { factor = 10 }
+	}
+
+	USA_crisis_munich_right = {
+		icon = GFX_decision_generic_factory
+		activation = { always = no }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = USA_crisis_goal_pay_tt
+				NOT = { check_variable = { USA_crisis_paid < USA_crisis_goal } }
+			}
+		}
+		days_mission_timeout = 180
+		is_good = no
+		complete_effect = {
+			USA_bar_right_15 = yes
+			custom_effect_tooltip = generic_skip_one_line_tt
+			custom_effect_tooltip = USA_crisis_munich_right_reward_tt
+			hidden_effect = {
+				393 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				}
+				395 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				}
+				360 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				}
+			}
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_arms_speed = 0.05 tooltip = production_speed_arms_factory_factor_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
+			hidden_effect = { USA_crisis_end = yes }
+		}
+		timeout_effect = {
+			USA_bar_left_10 = yes
+			add_stability = -0.05
+			hidden_effect = { USA_crisis_end = yes }
+		}
+	}
+
+	USA_crisis_munich_arms = {
+		icon = GFX_decision_generic_fundraising
+		visible = { has_active_mission = USA_crisis_munich_right }
+		cost = 75
+		days_remove = 75
+		complete_effect = {
+			custom_effect_tooltip = {
+				localization_key = USA_war_debt_add_tt
+				AMOUNT = "6"
+			}
+			hidden_effect = {
+				set_temp_variable = { usa_wd_change = 6 }
+				USA_war_debt_change = yes
+			}
+		}
+		remove_effect = {
+			if = {
+				limit = { has_active_mission = USA_crisis_munich_right }
+				custom_effect_tooltip = USA_crisis_pay_tt
+				hidden_effect = { add_to_variable = { USA_crisis_paid = 1 } }
+			}
+		}
+		ai_will_do = { factor = 10 }
+	}
+
+	USA_debug_crisis_strikes = {
+		icon = GFX_decision_generic_political_rally
+		visible = {
+			is_debug = yes
+			is_ai = no
+			OR = {
+				has_power_balance = { id = USA_butter_guns_bop }
+				has_power_balance = { id = USA_main_wall_bop }
+			}
+		}
+		cost = 0
+		complete_effect = {
+			hidden_effect = {
+				USA_crisis_cancel = yes
+				set_country_flag = USA_crisis_active
+				set_country_flag = USA_crisis_strikes_done
+				country_event = { id = usa.310 }
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	USA_debug_crisis_china = {
+		icon = GFX_decision_generic_political_rally
+		visible = {
+			is_debug = yes
+			is_ai = no
+			OR = {
+				has_power_balance = { id = USA_butter_guns_bop }
+				has_power_balance = { id = USA_main_wall_bop }
+			}
+		}
+		cost = 0
+		complete_effect = {
+			hidden_effect = {
+				USA_crisis_cancel = yes
+				set_country_flag = USA_crisis_active
+				set_country_flag = USA_crisis_china_done
+				country_event = { id = usa.311 }
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	USA_debug_crisis_recession = {
+		icon = GFX_decision_generic_political_rally
+		visible = {
+			is_debug = yes
+			is_ai = no
+			OR = {
+				has_power_balance = { id = USA_butter_guns_bop }
+				has_power_balance = { id = USA_main_wall_bop }
+			}
+		}
+		cost = 0
+		complete_effect = {
+			hidden_effect = {
+				USA_crisis_cancel = yes
+				set_country_flag = USA_crisis_active
+				set_country_flag = USA_crisis_recession_done
+				country_event = { id = usa.312 }
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	USA_debug_crisis_munich = {
+		icon = GFX_decision_generic_political_rally
+		visible = {
+			is_debug = yes
+			is_ai = no
+			OR = {
+				has_power_balance = { id = USA_butter_guns_bop }
+				has_power_balance = { id = USA_main_wall_bop }
+			}
+		}
+		cost = 0
+		complete_effect = {
+			hidden_effect = {
+				USA_crisis_cancel = yes
+				set_country_flag = USA_crisis_active
+				set_country_flag = USA_crisis_munich_done
+				country_event = { id = usa.313 }
+			}
+		}
+		ai_will_do = { factor = 0 }
 	}
 }

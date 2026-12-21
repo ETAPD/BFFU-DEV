@@ -3215,9 +3215,9 @@ USA_WPB_init = {
 
 USA_WPB_refresh = {
 	set_variable = { USA_WPB_cap = 4 }
-	if = { limit = { check_variable = { USA_sm_months > 11 } } set_variable = { USA_WPB_cap = 5 } }
-	if = { limit = { check_variable = { USA_sm_months > 23 } } set_variable = { USA_WPB_cap = 6 } }
-	set_variable = { USA_WPB_retool = USA_rd_months }
+	if = { limit = { check_variable = { USA_pb_right_months > 11 } } set_variable = { USA_WPB_cap = 5 } }
+	if = { limit = { check_variable = { USA_pb_right_months > 23 } } set_variable = { USA_WPB_cap = 6 } }
+	set_variable = { USA_WPB_retool = USA_pb_left_months }
 	clamp_variable = { var = USA_WPB_retool min = 0 max = 33 }
 	add_to_variable = { USA_WPB_retool = 34 }
 	set_variable = { USA_WPB_retool_months = 100 }
@@ -3703,37 +3703,334 @@ USA_WPB_issue_alu = {
 	USA_WPB_refresh = yes
 }
 
-USA_overstretched_coffers_check = {
+USA_war_debt_check = {
 	if = {
 		limit = {
-			has_country_flag = USA_coffers_overstretched
 			has_war_with_major = yes
+			check_variable = { USA_war_debt > 0 }
+			NOT = { has_country_flag = USA_war_debt_called }
 		}
-		clr_country_flag = USA_coffers_overstretched
-		add_dynamic_modifier = {
-			modifier = USA_overstretched_coffers
-			days = 730
-		}
-	}
-	if = {
-		limit = { has_dynamic_modifier = { modifier = USA_overstretched_coffers } }
-		USA_overstretched_islands_refresh = yes
+		set_country_flag = USA_war_debt_called
+		USA_war_debt_refresh = yes
 	}
 }
 
-USA_overstretched_islands_refresh = {
-	set_variable = { USA_oc_islands = 0 }
-	if = { limit = { 638 = { CONTROLLER = { has_war_with = USA } } } add_to_variable = { USA_oc_islands = 1 } }
-	if = { limit = { 632 = { CONTROLLER = { has_war_with = USA } } } add_to_variable = { USA_oc_islands = 1 } }
-	if = { limit = { 631 = { CONTROLLER = { has_war_with = USA } } } add_to_variable = { USA_oc_islands = 1 } }
-	if = { limit = { 630 = { CONTROLLER = { has_war_with = USA } } } add_to_variable = { USA_oc_islands = 1 } }
-	if = { limit = { 327 = { CONTROLLER = { has_war_with = USA } } } add_to_variable = { USA_oc_islands = 1 } }
-	if = { limit = { 629 = { CONTROLLER = { has_war_with = USA } } } add_to_variable = { USA_oc_islands = 1 } }
-	if = { limit = { 650 = { CONTROLLER = { has_war_with = USA } } } add_to_variable = { USA_oc_islands = 1 } }
-	if = { limit = { 286 = { CONTROLLER = { has_war_with = USA } } } add_to_variable = { USA_oc_islands = 1 } }
-	if = { limit = { 642 = { CONTROLLER = { has_war_with = USA } } } add_to_variable = { USA_oc_islands = 1 } }
-	if = { limit = { 727 = { CONTROLLER = { has_war_with = USA } } } add_to_variable = { USA_oc_islands = 1 } }
-	set_variable = { USA_oc_output = USA_oc_islands }
-	multiply_variable = { USA_oc_output = -0.05 }
+USA_war_debt_monthly = {
+	set_temp_variable = { usa_wd_change = 0 }
+	if = {
+		limit = { has_power_balance = { id = USA_butter_guns_bop } NOT = { has_country_flag = USA_rd_closing } }
+		if = {
+			limit = { power_balance_value = { id = USA_butter_guns_bop value > 0.7 } }
+			set_temp_variable = { usa_wd_change = 3 }
+		}
+		else_if = {
+			limit = { power_balance_value = { id = USA_butter_guns_bop value > 0.4 } }
+			set_temp_variable = { usa_wd_change = 2 }
+		}
+		else_if = {
+			limit = { power_balance_value = { id = USA_butter_guns_bop value > 0.1 } }
+			set_temp_variable = { usa_wd_change = 1 }
+		}
+		else_if = {
+			limit = { power_balance_value = { id = USA_butter_guns_bop value < -0.1 } }
+			set_temp_variable = { usa_wd_change = -1 }
+		}
+	}
+	else_if = {
+		limit = { has_power_balance = { id = USA_main_wall_bop } NOT = { has_country_flag = USA_rd_closing } }
+		if = {
+			limit = { power_balance_value = { id = USA_main_wall_bop value > 0.7 } }
+			set_temp_variable = { usa_wd_change = 1.5 }
+		}
+		else_if = {
+			limit = { power_balance_value = { id = USA_main_wall_bop value > 0.4 } }
+			set_temp_variable = { usa_wd_change = 1 }
+		}
+		else_if = {
+			limit = { power_balance_value = { id = USA_main_wall_bop value > 0.1 } }
+			set_temp_variable = { usa_wd_change = 0.5 }
+		}
+		else_if = {
+			limit = { power_balance_value = { id = USA_main_wall_bop value < -0.1 } }
+			set_temp_variable = { usa_wd_change = -0.5 }
+		}
+	}
+	if = {
+		limit = { has_country_flag = USA_war_debt_called }
+		add_to_temp_variable = { usa_wd_change = -2 }
+	}
+	USA_war_debt_change = yes
+}
+
+USA_war_debt_change = {
+	add_to_variable = { USA_war_debt = usa_wd_change }
+	clamp_variable = { var = USA_war_debt min = 0 max = 60 }
+	USA_war_debt_refresh = yes
+}
+
+USA_war_debt_refresh = {
+	set_variable = { USA_wd_cg = USA_war_debt }
+	multiply_variable = { USA_wd_cg = 0.0005 }
+	set_variable = { USA_wd_arms = USA_war_debt }
+	multiply_variable = { USA_wd_arms = -0.008 }
+	set_variable = { USA_wd_dock = USA_war_debt }
+	multiply_variable = { USA_wd_dock = -0.006 }
+	set_variable = { USA_wd_output = USA_war_debt }
+	multiply_variable = { USA_wd_output = -0.002 }
+	if = {
+		limit = { has_country_flag = USA_war_debt_called }
+		set_variable = { USA_wd_islands = 0 }
+		if = { limit = { 638 = { CONTROLLER = { has_war_with = USA } } } add_to_variable = { USA_wd_islands = 1 } }
+		if = { limit = { 632 = { CONTROLLER = { has_war_with = USA } } } add_to_variable = { USA_wd_islands = 1 } }
+		if = { limit = { 631 = { CONTROLLER = { has_war_with = USA } } } add_to_variable = { USA_wd_islands = 1 } }
+		if = { limit = { 630 = { CONTROLLER = { has_war_with = USA } } } add_to_variable = { USA_wd_islands = 1 } }
+		if = { limit = { 327 = { CONTROLLER = { has_war_with = USA } } } add_to_variable = { USA_wd_islands = 1 } }
+		if = { limit = { 629 = { CONTROLLER = { has_war_with = USA } } } add_to_variable = { USA_wd_islands = 1 } }
+		if = { limit = { 650 = { CONTROLLER = { has_war_with = USA } } } add_to_variable = { USA_wd_islands = 1 } }
+		if = { limit = { 286 = { CONTROLLER = { has_war_with = USA } } } add_to_variable = { USA_wd_islands = 1 } }
+		if = { limit = { 642 = { CONTROLLER = { has_war_with = USA } } } add_to_variable = { USA_wd_islands = 1 } }
+		if = { limit = { 727 = { CONTROLLER = { has_war_with = USA } } } add_to_variable = { USA_wd_islands = 1 } }
+		set_temp_variable = { usa_wd_island_output = USA_wd_islands }
+		multiply_temp_variable = { usa_wd_island_output = -0.05 }
+		add_to_variable = { USA_wd_output = usa_wd_island_output }
+	}
+	if = {
+		limit = {
+			has_dynamic_modifier = { modifier = USA_war_debt_interest }
+			OR = {
+				has_country_flag = USA_war_debt_called
+				NOT = { check_variable = { USA_war_debt > 0 } }
+			}
+		}
+		remove_dynamic_modifier = { modifier = USA_war_debt_interest }
+	}
+	if = {
+		limit = {
+			has_dynamic_modifier = { modifier = USA_war_debt_due }
+			NOT = { check_variable = { USA_war_debt > 0 } }
+		}
+		remove_dynamic_modifier = { modifier = USA_war_debt_due }
+	}
+	if = {
+		limit = {
+			check_variable = { USA_war_debt > 0 }
+			NOT = { has_country_flag = USA_war_debt_called }
+			NOT = { has_dynamic_modifier = { modifier = USA_war_debt_interest } }
+		}
+		add_dynamic_modifier = { modifier = USA_war_debt_interest }
+	}
+	if = {
+		limit = {
+			check_variable = { USA_war_debt > 0 }
+			has_country_flag = USA_war_debt_called
+			NOT = { has_dynamic_modifier = { modifier = USA_war_debt_due } }
+		}
+		add_dynamic_modifier = { modifier = USA_war_debt_due }
+	}
+	force_update_dynamic_modifier = yes
+}
+
+USA_bar_left_10 = {
+	if = {
+		limit = { has_power_balance = { id = USA_butter_guns_bop } }
+		custom_effect_tooltip = {
+			localization_key = USA_bg_push_left_tt
+			AMOUNT = "10%"
+		}
+		hidden_effect = { add_power_balance_value = { id = USA_butter_guns_bop value = -0.1 } }
+	}
+	else_if = {
+		limit = { has_power_balance = { id = USA_main_wall_bop } }
+		custom_effect_tooltip = {
+			localization_key = USA_mw_push_left_tt
+			AMOUNT = "10%"
+		}
+		hidden_effect = { add_power_balance_value = { id = USA_main_wall_bop value = -0.1 } }
+	}
+}
+
+USA_bar_left_15 = {
+	if = {
+		limit = { has_power_balance = { id = USA_butter_guns_bop } }
+		custom_effect_tooltip = {
+			localization_key = USA_bg_push_left_tt
+			AMOUNT = "15%"
+		}
+		hidden_effect = { add_power_balance_value = { id = USA_butter_guns_bop value = -0.15 } }
+	}
+	else_if = {
+		limit = { has_power_balance = { id = USA_main_wall_bop } }
+		custom_effect_tooltip = {
+			localization_key = USA_mw_push_left_tt
+			AMOUNT = "15%"
+		}
+		hidden_effect = { add_power_balance_value = { id = USA_main_wall_bop value = -0.15 } }
+	}
+}
+
+USA_bar_right_10 = {
+	if = {
+		limit = { has_power_balance = { id = USA_butter_guns_bop } }
+		custom_effect_tooltip = {
+			localization_key = USA_bg_push_right_tt
+			AMOUNT = "10%"
+		}
+		hidden_effect = { add_power_balance_value = { id = USA_butter_guns_bop value = 0.1 } }
+	}
+	else_if = {
+		limit = { has_power_balance = { id = USA_main_wall_bop } }
+		custom_effect_tooltip = {
+			localization_key = USA_mw_push_right_tt
+			AMOUNT = "10%"
+		}
+		hidden_effect = { add_power_balance_value = { id = USA_main_wall_bop value = 0.1 } }
+	}
+}
+
+USA_bar_right_15 = {
+	if = {
+		limit = { has_power_balance = { id = USA_butter_guns_bop } }
+		custom_effect_tooltip = {
+			localization_key = USA_bg_push_right_tt
+			AMOUNT = "15%"
+		}
+		hidden_effect = { add_power_balance_value = { id = USA_butter_guns_bop value = 0.15 } }
+	}
+	else_if = {
+		limit = { has_power_balance = { id = USA_main_wall_bop } }
+		custom_effect_tooltip = {
+			localization_key = USA_mw_push_right_tt
+			AMOUNT = "15%"
+		}
+		hidden_effect = { add_power_balance_value = { id = USA_main_wall_bop value = 0.15 } }
+	}
+}
+
+USA_crisis_next = {
+	if = {
+		limit = {
+			date < 1939.3.1
+			NOT = { has_country_flag = USA_crisis_active }
+			NOT = { has_country_flag = USA_rd_closing }
+			OR = {
+				has_power_balance = { id = USA_butter_guns_bop }
+				has_power_balance = { id = USA_main_wall_bop }
+			}
+		}
+		if = {
+			limit = {
+				NOT = { has_country_flag = USA_crisis_strikes_done }
+				date > 1937.1.31
+				date < 1938.1.1
+			}
+			set_country_flag = USA_crisis_active
+			set_country_flag = USA_crisis_strikes_done
+			set_variable = { USA_crisis_side = 0 }
+			country_event = { id = usa.310 }
+		}
+		else_if = {
+			limit = {
+				NOT = { has_country_flag = USA_crisis_munich_done }
+				GER = { has_completed_focus = GER_demand_sudetenland }
+			}
+			set_country_flag = USA_crisis_active
+			set_country_flag = USA_crisis_munich_done
+			set_variable = { USA_crisis_side = 0 }
+			country_event = { id = usa.313 }
+		}
+		else_if = {
+			limit = {
+				NOT = { has_country_flag = USA_crisis_china_done }
+				JAP = { has_war_with = CHI }
+			}
+			set_country_flag = USA_crisis_active
+			set_country_flag = USA_crisis_china_done
+			set_variable = { USA_crisis_side = 0 }
+			country_event = { id = usa.311 }
+		}
+		else_if = {
+			limit = {
+				NOT = { has_country_flag = USA_crisis_recession_done }
+				date > 1937.9.30
+				date < 1938.12.1
+			}
+			set_country_flag = USA_crisis_active
+			set_country_flag = USA_crisis_recession_done
+			set_variable = { USA_crisis_side = 0 }
+			country_event = { id = usa.312 }
+		}
+	}
+}
+
+USA_crisis_help = {
+	if = {
+		limit = { check_variable = { USA_crisis_type = 1 } }
+		custom_effect_tooltip = USA_crisis_help_pay_tt
+		hidden_effect = { add_to_variable = { USA_crisis_paid = 1 } }
+	}
+	else = {
+		custom_effect_tooltip = USA_crisis_help_build_tt
+		hidden_effect = { add_to_variable = { USA_crisis_goal = -2 } }
+	}
+}
+
+USA_crisis_end = {
+	clr_country_flag = USA_crisis_active
+	set_variable = { USA_crisis_side = 0 }
+	set_variable = { USA_crisis_type = 0 }
+	set_variable = { USA_crisis_paid = 0 }
+	set_variable = { USA_crisis_goal = 0 }
+}
+
+USA_crisis_cancel = {
+	if = { limit = { has_active_mission = USA_crisis_strikes_left } remove_mission = USA_crisis_strikes_left }
+	if = { limit = { has_active_mission = USA_crisis_strikes_right } remove_mission = USA_crisis_strikes_right }
+	if = { limit = { has_active_mission = USA_crisis_china_left } remove_mission = USA_crisis_china_left }
+	if = { limit = { has_active_mission = USA_crisis_china_right } remove_mission = USA_crisis_china_right }
+	if = { limit = { has_active_mission = USA_crisis_recession_left } remove_mission = USA_crisis_recession_left }
+	if = { limit = { has_active_mission = USA_crisis_recession_right } remove_mission = USA_crisis_recession_right }
+	if = { limit = { has_active_mission = USA_crisis_munich_left } remove_mission = USA_crisis_munich_left }
+	if = { limit = { has_active_mission = USA_crisis_munich_right } remove_mission = USA_crisis_munich_right }
+	USA_crisis_end = yes
+}
+
+USA_grow_civ_construction = {
+	set_temp_variable = { usa_pb_step = USA_rd_civ_cap }
+	subtract_from_temp_variable = { usa_pb_step = USA_rd_civ_gained }
+	clamp_temp_variable = { var = usa_pb_step min = 0 max = USA_rd_civ_rate }
+	add_to_variable = { USA_rd_civ_gained = usa_pb_step }
+	add_to_variable = { USA_we_ic_speed = usa_pb_step }
+	if = {
+		limit = { check_variable = { usa_pb_step > 0 } }
+		add_to_variable = { USA_rd_cg_gained = USA_rd_cg_rate }
+		add_to_variable = { USA_we_cg_expected = USA_rd_cg_rate }
+	}
+	force_update_dynamic_modifier = yes
+}
+
+USA_grow_factory_output = {
+	set_temp_variable = { usa_pb_step = USA_sm_out_cap }
+	subtract_from_temp_variable = { usa_pb_step = USA_sm_out_gained }
+	clamp_temp_variable = { var = usa_pb_step min = 0 max = USA_sm_out_rate }
+	add_to_variable = { USA_sm_out_gained = usa_pb_step }
+	add_to_variable = { USA_we_output = usa_pb_step }
+	force_update_dynamic_modifier = yes
+}
+
+USA_grow_mil_construction = {
+	set_temp_variable = { usa_pb_step = 0.10 }
+	subtract_from_temp_variable = { usa_pb_step = USA_pb_arms_gained }
+	clamp_temp_variable = { var = usa_pb_step min = 0 max = 0.005 }
+	add_to_variable = { USA_pb_arms_gained = usa_pb_step }
+	add_to_variable = { USA_we_arms_speed = usa_pb_step }
+	force_update_dynamic_modifier = yes
+}
+
+USA_grow_cheap_civs = {
+	set_temp_variable = { usa_pb_step = 0.10 }
+	subtract_from_temp_variable = { usa_pb_step = USA_pb_cost_gained }
+	clamp_temp_variable = { var = usa_pb_step min = 0 max = 0.005 }
+	add_to_variable = { USA_pb_cost_gained = usa_pb_step }
+	subtract_from_variable = { USA_we_ic_cost = usa_pb_step }
 	force_update_dynamic_modifier = yes
 }

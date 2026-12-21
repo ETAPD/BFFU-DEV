@@ -84,6 +84,27 @@ country_event = {
 					add_to_variable = { USA_we_output = 0.02 }
 				}
 			}
+			if = {
+				limit = { check_variable = { USA_camp_stops_done > 3 } power_balance_value = { id = USA_1936_election_bop value > 0.7 } }
+				set_variable = { USA_pb_start = 3 }
+			}
+			else_if = {
+				limit = { check_variable = { USA_camp_stops_done > 3 } power_balance_value = { id = USA_1936_election_bop value > 0.4 } }
+				set_variable = { USA_pb_start = 2 }
+			}
+			else = { set_variable = { USA_pb_start = 1 } }
+			remove_power_balance = { id = USA_1936_election_bop }
+			if = {
+				limit = { check_variable = { USA_pb_start > 2.5 } }
+				set_power_balance = { id = USA_main_wall_bop left_side = USA_main_street_side right_side = USA_wall_street_side set_value = -0.60 }
+			}
+			else_if = {
+				limit = { check_variable = { USA_pb_start > 1.5 } }
+				set_power_balance = { id = USA_main_wall_bop left_side = USA_main_street_side right_side = USA_wall_street_side set_value = -0.45 }
+			}
+			else = {
+				set_power_balance = { id = USA_main_wall_bop left_side = USA_main_street_side right_side = USA_wall_street_side set_value = -0.25 }
+			}
 			complete_national_focus = USA_landonsuproar
 		}
 		else = {
@@ -154,6 +175,27 @@ country_event = {
 					add_to_variable = { USA_we_stab_factor = 0.03 }
 					add_to_variable = { USA_we_pp_gain = 0.05 }
 				}
+			}
+			if = {
+				limit = { check_variable = { USA_camp_stops_done > 3 } power_balance_value = { id = USA_1936_election_bop value < -0.7 } }
+				set_variable = { USA_pb_start = 3 }
+			}
+			else_if = {
+				limit = { check_variable = { USA_camp_stops_done > 3 } power_balance_value = { id = USA_1936_election_bop value < -0.4 } }
+				set_variable = { USA_pb_start = 2 }
+			}
+			else = { set_variable = { USA_pb_start = 1 } }
+			remove_power_balance = { id = USA_1936_election_bop }
+			if = {
+				limit = { check_variable = { USA_pb_start > 2.5 } }
+				set_power_balance = { id = USA_butter_guns_bop left_side = USA_public_works_side right_side = USA_preparedness_side set_value = -0.60 }
+			}
+			else_if = {
+				limit = { check_variable = { USA_pb_start > 1.5 } }
+				set_power_balance = { id = USA_butter_guns_bop left_side = USA_public_works_side right_side = USA_preparedness_side set_value = -0.45 }
+			}
+			else = {
+				set_power_balance = { id = USA_butter_guns_bop left_side = USA_public_works_side right_side = USA_preparedness_side set_value = -0.25 }
 			}
 			complete_national_focus = USA_on_the_shoulder_of_giants
 		}
@@ -716,6 +758,15 @@ country_event = {
 	# Option A — Stretch the Coffers
 	option = {
 		name = usa.303.a
+		if = {
+			limit = { has_power_balance = { id = USA_butter_guns_bop } }
+			custom_effect_tooltip = {
+				localization_key = USA_bg_push_left_tt
+				AMOUNT = "15%"
+			}
+			hidden_effect = { add_power_balance_value = { id = USA_butter_guns_bop value = -0.15 } }
+			custom_effect_tooltip = generic_skip_one_line_tt
+		}
 		add_political_power = -100
 		add_timed_idea = {
 			idea = USA_deficit_spending
@@ -731,6 +782,15 @@ country_event = {
 	# Option B — Reprioritise New Deal Funds
 	option = {
 		name = usa.303.b
+		if = {
+			limit = { has_power_balance = { id = USA_butter_guns_bop } }
+			custom_effect_tooltip = {
+				localization_key = USA_bg_push_right_tt
+				AMOUNT = "30%"
+			}
+			hidden_effect = { add_power_balance_value = { id = USA_butter_guns_bop value = 0.3 } }
+			custom_effect_tooltip = generic_skip_one_line_tt
+		}
 		USA_remove_all_third_new_deal = yes
 		custom_effect_tooltip = usa_303_third_new_deal_removed_tt
 		custom_effect_tooltip = generic_skip_one_line_tt
@@ -766,8 +826,11 @@ country_event = {
 			days = 365
 		}
 		custom_effect_tooltip = generic_skip_one_line_tt
-		custom_effect_tooltip = usa_303_overstretched_tt
-		hidden_effect = { set_country_flag = USA_coffers_overstretched }
+		custom_effect_tooltip = usa_303_war_debt_tt
+		hidden_effect = {
+			set_temp_variable = { usa_wd_change = 20 }
+			USA_war_debt_change = yes
+		}
 		ai_chance = { factor = 30 }
 	}
 }
@@ -1576,12 +1639,198 @@ country_event = {
 	hidden = yes
 	is_triggered_only = yes
 
+	trigger = { NOT = { has_completed_focus = USA_the_1936_election } }
+
 	immediate = {
 		complete_national_focus = {
 			focus = USA_the_1936_election
 			use_side_message = yes
 		}
 		clr_country_flag = USA_1936_election_in_progress_flag
+	}
+}
+
+country_event = {
+	id = usa.310
+	title = usa.310.t
+	desc = {
+		text = usa.310.d_fdr
+		trigger = { has_power_balance = { id = USA_butter_guns_bop } }
+	}
+	desc = {
+		text = usa.310.d_lan
+		trigger = { NOT = { has_power_balance = { id = USA_butter_guns_bop } } }
+	}
+	picture = GFX_report_event_generic_strike
+
+	is_triggered_only = yes
+
+	option = {
+		name = usa.310.a
+		USA_bar_left_10 = yes
+		custom_effect_tooltip = generic_skip_one_line_tt
+		custom_effect_tooltip = USA_crisis_strikes_left_promise_tt
+		hidden_effect = {
+			set_variable = { USA_crisis_side = -1 }
+			set_variable = { USA_crisis_type = 1 }
+			set_variable = { USA_crisis_paid = 0 }
+			set_variable = { USA_crisis_goal = 4 }
+			activate_mission = USA_crisis_strikes_left
+		}
+		ai_chance = { factor = 70 }
+	}
+
+	option = {
+		name = usa.310.b
+		USA_bar_right_10 = yes
+		custom_effect_tooltip = generic_skip_one_line_tt
+		custom_effect_tooltip = USA_crisis_strikes_right_promise_tt
+		hidden_effect = {
+			set_variable = { USA_crisis_side = 1 }
+			set_variable = { USA_crisis_type = 1 }
+			set_variable = { USA_crisis_paid = 0 }
+			set_variable = { USA_crisis_goal = 3 }
+			activate_mission = USA_crisis_strikes_right
+		}
+		ai_chance = { factor = 30 }
+	}
+}
+
+country_event = {
+	id = usa.311
+	title = usa.311.t
+	desc = {
+		text = usa.311.d_fdr
+		trigger = { has_power_balance = { id = USA_butter_guns_bop } }
+	}
+	desc = {
+		text = usa.311.d_lan
+		trigger = { NOT = { has_power_balance = { id = USA_butter_guns_bop } } }
+	}
+	picture = GFX_report_event_generic_shanghai_clash
+
+	is_triggered_only = yes
+
+	option = {
+		name = usa.311.a
+		USA_bar_left_10 = yes
+		custom_effect_tooltip = generic_skip_one_line_tt
+		custom_effect_tooltip = USA_crisis_china_left_promise_tt
+		hidden_effect = {
+			set_variable = { USA_crisis_side = -1 }
+			set_variable = { USA_crisis_type = 1 }
+			set_variable = { USA_crisis_paid = 0 }
+			set_variable = { USA_crisis_goal = 4 }
+			activate_mission = USA_crisis_china_left
+		}
+		ai_chance = { factor = 70 }
+	}
+
+	option = {
+		name = usa.311.b
+		USA_bar_right_10 = yes
+		custom_effect_tooltip = generic_skip_one_line_tt
+		custom_effect_tooltip = USA_crisis_china_right_promise_tt
+		hidden_effect = {
+			set_variable = { USA_crisis_side = 1 }
+			set_variable = { USA_crisis_type = 4 }
+			set_variable = { USA_crisis_goal = num_of_naval_factories }
+			add_to_variable = { USA_crisis_goal = 8 }
+			activate_mission = USA_crisis_china_right
+		}
+		ai_chance = { factor = 30 }
+	}
+}
+
+country_event = {
+	id = usa.312
+	title = usa.312.t
+	desc = {
+		text = usa.312.d_fdr
+		trigger = { has_power_balance = { id = USA_butter_guns_bop } }
+	}
+	desc = {
+		text = usa.312.d_lan
+		trigger = { NOT = { has_power_balance = { id = USA_butter_guns_bop } } }
+	}
+	picture = GFX_report_event_generic_stock_traders
+
+	is_triggered_only = yes
+
+	option = {
+		name = usa.312.a
+		USA_bar_left_10 = yes
+		custom_effect_tooltip = generic_skip_one_line_tt
+		custom_effect_tooltip = USA_crisis_recession_left_promise_tt
+		hidden_effect = {
+			set_variable = { USA_crisis_side = -1 }
+			set_variable = { USA_crisis_type = 1 }
+			set_variable = { USA_crisis_paid = 0 }
+			set_variable = { USA_crisis_goal = 3 }
+			activate_mission = USA_crisis_recession_left
+		}
+		ai_chance = { factor = 70 }
+	}
+
+	option = {
+		name = usa.312.b
+		USA_bar_right_10 = yes
+		custom_effect_tooltip = generic_skip_one_line_tt
+		custom_effect_tooltip = USA_crisis_recession_right_promise_tt
+		hidden_effect = {
+			set_variable = { USA_crisis_side = 1 }
+			set_variable = { USA_crisis_type = 1 }
+			set_variable = { USA_crisis_paid = 0 }
+			set_variable = { USA_crisis_goal = 3 }
+			activate_mission = USA_crisis_recession_right
+		}
+		ai_chance = { factor = 30 }
+	}
+}
+
+country_event = {
+	id = usa.313
+	title = usa.313.t
+	desc = {
+		text = usa.313.d_fdr
+		trigger = { has_power_balance = { id = USA_butter_guns_bop } }
+	}
+	desc = {
+		text = usa.313.d_lan
+		trigger = { NOT = { has_power_balance = { id = USA_butter_guns_bop } } }
+	}
+	picture = GFX_report_event_german_troops
+
+	is_triggered_only = yes
+
+	option = {
+		name = usa.313.a
+		USA_bar_left_10 = yes
+		custom_effect_tooltip = generic_skip_one_line_tt
+		custom_effect_tooltip = USA_crisis_munich_left_promise_tt
+		hidden_effect = {
+			set_variable = { USA_crisis_side = -1 }
+			set_variable = { USA_crisis_type = 1 }
+			set_variable = { USA_crisis_paid = 0 }
+			set_variable = { USA_crisis_goal = 2 }
+			activate_mission = USA_crisis_munich_left
+		}
+		ai_chance = { factor = 70 }
+	}
+
+	option = {
+		name = usa.313.b
+		USA_bar_right_10 = yes
+		custom_effect_tooltip = generic_skip_one_line_tt
+		custom_effect_tooltip = USA_crisis_munich_right_promise_tt
+		hidden_effect = {
+			set_variable = { USA_crisis_side = 1 }
+			set_variable = { USA_crisis_type = 1 }
+			set_variable = { USA_crisis_paid = 0 }
+			set_variable = { USA_crisis_goal = 2 }
+			activate_mission = USA_crisis_munich_right
+		}
+		ai_chance = { factor = 30 }
 	}
 }
 
@@ -1597,16 +1846,16 @@ country_event = {
 	option = {
 		name = usa.240.a
 		custom_effect_tooltip = USA_rd_payout_tt
-		set_temp_variable = { usa_rd_arms = USA_rd_months }
+		set_temp_variable = { usa_rd_arms = USA_pb_left_months }
 		multiply_temp_variable = { usa_rd_arms = 0.01 }
 		clamp_temp_variable = { var = usa_rd_arms max = 0.30 }
-		set_temp_variable = { usa_rd_dock = USA_rd_months }
+		set_temp_variable = { usa_rd_dock = USA_pb_left_months }
 		multiply_temp_variable = { usa_rd_dock = 0.0075 }
 		clamp_temp_variable = { var = usa_rd_dock max = 0.20 }
-		set_temp_variable = { usa_sm_cost = USA_sm_months }
+		set_temp_variable = { usa_sm_cost = USA_pb_right_months }
 		multiply_temp_variable = { usa_sm_cost = -0.005 }
 		clamp_temp_variable = { var = usa_sm_cost min = -0.15 }
-		set_temp_variable = { usa_sm_eff = USA_sm_months }
+		set_temp_variable = { usa_sm_eff = USA_pb_right_months }
 		multiply_temp_variable = { usa_sm_eff = 0.005 }
 		clamp_temp_variable = { var = usa_sm_eff max = 0.15 }
 		custom_effect_tooltip = USA_modify_war_economy_tt
@@ -1616,7 +1865,9 @@ country_event = {
 		add_to_variable = { var = USA_we_max_eff value = usa_sm_eff tooltip = production_factory_max_efficiency_factor_tt }
 		hidden_effect = {
 			force_update_dynamic_modifier = yes
-			remove_power_balance = { id = USA_1936_election_bop }
+			USA_crisis_cancel = yes
+			if = { limit = { has_power_balance = { id = USA_butter_guns_bop } } remove_power_balance = { id = USA_butter_guns_bop } }
+			if = { limit = { has_power_balance = { id = USA_main_wall_bop } } remove_power_balance = { id = USA_main_wall_bop } }
 		}
 	}
 }
