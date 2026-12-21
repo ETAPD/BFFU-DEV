@@ -5016,7 +5016,7 @@ country_event = {
 		}
 	}
 
-	option = { #SS
+	option = {
 		name = GER_inner_circle_himmler.00.a
 		ai_chance = {
 			base = 10
@@ -5033,7 +5033,7 @@ country_event = {
 		}
 	}
 
-	option = { #Gestapo
+	option = {
 		name = GER_inner_circle_himmler.00.b
 		ai_chance = {
 			base = 10
@@ -5047,6 +5047,27 @@ country_event = {
 		hidden_effect = {
 			GER_heinrich_himmler = {
 				set_character_flag = GER_himmler_gestapo_focus_flag
+			}
+			country_event = { id = GER_inner_circle_himmler.01 days = GER_inner_circle_days_to_start_focus random_days = GER_inner_circle_random_days }
+
+			clr_country_flag = GER_inner_circle_event_pending_flag
+		}
+	}
+
+	option = {
+		name = GER_inner_circle_himmler.00.c
+		ai_chance = {
+			base = 10
+			modifier = {
+				factor = 0.01
+				GER_is_historical_ai = yes
+			}
+		}
+		custom_effect_tooltip = GER_inner_circle_himmler_rsha_tt
+
+		hidden_effect = {
+			GER_heinrich_himmler = {
+				set_character_flag = GER_himmler_rsha_focus_flag
 			}
 			country_event = { id = GER_inner_circle_himmler.01 days = GER_inner_circle_days_to_start_focus random_days = GER_inner_circle_random_days }
 
@@ -5076,64 +5097,71 @@ country_event = {
 	immediate = {
 		if = {
 			limit = {
-				GER_heinrich_himmler = { has_character_flag = GER_himmler_ss_focus_flag }
+				NOT = {
+					has_completed_focus = GER_absorb_the_abwehr
+					has_completed_focus = GER_strengthen_the_waffen_ss
+					has_completed_focus = GER_expand_gestapo
+				}
 			}
 			if = {
 				limit = {
-					NOT = { has_completed_focus = GER_expand_ss_security_duties }
+					GER_heinrich_himmler = { has_character_flag = GER_himmler_rsha_focus_flag }
 				}
-				activate_shine_on_focus = GER_expand_ss_security_duties
-				set_country_flag = { flag = GER_expand_ss_security_duties_in_progress_flag days = @inner_circle_time_tier_1_flag value = 1 }
+				activate_shine_on_focus = GER_absorb_the_abwehr
+				set_country_flag = { flag = GER_absorb_the_abwehr_in_progress_flag days = @inner_circle_time_tier_1_flag value = 1 }
 				country_event = { id = GER_inner_circle_himmler.02 days = @inner_circle_time_tier_1 }
 			}
 			else_if = {
 				limit = {
-					NOT = { has_completed_focus = GER_strengthen_the_waffen_ss }
+					GER_heinrich_himmler = { has_character_flag = GER_himmler_ss_focus_flag }
 				}
 				activate_shine_on_focus = GER_strengthen_the_waffen_ss
-				set_country_flag = { flag = GER_strengthen_the_waffen_ss_in_progress_flag days = @inner_circle_time_tier_2_flag value = 1 }
-				country_event = { id = GER_inner_circle_himmler.02 days = @inner_circle_time_tier_2 }
+				set_country_flag = { flag = GER_strengthen_the_waffen_ss_in_progress_flag days = @inner_circle_time_tier_1_flag value = 1 }
+				country_event = { id = GER_inner_circle_himmler.02 days = @inner_circle_time_tier_1 }
 			}
 			else_if = {
 				limit = {
-					NOT = { has_completed_focus = GER_hegemony_of_the_ss }
-				}
-				activate_shine_on_focus = GER_hegemony_of_the_ss
-				set_country_flag = { flag = GER_hegemony_of_the_ss_in_progress_flag days = @inner_circle_time_tier_3_flag value = 1 }
-				country_event = { id = GER_inner_circle_himmler.02 days = @inner_circle_time_tier_3 }
-			}
-		}
-		else_if = {
-			limit = {
-				GER_heinrich_himmler = { has_character_flag = GER_himmler_gestapo_focus_flag }
-			}
-			if = {
-				limit = {
-					NOT = { has_completed_focus = GER_expand_gestapo }
+					GER_heinrich_himmler = { has_character_flag = GER_himmler_gestapo_focus_flag }
 				}
 				activate_shine_on_focus = GER_expand_gestapo
 				set_country_flag = { flag = GER_expand_gestapo_in_progress_flag days = @inner_circle_time_tier_1_flag value = 1 }
 				country_event = { id = GER_inner_circle_himmler.02 days = @inner_circle_time_tier_1 }
 			}
-			else_if = {
-				limit = {
-					NOT = { has_completed_focus = GER_absorb_the_abwehr }
+		}
+		else_if = {
+			limit = {
+				NOT = {
+					has_completed_focus = GER_expand_ss_security_duties
+					has_completed_focus = GER_jedem_das_seine
 				}
-				activate_shine_on_focus = GER_absorb_the_abwehr
-				set_country_flag = { flag = GER_absorb_the_abwehr_in_progress_flag days = @inner_circle_time_tier_2_flag value = 1 }
+			}
+			if = {
+				limit = {
+					GER_heinrich_himmler = { has_character_flag = GER_himmler_loyalty_focus_flag }
+				}
+				activate_shine_on_focus = GER_expand_ss_security_duties
+				set_country_flag = { flag = GER_expand_ss_security_duties_in_progress_flag days = @inner_circle_time_tier_2_flag value = 1 }
 				country_event = { id = GER_inner_circle_himmler.02 days = @inner_circle_time_tier_2 }
 			}
 			else_if = {
 				limit = {
-					NOT = { has_completed_focus = GER_hegemony_of_the_ss }
+					GER_heinrich_himmler = { has_character_flag = GER_himmler_jedem_focus_flag }
 				}
-				activate_shine_on_focus = GER_hegemony_of_the_ss
-				set_country_flag = { flag = GER_hegemony_of_the_ss_in_progress_flag days = @inner_circle_time_tier_3_flag value = 1 }
+				activate_shine_on_focus = GER_jedem_das_seine
+				set_country_flag = { flag = GER_jedem_das_seine_in_progress_flag days = @inner_circle_time_tier_2_flag value = 1 }
 				country_event = { id = GER_inner_circle_himmler.02 days = @inner_circle_time_tier_2 }
+			}
+			else = {
+				country_event = GER_inner_circle_himmler.03
 			}
 		}
-		else = { #Debug logs
-			#log = "SOMETHING WENT WRONG WITH HIMMLER's FOCUS BRANCH - Cannot start new focus"
+		else_if = {
+			limit = {
+				NOT = { has_completed_focus = GER_hegemony_of_the_ss }
+			}
+			activate_shine_on_focus = GER_hegemony_of_the_ss
+			set_country_flag = { flag = GER_hegemony_of_the_ss_in_progress_flag days = @inner_circle_time_tier_3_flag value = 1 }
+			country_event = { id = GER_inner_circle_himmler.02 days = @inner_circle_time_tier_3 }
 		}
 	}
 }
@@ -5158,14 +5186,14 @@ country_event = {
 	immediate = {
 		if = {
 			limit = {
-				has_shine_effect_on_focus = GER_expand_ss_security_duties
+				has_shine_effect_on_focus = GER_absorb_the_abwehr
 			}
 			complete_national_focus = {
-				focus = GER_expand_ss_security_duties
+				focus = GER_absorb_the_abwehr
 				use_side_message = yes
 				originator_name = GER_heinrich_himmler
 			}
-			clr_country_flag = GER_expand_ss_security_duties_in_progress_flag
+			clr_country_flag = GER_absorb_the_abwehr_in_progress_flag
 			country_event = { id = GER_inner_circle_himmler.01 days = GER_inner_circle_days_to_start_focus random_days = GER_inner_circle_random_days }
 		}
 		else_if = {
@@ -5194,14 +5222,26 @@ country_event = {
 		}
 		else_if = {
 			limit = {
-				has_shine_effect_on_focus = GER_absorb_the_abwehr
+				has_shine_effect_on_focus = GER_expand_ss_security_duties
 			}
 			complete_national_focus = {
-				focus = GER_absorb_the_abwehr
+				focus = GER_expand_ss_security_duties
 				use_side_message = yes
 				originator_name = GER_heinrich_himmler
 			}
-			clr_country_flag = GER_absorb_the_abwehr_in_progress_flag
+			clr_country_flag = GER_expand_ss_security_duties_in_progress_flag
+			country_event = { id = GER_inner_circle_himmler.01 days = GER_inner_circle_days_to_start_focus random_days = GER_inner_circle_random_days }
+		}
+		else_if = {
+			limit = {
+				has_shine_effect_on_focus = GER_jedem_das_seine
+			}
+			complete_national_focus = {
+				focus = GER_jedem_das_seine
+				use_side_message = yes
+				originator_name = GER_heinrich_himmler
+			}
+			clr_country_flag = GER_jedem_das_seine_in_progress_flag
 			country_event = { id = GER_inner_circle_himmler.01 days = GER_inner_circle_days_to_start_focus random_days = GER_inner_circle_random_days }
 		}
 		else_if = {
@@ -5215,11 +5255,61 @@ country_event = {
 			}
 			clr_country_flag = GER_hegemony_of_the_ss_in_progress_flag
 		}
-		else = { #Debug logs
-			#log = "SOMETHING WENT WRONG WITH HIMMLER's FOCUS BRANCH - Cannot complete focus"
+	}
+}
+
+# HIMMLER - Pick the order's creed
+country_event = {
+	id = GER_inner_circle_himmler.03
+	title = GER_inner_circle_himmler.03.t
+	desc = GER_inner_circle_himmler.03.desc
+	picture = GFX_report_event_GER_himmler
+
+	fire_only_once = yes
+
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = GER_inner_circle_event_pending_flag
+		}
+	}
+
+	option = {
+		name = GER_inner_circle_himmler.03.a
+		ai_chance = {
+			base = 10
+		}
+		custom_effect_tooltip = GER_inner_circle_himmler_loyalty_tt
+
+		hidden_effect = {
+			GER_heinrich_himmler = {
+				set_character_flag = GER_himmler_loyalty_focus_flag
+			}
+			country_event = { id = GER_inner_circle_himmler.01 days = GER_inner_circle_days_to_start_focus random_days = GER_inner_circle_random_days }
+
+			clr_country_flag = GER_inner_circle_event_pending_flag
+		}
+	}
+
+	option = {
+		name = GER_inner_circle_himmler.03.b
+		ai_chance = {
+			base = 10
+		}
+		custom_effect_tooltip = GER_inner_circle_himmler_jedem_tt
+
+		hidden_effect = {
+			GER_heinrich_himmler = {
+				set_character_flag = GER_himmler_jedem_focus_flag
+			}
+			country_event = { id = GER_inner_circle_himmler.01 days = GER_inner_circle_days_to_start_focus random_days = GER_inner_circle_random_days }
+
+			clr_country_flag = GER_inner_circle_event_pending_flag
 		}
 	}
 }
+
 
 
  ##   ##  ### ###  ###  ### #    ## 
