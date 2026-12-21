@@ -206,64 +206,6 @@ operations = {
 
 USA_flood_control_cat = {
 
-	# Provide Care Immediately (Landon path)
-	USA_landon_provide_care_immediately = {
-		icon = GFX_decision_generic_factory
-
-		allowed = { original_tag = USA }
-
-		visible = {
-			has_country_flag = ohio_flood_recovery_active
-			has_completed_focus = USA_propose_the_the_responsible_waters_management_act
-		}
-
-		available = {
-			has_country_flag = ohio_flood_recovery_active
-			has_completed_focus = USA_propose_the_the_responsible_waters_management_act
-		}
-
-		fire_only_once = yes
-		cost = 150
-
-		ai_will_do = { factor = 100 }
-
-		complete_effect = {
-			261 = {
-				if = { limit = { has_dynamic_modifier = { modifier = ohio_flood } } remove_dynamic_modifier = { modifier = ohio_flood } }
-				if = { limit = { has_dynamic_modifier = { modifier = ohio_flood_2 } } remove_dynamic_modifier = { modifier = ohio_flood_2 } }
-				if = { limit = { has_dynamic_modifier = { modifier = ohio_flood_3 } } remove_dynamic_modifier = { modifier = ohio_flood_3 } }
-			}
-			360 = {
-				if = { limit = { has_dynamic_modifier = { modifier = ohio_flood } } remove_dynamic_modifier = { modifier = ohio_flood } }
-				if = { limit = { has_dynamic_modifier = { modifier = ohio_flood_2 } } remove_dynamic_modifier = { modifier = ohio_flood_2 } }
-				if = { limit = { has_dynamic_modifier = { modifier = ohio_flood_3 } } remove_dynamic_modifier = { modifier = ohio_flood_3 } }
-			}
-			369 = {
-				if = { limit = { has_dynamic_modifier = { modifier = ohio_flood } } remove_dynamic_modifier = { modifier = ohio_flood } }
-				if = { limit = { has_dynamic_modifier = { modifier = ohio_flood_2 } } remove_dynamic_modifier = { modifier = ohio_flood_2 } }
-				if = { limit = { has_dynamic_modifier = { modifier = ohio_flood_3 } } remove_dynamic_modifier = { modifier = ohio_flood_3 } }
-			}
-			395 = {
-				if = { limit = { has_dynamic_modifier = { modifier = ohio_flood } } remove_dynamic_modifier = { modifier = ohio_flood } }
-				if = { limit = { has_dynamic_modifier = { modifier = ohio_flood_2 } } remove_dynamic_modifier = { modifier = ohio_flood_2 } }
-				if = { limit = { has_dynamic_modifier = { modifier = ohio_flood_3 } } remove_dynamic_modifier = { modifier = ohio_flood_3 } }
-			}
-			396 = {
-				if = { limit = { has_dynamic_modifier = { modifier = ohio_flood } } remove_dynamic_modifier = { modifier = ohio_flood } }
-				if = { limit = { has_dynamic_modifier = { modifier = ohio_flood_2 } } remove_dynamic_modifier = { modifier = ohio_flood_2 } }
-				if = { limit = { has_dynamic_modifier = { modifier = ohio_flood_3 } } remove_dynamic_modifier = { modifier = ohio_flood_3 } }
-			}
-			816 = {
-				if = { limit = { has_dynamic_modifier = { modifier = ohio_flood } } remove_dynamic_modifier = { modifier = ohio_flood } }
-				if = { limit = { has_dynamic_modifier = { modifier = ohio_flood_2 } } remove_dynamic_modifier = { modifier = ohio_flood_2 } }
-				if = { limit = { has_dynamic_modifier = { modifier = ohio_flood_3 } } remove_dynamic_modifier = { modifier = ohio_flood_3 } }
-			}
-			set_variable = { var = ohio_flood_act value = 4 }
-			set_country_flag = USA_landon_flood_care_provided
-			clr_country_flag = ohio_flood_recovery_active
-			set_country_flag = ohio_flood_recovery_done
-		}
-	}
 
 	# Act I: Full → Two-thirds penalty
 	USA_flood_control_act_1 = {
@@ -452,7 +394,7 @@ USA_flood_control_cat = {
 				396 = { remove_dynamic_modifier = { modifier = ohio_flood_3 } }
 				816 = { remove_dynamic_modifier = { modifier = ohio_flood_3 } }
 				# Acts IV & V never fire under Landon — the flood ends at Act III for him.
-				# (Provide Care Immediately is the active route; this is the passive base guarantee.)
+				# (The Water Management Act is the active route; this is the passive base guarantee.)
 				if = {
 					limit = { NOT = { has_country_leader = { ruling_only = yes character = usa_alf_landon } } }
 					set_variable = { var = ohio_flood_act value = 4 }
@@ -3019,19 +2961,35 @@ USA_campaign_trail_cat = {
 					limit = { check_variable = { USA_campaign_side < 0 } }
 					if = {
 						limit = { power_balance_value = { id = USA_1936_election_bop value < -0.4 } }
-						add_power_balance_value = { id = USA_1936_election_bop value = -0.15 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_fdr_tt
+							AMOUNT = "15%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.15 } }
 					}
 					else = {
-						add_power_balance_value = { id = USA_1936_election_bop value = -0.3 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_fdr_tt
+							AMOUNT = "30%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.3 } }
 					}
 				}
 				else = {
 					if = {
 						limit = { power_balance_value = { id = USA_1936_election_bop value > 0.4 } }
-						add_power_balance_value = { id = USA_1936_election_bop value = 0.15 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_lan_tt
+							AMOUNT = "15%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.15 } }
 					}
 					else = {
-						add_power_balance_value = { id = USA_1936_election_bop value = 0.3 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_lan_tt
+							AMOUNT = "30%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.3 } }
 					}
 				}
 			}
@@ -3041,19 +2999,35 @@ USA_campaign_trail_cat = {
 					limit = { check_variable = { USA_campaign_side < 0 } }
 					if = {
 						limit = { power_balance_value = { id = USA_1936_election_bop value < -0.4 } }
-						add_power_balance_value = { id = USA_1936_election_bop value = -0.05 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_fdr_tt
+							AMOUNT = "5%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.05 } }
 					}
 					else = {
-						add_power_balance_value = { id = USA_1936_election_bop value = -0.1 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_fdr_tt
+							AMOUNT = "10%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.1 } }
 					}
 				}
 				else = {
 					if = {
 						limit = { power_balance_value = { id = USA_1936_election_bop value > 0.4 } }
-						add_power_balance_value = { id = USA_1936_election_bop value = 0.05 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_lan_tt
+							AMOUNT = "5%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.05 } }
 					}
 					else = {
-						add_power_balance_value = { id = USA_1936_election_bop value = 0.1 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_lan_tt
+							AMOUNT = "10%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.1 } }
 					}
 				}
 			}
@@ -3062,22 +3036,39 @@ USA_campaign_trail_cat = {
 					limit = { check_variable = { USA_campaign_side < 0 } }
 					if = {
 						limit = { power_balance_value = { id = USA_1936_election_bop value < -0.4 } }
-						add_power_balance_value = { id = USA_1936_election_bop value = -0.1 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_fdr_tt
+							AMOUNT = "10%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.1 } }
 					}
 					else = {
-						add_power_balance_value = { id = USA_1936_election_bop value = -0.2 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_fdr_tt
+							AMOUNT = "20%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.2 } }
 					}
 				}
 				else = {
 					if = {
 						limit = { power_balance_value = { id = USA_1936_election_bop value > 0.4 } }
-						add_power_balance_value = { id = USA_1936_election_bop value = 0.1 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_lan_tt
+							AMOUNT = "10%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.1 } }
 					}
 					else = {
-						add_power_balance_value = { id = USA_1936_election_bop value = 0.2 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_lan_tt
+							AMOUNT = "20%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.2 } }
 					}
 				}
 			}
+			custom_effect_tooltip = generic_skip_one_line_tt
 			add_timed_idea = { idea = USA_camp_road_weary days = 40 }
 		}
 
@@ -3097,19 +3088,35 @@ USA_campaign_trail_cat = {
 					limit = { check_variable = { USA_campaign_side < 0 } }
 					if = {
 						limit = { power_balance_value = { id = USA_1936_election_bop value < -0.4 } }
-						add_power_balance_value = { id = USA_1936_election_bop value = -0.08 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_fdr_tt
+							AMOUNT = "8%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.08 } }
 					}
 					else = {
-						add_power_balance_value = { id = USA_1936_election_bop value = -0.16 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_fdr_tt
+							AMOUNT = "16%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.16 } }
 					}
 				}
 				else = {
 					if = {
 						limit = { power_balance_value = { id = USA_1936_election_bop value > 0.4 } }
-						add_power_balance_value = { id = USA_1936_election_bop value = 0.08 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_lan_tt
+							AMOUNT = "8%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.08 } }
 					}
 					else = {
-						add_power_balance_value = { id = USA_1936_election_bop value = 0.16 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_lan_tt
+							AMOUNT = "16%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.16 } }
 					}
 				}
 			}
@@ -3118,22 +3125,39 @@ USA_campaign_trail_cat = {
 					limit = { check_variable = { USA_campaign_side < 0 } }
 					if = {
 						limit = { power_balance_value = { id = USA_1936_election_bop value < -0.4 } }
-						add_power_balance_value = { id = USA_1936_election_bop value = -0.04 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_fdr_tt
+							AMOUNT = "4%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.04 } }
 					}
 					else = {
-						add_power_balance_value = { id = USA_1936_election_bop value = -0.08 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_fdr_tt
+							AMOUNT = "8%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.08 } }
 					}
 				}
 				else = {
 					if = {
 						limit = { power_balance_value = { id = USA_1936_election_bop value > 0.4 } }
-						add_power_balance_value = { id = USA_1936_election_bop value = 0.04 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_lan_tt
+							AMOUNT = "4%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.04 } }
 					}
 					else = {
-						add_power_balance_value = { id = USA_1936_election_bop value = 0.08 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_lan_tt
+							AMOUNT = "8%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.08 } }
 					}
 				}
 			}
+			custom_effect_tooltip = generic_skip_one_line_tt
 			add_timed_idea = { idea = USA_camp_on_air days = 30 }
 		}
 
@@ -3153,19 +3177,35 @@ USA_campaign_trail_cat = {
 					limit = { check_variable = { USA_campaign_side < 0 } }
 					if = {
 						limit = { power_balance_value = { id = USA_1936_election_bop value < -0.4 } }
-						add_power_balance_value = { id = USA_1936_election_bop value = -0.18 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_fdr_tt
+							AMOUNT = "18%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.18 } }
 					}
 					else = {
-						add_power_balance_value = { id = USA_1936_election_bop value = -0.36 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_fdr_tt
+							AMOUNT = "36%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.36 } }
 					}
 				}
 				else = {
 					if = {
 						limit = { power_balance_value = { id = USA_1936_election_bop value > 0.4 } }
-						add_power_balance_value = { id = USA_1936_election_bop value = 0.18 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_lan_tt
+							AMOUNT = "18%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.18 } }
 					}
 					else = {
-						add_power_balance_value = { id = USA_1936_election_bop value = 0.36 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_lan_tt
+							AMOUNT = "36%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.36 } }
 					}
 				}
 			}
@@ -3174,22 +3214,39 @@ USA_campaign_trail_cat = {
 					limit = { check_variable = { USA_campaign_side < 0 } }
 					if = {
 						limit = { power_balance_value = { id = USA_1936_election_bop value < -0.4 } }
-						add_power_balance_value = { id = USA_1936_election_bop value = -0.12 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_fdr_tt
+							AMOUNT = "12%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.12 } }
 					}
 					else = {
-						add_power_balance_value = { id = USA_1936_election_bop value = -0.24 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_fdr_tt
+							AMOUNT = "24%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.24 } }
 					}
 				}
 				else = {
 					if = {
 						limit = { power_balance_value = { id = USA_1936_election_bop value > 0.4 } }
-						add_power_balance_value = { id = USA_1936_election_bop value = 0.12 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_lan_tt
+							AMOUNT = "12%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.12 } }
 					}
 					else = {
-						add_power_balance_value = { id = USA_1936_election_bop value = 0.24 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_lan_tt
+							AMOUNT = "24%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.24 } }
 					}
 				}
 			}
+			custom_effect_tooltip = generic_skip_one_line_tt
 			add_timed_idea = { idea = USA_camp_machine_debts days = 60 }
 		}
 
@@ -3209,19 +3266,35 @@ USA_campaign_trail_cat = {
 					limit = { check_variable = { USA_campaign_side < 0 } }
 					if = {
 						limit = { power_balance_value = { id = USA_1936_election_bop value < -0.4 } }
-						add_power_balance_value = { id = USA_1936_election_bop value = -0.03 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_fdr_tt
+							AMOUNT = "3%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.03 } }
 					}
 					else = {
-						add_power_balance_value = { id = USA_1936_election_bop value = -0.06 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_fdr_tt
+							AMOUNT = "6%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.06 } }
 					}
 				}
 				else = {
 					if = {
 						limit = { power_balance_value = { id = USA_1936_election_bop value > 0.4 } }
-						add_power_balance_value = { id = USA_1936_election_bop value = 0.03 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_lan_tt
+							AMOUNT = "3%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.03 } }
 					}
 					else = {
-						add_power_balance_value = { id = USA_1936_election_bop value = 0.06 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_lan_tt
+							AMOUNT = "6%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.06 } }
 					}
 				}
 			}
@@ -3230,19 +3303,35 @@ USA_campaign_trail_cat = {
 					limit = { check_variable = { USA_campaign_side < 0 } }
 					if = {
 						limit = { power_balance_value = { id = USA_1936_election_bop value < -0.4 } }
-						add_power_balance_value = { id = USA_1936_election_bop value = -0.02 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_fdr_tt
+							AMOUNT = "2%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.02 } }
 					}
 					else = {
-						add_power_balance_value = { id = USA_1936_election_bop value = -0.04 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_fdr_tt
+							AMOUNT = "4%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.04 } }
 					}
 				}
 				else = {
 					if = {
 						limit = { power_balance_value = { id = USA_1936_election_bop value > 0.4 } }
-						add_power_balance_value = { id = USA_1936_election_bop value = 0.02 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_lan_tt
+							AMOUNT = "2%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.02 } }
 					}
 					else = {
-						add_power_balance_value = { id = USA_1936_election_bop value = 0.04 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_lan_tt
+							AMOUNT = "4%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.04 } }
 					}
 				}
 			}
@@ -3264,29 +3353,53 @@ USA_campaign_trail_cat = {
 						limit = { check_variable = { USA_campaign_side < 0 } }
 						if = {
 							limit = { power_balance_value = { id = USA_1936_election_bop value < -0.4 } }
-							add_power_balance_value = { id = USA_1936_election_bop value = -0.08 }
+							custom_effect_tooltip = {
+								localization_key = USA_camp_push_fdr_tt
+								AMOUNT = "8%"
+							}
+							hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.08 } }
 						}
 						else = {
-							add_power_balance_value = { id = USA_1936_election_bop value = -0.16 }
+							custom_effect_tooltip = {
+								localization_key = USA_camp_push_fdr_tt
+								AMOUNT = "16%"
+							}
+							hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.16 } }
 						}
 					}
 					else = {
 						if = {
 							limit = { power_balance_value = { id = USA_1936_election_bop value > 0.4 } }
-							add_power_balance_value = { id = USA_1936_election_bop value = 0.08 }
+							custom_effect_tooltip = {
+								localization_key = USA_camp_push_lan_tt
+								AMOUNT = "8%"
+							}
+							hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.08 } }
 						}
 						else = {
-							add_power_balance_value = { id = USA_1936_election_bop value = 0.16 }
+							custom_effect_tooltip = {
+								localization_key = USA_camp_push_lan_tt
+								AMOUNT = "16%"
+							}
+							hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.16 } }
 						}
 					}
 				}
 				35 = {
 					if = {
 						limit = { check_variable = { USA_campaign_side < 0 } }
-						add_power_balance_value = { id = USA_1936_election_bop value = 0.12 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_lan_tt
+							AMOUNT = "12%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.12 } }
 					}
 					else = {
-						add_power_balance_value = { id = USA_1936_election_bop value = -0.12 }
+						custom_effect_tooltip = {
+							localization_key = USA_camp_push_fdr_tt
+							AMOUNT = "12%"
+						}
+						hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.12 } }
 					}
 					add_timed_idea = { idea = USA_camp_scandal days = 60 }
 				}
@@ -3318,10 +3431,18 @@ USA_campaign_trail_cat = {
 			# (ties count as a Roosevelt lead, as on Election Day)
 			if = {
 				limit = { power_balance_value = { id = USA_1936_election_bop value > 0.005 } }
-				add_power_balance_value = { id = USA_1936_election_bop value = -0.06 }
+				custom_effect_tooltip = {
+					localization_key = USA_camp_push_fdr_tt
+					AMOUNT = "6%"
+				}
+				hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.06 } }
 			}
 			else = {
-				add_power_balance_value = { id = USA_1936_election_bop value = 0.06 }
+				custom_effect_tooltip = {
+					localization_key = USA_camp_push_lan_tt
+					AMOUNT = "6%"
+				}
+				hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.06 } }
 			}
 		}
 
@@ -3341,6 +3462,8 @@ USA_campaign_trail_cat = {
 			set_country_flag = USA_campaign_strategy_chosen
 			set_country_flag = USA_campaign_strategy_grassroots
 			custom_effect_tooltip = USA_campaign_strategy_grassroots_tt
+			custom_effect_tooltip = USA_campaign_strategy_grassroots_rd_tt
+			hidden_effect = { add_to_variable = { USA_rd_civ_cap = 0.05 } }
 		}
 		ai_will_do = { factor = 0 }
 	}
@@ -3373,6 +3496,8 @@ USA_campaign_trail_cat = {
 			set_country_flag = USA_campaign_strategy_chosen
 			set_country_flag = USA_campaign_strategy_warchest
 			custom_effect_tooltip = USA_campaign_strategy_warchest_tt
+			custom_effect_tooltip = USA_campaign_strategy_warchest_rd_tt
+			hidden_effect = { add_to_variable = { USA_sm_out_rate = 0.0025 } }
 		}
 		ai_will_do = { factor = 0 }
 	}
@@ -3395,27 +3520,45 @@ USA_campaign_trail_cat = {
 		complete_effect = {
 			set_country_flag = USA_campaign_bloc_labor
 			add_to_variable = { USA_campaign_blocs = 1 }
-			custom_effect_tooltip = USA_camp_toward_backed_tt
 			if = {
 				limit = { check_variable = { USA_campaign_side < 0 } }
 				if = {
 					limit = { power_balance_value = { id = USA_1936_election_bop value < -0.4 } }
-					add_power_balance_value = { id = USA_1936_election_bop value = -0.03 }
+					custom_effect_tooltip = {
+						localization_key = USA_camp_push_fdr_tt
+						AMOUNT = "3%"
+					}
+					hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.03 } }
 				}
 				else = {
-					add_power_balance_value = { id = USA_1936_election_bop value = -0.06 }
+					custom_effect_tooltip = {
+						localization_key = USA_camp_push_fdr_tt
+						AMOUNT = "6%"
+					}
+					hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.06 } }
 				}
 			}
 			else = {
 				if = {
 					limit = { power_balance_value = { id = USA_1936_election_bop value > 0.4 } }
-					add_power_balance_value = { id = USA_1936_election_bop value = 0.03 }
+					custom_effect_tooltip = {
+						localization_key = USA_camp_push_lan_tt
+						AMOUNT = "3%"
+					}
+					hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.03 } }
 				}
 				else = {
-					add_power_balance_value = { id = USA_1936_election_bop value = 0.06 }
+					custom_effect_tooltip = {
+						localization_key = USA_camp_push_lan_tt
+						AMOUNT = "6%"
+					}
+					hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.06 } }
 				}
 			}
+			custom_effect_tooltip = generic_skip_one_line_tt
 			custom_effect_tooltip = USA_campaign_bloc_labor_tt
+			custom_effect_tooltip = USA_campaign_bloc_labor_rd_tt
+			hidden_effect = { add_to_variable = { USA_rd_civ_rate = 0.0025 } }
 		}
 		ai_will_do = { factor = 0 }
 	}
@@ -3438,27 +3581,45 @@ USA_campaign_trail_cat = {
 		complete_effect = {
 			set_country_flag = USA_campaign_bloc_business
 			add_to_variable = { USA_campaign_blocs = 1 }
-			custom_effect_tooltip = USA_camp_toward_backed_tt
 			if = {
 				limit = { check_variable = { USA_campaign_side < 0 } }
 				if = {
 					limit = { power_balance_value = { id = USA_1936_election_bop value < -0.4 } }
-					add_power_balance_value = { id = USA_1936_election_bop value = -0.03 }
+					custom_effect_tooltip = {
+						localization_key = USA_camp_push_fdr_tt
+						AMOUNT = "3%"
+					}
+					hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.03 } }
 				}
 				else = {
-					add_power_balance_value = { id = USA_1936_election_bop value = -0.06 }
+					custom_effect_tooltip = {
+						localization_key = USA_camp_push_fdr_tt
+						AMOUNT = "6%"
+					}
+					hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.06 } }
 				}
 			}
 			else = {
 				if = {
 					limit = { power_balance_value = { id = USA_1936_election_bop value > 0.4 } }
-					add_power_balance_value = { id = USA_1936_election_bop value = 0.03 }
+					custom_effect_tooltip = {
+						localization_key = USA_camp_push_lan_tt
+						AMOUNT = "3%"
+					}
+					hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.03 } }
 				}
 				else = {
-					add_power_balance_value = { id = USA_1936_election_bop value = 0.06 }
+					custom_effect_tooltip = {
+						localization_key = USA_camp_push_lan_tt
+						AMOUNT = "6%"
+					}
+					hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.06 } }
 				}
 			}
+			custom_effect_tooltip = generic_skip_one_line_tt
 			custom_effect_tooltip = USA_campaign_bloc_business_tt
+			custom_effect_tooltip = USA_campaign_bloc_business_rd_tt
+			hidden_effect = { add_to_variable = { USA_sm_out_cap = 0.02 } }
 		}
 		ai_will_do = { factor = 0 }
 	}
@@ -3477,27 +3638,45 @@ USA_campaign_trail_cat = {
 		complete_effect = {
 			set_country_flag = USA_campaign_bloc_farm
 			add_to_variable = { USA_campaign_blocs = 1 }
-			custom_effect_tooltip = USA_camp_toward_backed_tt
 			if = {
 				limit = { check_variable = { USA_campaign_side < 0 } }
 				if = {
 					limit = { power_balance_value = { id = USA_1936_election_bop value < -0.4 } }
-					add_power_balance_value = { id = USA_1936_election_bop value = -0.03 }
+					custom_effect_tooltip = {
+						localization_key = USA_camp_push_fdr_tt
+						AMOUNT = "3%"
+					}
+					hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.03 } }
 				}
 				else = {
-					add_power_balance_value = { id = USA_1936_election_bop value = -0.06 }
+					custom_effect_tooltip = {
+						localization_key = USA_camp_push_fdr_tt
+						AMOUNT = "6%"
+					}
+					hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.06 } }
 				}
 			}
 			else = {
 				if = {
 					limit = { power_balance_value = { id = USA_1936_election_bop value > 0.4 } }
-					add_power_balance_value = { id = USA_1936_election_bop value = 0.03 }
+					custom_effect_tooltip = {
+						localization_key = USA_camp_push_lan_tt
+						AMOUNT = "3%"
+					}
+					hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.03 } }
 				}
 				else = {
-					add_power_balance_value = { id = USA_1936_election_bop value = 0.06 }
+					custom_effect_tooltip = {
+						localization_key = USA_camp_push_lan_tt
+						AMOUNT = "6%"
+					}
+					hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.06 } }
 				}
 			}
+			custom_effect_tooltip = generic_skip_one_line_tt
 			custom_effect_tooltip = USA_campaign_bloc_farm_tt
+			custom_effect_tooltip = USA_campaign_bloc_farm_rd_tt
+			hidden_effect = { add_to_variable = { USA_rd_cg_rate = -0.0005 } }
 		}
 		ai_will_do = { factor = 0 }
 	}
@@ -3516,28 +3695,100 @@ USA_campaign_trail_cat = {
 		complete_effect = {
 			set_country_flag = USA_campaign_bloc_south
 			add_to_variable = { USA_campaign_blocs = 1 }
-			custom_effect_tooltip = USA_camp_toward_backed_tt
 			if = {
 				limit = { check_variable = { USA_campaign_side < 0 } }
 				if = {
 					limit = { power_balance_value = { id = USA_1936_election_bop value < -0.4 } }
-					add_power_balance_value = { id = USA_1936_election_bop value = -0.03 }
+					custom_effect_tooltip = {
+						localization_key = USA_camp_push_fdr_tt
+						AMOUNT = "3%"
+					}
+					hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.03 } }
 				}
 				else = {
-					add_power_balance_value = { id = USA_1936_election_bop value = -0.06 }
+					custom_effect_tooltip = {
+						localization_key = USA_camp_push_fdr_tt
+						AMOUNT = "6%"
+					}
+					hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.06 } }
 				}
 			}
 			else = {
 				if = {
 					limit = { power_balance_value = { id = USA_1936_election_bop value > 0.4 } }
-					add_power_balance_value = { id = USA_1936_election_bop value = 0.03 }
+					custom_effect_tooltip = {
+						localization_key = USA_camp_push_lan_tt
+						AMOUNT = "3%"
+					}
+					hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.03 } }
 				}
 				else = {
-					add_power_balance_value = { id = USA_1936_election_bop value = 0.06 }
+					custom_effect_tooltip = {
+						localization_key = USA_camp_push_lan_tt
+						AMOUNT = "6%"
+					}
+					hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.06 } }
 				}
 			}
+			custom_effect_tooltip = generic_skip_one_line_tt
 			custom_effect_tooltip = USA_campaign_bloc_south_tt
 		}
 		ai_will_do = { factor = 0 }
+	}
+}
+
+USA_recovery_debate_cat = {
+
+	USA_rd_ledger = {
+		icon = GFX_decision_generic_industry
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = USA_rd_ledger_tt
+				always = no
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	USA_rd_relief_bill = {
+		icon = GFX_decision_generic_welfare
+		visible = { NOT = { has_country_flag = USA_1936_election_in_progress_flag } }
+		cost = 50
+		days_re_enable = 90
+		complete_effect = {
+			custom_effect_tooltip = {
+				localization_key = USA_rd_push_relief_tt
+				AMOUNT = "12%"
+			}
+			hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = -0.12 } }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = {
+				factor = 0
+				power_balance_value = { id = USA_1936_election_bop value > 0 }
+			}
+		}
+	}
+
+	USA_rd_retrenchment = {
+		icon = GFX_decision_generic_fundraising
+		visible = { NOT = { has_country_flag = USA_1936_election_in_progress_flag } }
+		cost = 50
+		days_re_enable = 90
+		complete_effect = {
+			custom_effect_tooltip = {
+				localization_key = USA_rd_push_sm_tt
+				AMOUNT = "12%"
+			}
+			hidden_effect = { add_power_balance_value = { id = USA_1936_election_bop value = 0.12 } }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = {
+				factor = 0
+				power_balance_value = { id = USA_1936_election_bop value < 0 }
+			}
+		}
 	}
 }

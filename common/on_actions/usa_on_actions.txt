@@ -6,6 +6,11 @@ on_actions = {
 	on_war = {
 		effect = {
 			if = {
+				limit = { tag = USA }
+				USA_overstretched_coffers_check = yes
+			}
+
+			if = {
 				limit = {
 					original_tag = ENG
 					has_war_with = GER
@@ -55,6 +60,13 @@ on_actions = {
 		effect = {
 			if = {
 				limit = {
+					FROM.FROM = { OR = { state = 638 state = 632 state = 631 state = 630 state = 327 state = 629 state = 650 state = 286 state = 642 state = 727 } }
+					USA = { has_dynamic_modifier = { modifier = USA_overstretched_coffers } }
+				}
+				USA = { USA_overstretched_islands_refresh = yes }
+			}
+			if = {
+				limit = {
 					tag = USA
 					has_completed_focus = USA_control_the_phillippines
 					NOT = { has_country_flag = USA_macarthur_returned }
@@ -68,18 +80,21 @@ on_actions = {
 
 	on_monthly_USA = {
 		effect = {
-			# 1936 campaign, opposition momentum: one campaign stop is due every 35 days (one stop of slack).
+			USA_overstretched_coffers_check = yes
+
+			# 1936 campaign, opposition momentum: one campaign stop is due every month from 1 March (one stop of slack).
 			# Each stop we are behind gives the candidate we do not back +0.015 on the polling bar this month.
 			if = {
 				limit = { has_country_flag = USA_1936_election_in_progress_flag }
 				set_temp_variable = { usa_camp_due = 0 }
-				if = { limit = { date > 1936.4.1 } set_temp_variable = { usa_camp_due = 1 } }
-				if = { limit = { date > 1936.5.1 } set_temp_variable = { usa_camp_due = 2 } }
-				if = { limit = { date > 1936.6.1 } set_temp_variable = { usa_camp_due = 3 } }
-				if = { limit = { date > 1936.7.1 } set_temp_variable = { usa_camp_due = 4 } }
-				if = { limit = { date > 1936.8.1 } set_temp_variable = { usa_camp_due = 5 } }
-				if = { limit = { date > 1936.10.1 } set_temp_variable = { usa_camp_due = 6 } }
-				if = { limit = { date > 1936.11.1 } set_temp_variable = { usa_camp_due = 7 } }
+				if = { limit = { date > 1936.3.1 } set_temp_variable = { usa_camp_due = 1 } }
+				if = { limit = { date > 1936.4.1 } set_temp_variable = { usa_camp_due = 2 } }
+				if = { limit = { date > 1936.5.1 } set_temp_variable = { usa_camp_due = 3 } }
+				if = { limit = { date > 1936.6.1 } set_temp_variable = { usa_camp_due = 4 } }
+				if = { limit = { date > 1936.7.1 } set_temp_variable = { usa_camp_due = 5 } }
+				if = { limit = { date > 1936.8.1 } set_temp_variable = { usa_camp_due = 6 } }
+				if = { limit = { date > 1936.9.1 } set_temp_variable = { usa_camp_due = 7 } }
+				if = { limit = { date > 1936.10.1 } set_temp_variable = { usa_camp_due = 8 } }
 				subtract_from_temp_variable = { usa_camp_due = USA_camp_stops_done }
 				if = {
 					limit = { check_variable = { USA_campaign_side < 0 } }
@@ -102,6 +117,46 @@ on_actions = {
 				}
 			}
 
+			if = {
+				limit = { has_power_balance = { id = USA_1936_election_bop } }
+				if = {
+					limit = { date > 1939.8.31 }
+					if = {
+						limit = { NOT = { has_country_flag = USA_rd_closing } }
+						set_country_flag = USA_rd_closing
+						country_event = { id = usa.240 }
+					}
+				}
+				else_if = {
+					limit = { power_balance_value = { id = USA_1936_election_bop value < -0.1 } }
+					add_to_variable = { USA_rd_months = 1 }
+					set_temp_variable = { usa_rd_step = USA_rd_civ_cap }
+					subtract_from_temp_variable = { usa_rd_step = USA_rd_civ_gained }
+					clamp_temp_variable = { var = usa_rd_step min = 0 max = USA_rd_civ_rate }
+					add_to_variable = { USA_rd_civ_gained = usa_rd_step }
+					add_to_variable = { USA_we_ic_speed = usa_rd_step }
+					if = {
+						limit = { check_variable = { usa_rd_step > 0 } }
+						add_to_variable = { USA_rd_cg_gained = USA_rd_cg_rate }
+						add_to_variable = { USA_we_cg_expected = USA_rd_cg_rate }
+					}
+					force_update_dynamic_modifier = yes
+				}
+				else_if = {
+					limit = { power_balance_value = { id = USA_1936_election_bop value > 0.1 } }
+					add_to_variable = { USA_sm_months = 1 }
+					set_temp_variable = { usa_sm_step = USA_sm_out_cap }
+					subtract_from_temp_variable = { usa_sm_step = USA_sm_out_gained }
+					clamp_temp_variable = { var = usa_sm_step min = 0 max = USA_sm_out_rate }
+					add_to_variable = { USA_sm_out_gained = usa_sm_step }
+					add_to_variable = { USA_we_output = usa_sm_step }
+					force_update_dynamic_modifier = yes
+				}
+			}
+			if = {
+				limit = { has_completed_focus = USA_war_productions_board }
+				USA_WPB_monthly = yes
+			}
 			add_to_variable = { USA_we_facility_speed = 0.01 }
 			if = {
 				limit = { check_variable = { USA_we_facility_speed < 0 } }
