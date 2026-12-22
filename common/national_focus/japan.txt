@@ -1,6 +1,6 @@
 focus_tree = {
 	id = japan
-	continuous_focus_position = { x = 3650 y = 1720 } 
+	continuous_focus_position = { x = 3700 y = 820 } 
 	country = {
 		factor = 0
 		modifier = {
@@ -78,18 +78,575 @@ focus_tree = {
 		}
 	}
 
+	# ---- Navy and air ----
 	focus = {
 		id = JAP_establish_kantai_kessen
 		icon = GFX_JAP_establish_kantai_kessen-905217
-		x = 41
+		x = 45
 		y = 0
 		cost = 5
+		ai_will_do = { factor = 4 }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
 		completion_reward = {
 			navy_experience = 150
 			JAP_kantai_kessen_dockyards = yes
 		}
-		search_filters = {
-			FOCUS_FILTER_RESEARCH
+	}
+	focus = {
+		id = JAP_form_the_snlf
+		icon = GFX_JAP_form_the_snlf-905228
+		x = 35
+		y = 1
+		cost = 3
+		prerequisite = { focus = JAP_establish_kantai_kessen }
+		ai_will_do = { factor = 2 }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		completion_reward = {
+			custom_effect_tooltip = JAP_navy_spirit_changed_tt
+			add_to_variable = { var = JAP_navy_special_forces_cap_flat value = 36 tooltip = JAP_snlf_special_forces_tt }
+			add_to_variable = { var = JAP_navy_invasion_planning value = 0.10 tooltip = JAP_snlf_invasion_planning_tt }
+			add_to_variable = { var = JAP_navy_invasion_preparation value = -0.5 tooltip = JAP_snlf_invasion_prep_tt }
+
+			# Transport submarines reinforce island garrisons, hardening them against amphibious assault.
+			add_to_variable = { var = JAP_amphibious_invasion_defence_var value = 0.1 tooltip = JAP_transport_sub_invasion_defence_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
+		}
+	}
+	focus = {
+		id = JAP_strenghten_the_island_defences
+		icon = GFX_JAP_strenghten_the_island_defences-905233
+		x = 35
+		y = 2
+		cost = 5
+		prerequisite = { focus = JAP_form_the_snlf }
+		ai_will_do = { factor = 2 }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		completion_reward = {
+			custom_effect_tooltip = JAP_island_defences_tt
+			JAP_strengthen_island_defences = yes
+		}
+	}
+	focus = {
+		id = JAP_cruiser_submarines
+		icon = GFX_JAP_transport_submarine_technology-905230
+		x = 37
+		y = 1
+		cost = 3
+		prerequisite = { focus = JAP_establish_kantai_kessen }
+		ai_will_do = { factor = 2 }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		completion_reward = {
+			add_tech_bonus = { name = JAP_submarine_bonus bonus = 1.0 uses = 1 category = ss_tech }
+			custom_effect_tooltip = JAP_navy_spirit_changed_tt
+			add_to_variable = { var = JAP_navy_convoy_raiding_efficiency_factor value = 0.10 tooltip = JAP_nav_raiding_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
+		}
+	}
+	focus = {
+		id = JAP_convoy_escorts
+		icon = GFX_focus_JAP_convoy_escorts
+		x = 37
+		y = 2
+		cost = 5
+		prerequisite = { focus = JAP_cruiser_submarines }
+		ai_will_do = { factor = 2 }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		completion_reward = {
+			add_tech_bonus = { name = JAP_escort_bonus bonus = 1.0 uses = 1 category = asw_tech }
+			custom_effect_tooltip = JAP_navy_spirit_changed_tt
+			add_to_variable = { var = JAP_navy_convoy_escort_efficiency value = 0.10 tooltip = convoy_escort_efficiency_tt }
+			add_to_variable = { var = JAP_navy_navy_submarine_detection_factor value = 0.10 tooltip = navy_submarine_detection_factor_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
+		}
+	}
+	focus = {
+		id = JAP_favour_the_fleet_faction
+		icon = GFX_JAP_favour_the_fleet_faction-905216
+		x = 41
+		y = 1
+		cost = 5
+		prerequisite = { focus = JAP_establish_kantai_kessen }
+		ai_will_do = { factor = 3 }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		completion_reward = {
+			if = {
+				limit = { NOT = { has_country_flag = JAP_navy_faction_favoured } }
+				custom_effect_tooltip = JAP_navy_first_faction_tt
+				JAP_soemu_toyoda = {
+					add_unit_leader_trait = old_guard_navy
+					add_unit_leader_trait = bold
+					add_unit_leader_trait = ironside
+				}
+				JAP_jisaburo_ozawa = {
+					add_unit_leader_trait = bold
+					add_unit_leader_trait = navy_career_officer
+					add_unit_leader_trait = aviation_enthusiast
+					add_unit_leader_trait = superior_tactician
+					add_unit_leader_trait = fly_swatter
+				}
+				add_tech_bonus = { name = JAP_fleet_armour_bonus bonus = 3.0 uses = 1 technology = improved_heavy_armor_scheme }
+				hidden_effect = { set_country_flag = JAP_navy_faction_favoured }
+			}
+			else = {
+				custom_effect_tooltip = JAP_navy_second_faction_tt
+				navy_experience = 25
+			}
+		}
+	}
+	focus = {
+		id = JAP_prepare_for_poor_weather
+		icon = GFX_JAP_prepare_for_poor_weather-905237
+		x = 39
+		y = 2
+		cost = 3
+		prerequisite = { focus = JAP_favour_the_fleet_faction }
+		ai_will_do = { factor = 2 }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		completion_reward = {
+			JAP_soemu_toyoda = { add_unit_leader_trait = blue_water_expert }
+			JAP_jisaburo_ozawa = { add_unit_leader_trait = blue_water_expert }
+			custom_effect_tooltip = JAP_navy_spirit_changed_tt
+			hidden_effect = { force_update_dynamic_modifier = yes }
+			add_to_variable = { var = JAP_navy_naval_heavy_gun_hit_chance_factor value = 0.10 tooltip = JAP_poor_weather_gun_tt }
+		}
+	}
+	focus = {
+		id = JAP_develop_the_type_23_fire_control_radar
+		icon = GFX_focus_JAP_develop_the_type_23_fire_control_radar
+		x = 39
+		y = 3
+		cost = 5
+		prerequisite = { focus = JAP_prepare_for_poor_weather }
+		available = { date > 1940.1.1 }
+		ai_will_do = { factor = 2 }
+		search_filters = { FOCUS_FILTER_RESEARCH }
+		completion_reward = {
+			add_tech_bonus = { name = JAP_fire_control_bonus bonus = 0.75 uses = 1 technology = fire_control_methods_3 }
+			add_tech_bonus = { name = JAP_radar_bonus bonus = 0.75 uses = 1 technology = centimetric_radar }
+		}
+	}
+	focus = {
+		id = JAP_advanced_torpedo_cruisers
+		icon = GFX_JAP_advanced_torpedo_cruisers-905227
+		x = 41
+		y = 2
+		cost = 3
+		prerequisite = { focus = JAP_favour_the_fleet_faction }
+		ai_will_do = { factor = 2 }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		completion_reward = {
+			custom_effect_tooltip = JAP_navy_spirit_changed_tt
+			hidden_effect = { force_update_dynamic_modifier = yes }
+			add_to_variable = { var = JAP_navy_naval_torpedo_screen_penetration_factor value = 0.20 tooltip = JAP_torp_cruiser_screen_tt }
+			add_to_variable = { var = JAP_navy_naval_torpedo_hit_chance_factor value = 0.025 tooltip = JAP_torp_cruiser_hit_tt }
+			add_tech_bonus = { name = JAP_torpedo_bonus bonus = 1.0 uses = 1 category = cat_torpedoes }
+		}
+	}
+	focus = {
+		id = JAP_long_lance_destroyers
+		icon = GFX_focus_JAP_long_lance_destroyers
+		x = 41
+		y = 3
+		cost = 5
+		prerequisite = { focus = JAP_advanced_torpedo_cruisers }
+		ai_will_do = { factor = 2 }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		completion_reward = {
+			add_tech_bonus = { name = JAP_destroyer_bonus bonus = 1.0 uses = 1 category = dd_tech }
+			custom_effect_tooltip = JAP_navy_spirit_changed_tt
+			add_to_variable = { var = JAP_navy_navy_screen_attack_factor value = 0.10 tooltip = JAP_nav_screen_tt }
+			add_to_variable = { var = JAP_navy_naval_night_attack value = 0.10 tooltip = JAP_nav_night_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
+		}
+	}
+	focus = {
+		id = JAP_lay_down_the_bungo_class
+		icon = GFX_JAP_lay_down_the_bungo_class-905236
+		x = 43
+		y = 2
+		cost = 3
+		prerequisite = { focus = JAP_favour_the_fleet_faction }
+		prerequisite = { focus = JAP_begin_the_third_circle_plan }
+		ai_will_do = { factor = 3 }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		completion_reward = {
+			set_technology = { improved_ship_hull_heavy = 1 advanced_heavy_battery = 1 }
+			add_tech_bonus = { name = JAP_heavy_ship_bonus bonus = 0.75 uses = 1 technology = advanced_ship_hull_heavy }
+			create_equipment_variant = {
+				name = "Bungo Class"
+				type = ship_hull_heavy_3
+				name_group = JAP_BB_HISTORICAL
+				parent_version = 0
+				modules = {
+					fixed_ship_battery_slot = ship_heavy_battery_4
+					fixed_ship_anti_air_slot = ship_anti_air_1
+					fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+					fixed_ship_radar_slot = empty
+					fixed_ship_engine_slot = heavy_ship_engine_3
+					fixed_ship_secondaries_slot = ship_secondaries_2
+					fixed_ship_armor_slot = ship_armor_bb_2
+					front_1_custom_slot = ship_heavy_battery_4
+					mid_1_custom_slot = ship_secondaries_2
+					mid_2_custom_slot = ship_anti_air_1
+					mid_3_custom_slot = empty
+					rear_1_custom_slot = ship_heavy_battery_4
+					rear_2_custom_slot = empty
+				}
+			}
+			custom_effect_tooltip = JAP_bungo_spawn_tt
+			hidden_effect = {
+				add_equipment_production = { equipment = { type = ship_hull_heavy_3 creator = JAP version_name = "Bungo Class" } requested_factories = 5 progress = 0.25 amount = 1 }
+				add_equipment_production = { equipment = { type = ship_hull_heavy_3 creator = JAP version_name = "Bungo Class" } requested_factories = 5 progress = 0.25 amount = 1 }
+			}
+		}
+	}
+	focus = {
+		id = JAP_develop_the_azuma_class
+		icon = GFX_JAP_develop_the_azuma_class-905231
+		x = 43
+		y = 3
+		cost = 5
+		prerequisite = { focus = JAP_lay_down_the_bungo_class }
+		prerequisite = { focus = JAP_fourth_circle_plan }
+		ai_will_do = { factor = 2 }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		completion_reward = {
+			add_tech_bonus = { name = JAP_cruiser_bonus bonus = 1.0 uses = 1 technology = advanced_ship_hull_cruiser }
+			custom_effect_tooltip = JAP_navy_spirit_changed_tt
+			custom_effect_tooltip = JAP_eq_azuma_tt
+			hidden_effect = { add_ideas = JAP_azuma_class }
+		}
+	}
+	focus = {
+		id = JAP_the_ultimate_battleship
+		icon = GFX_JAP_the_ultimate_battleship-905234
+		x = 43
+		y = 4
+		cost = 7
+		prerequisite = { focus = JAP_develop_the_azuma_class }
+		ai_will_do = { factor = 2 }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		completion_reward = {
+			custom_effect_tooltip = JAP_eq_a150_header_tt
+			custom_effect_tooltip = JAP_eq_a150_tt
+			hidden_effect = { add_timed_idea = { idea = JAP_a150_class days = 730 } }
+			# Unlock the super-heavy hull, design the A-150, and lay down 3 of them half-complete.
+			set_technology = { ship_hull_super_heavy = 1 basic_heavy_battery = 1 basic_battery = 1 basic_light_battery = 1 basic_ship_hull_heavy = 1 basic_fire_control_system = 1 }
+			create_equipment_variant = {
+				name = "A-150 Class"
+				type = ship_hull_super_heavy_1
+				modules = {
+					fixed_ship_battery_slot = ship_super_heavy_battery_1
+					fixed_ship_anti_air_slot = ship_anti_air_1
+					fixed_ship_fire_control_system_slot = ship_fire_control_system_1
+					fixed_ship_radar_slot = empty
+					fixed_ship_engine_slot = heavy_ship_engine_2
+					fixed_ship_secondaries_slot = ship_secondaries_2
+					fixed_ship_armor_slot = ship_armor_shbb
+					front_1_custom_slot = ship_super_heavy_battery_1
+					front_2_custom_slot = ship_super_heavy_battery_1
+					mid_1_custom_slot = ship_secondaries_2
+					mid_2_custom_slot = ship_anti_air_1
+					mid_3_custom_slot = ship_secondaries_2
+					rear_1_custom_slot = ship_super_heavy_battery_1
+					rear_2_custom_slot = ship_super_heavy_battery_1
+				}
+			}
+			custom_effect_tooltip = JAP_a150_spawn_tt
+			# Three separate production lines, each one A-150 half-complete.
+			hidden_effect = {
+				add_equipment_production = { equipment = { type = ship_hull_super_heavy_1 creator = JAP version_name = "A-150 Class" } requested_factories = 10 progress = 0.5 amount = 1 }
+				add_equipment_production = { equipment = { type = ship_hull_super_heavy_1 creator = JAP version_name = "A-150 Class" } requested_factories = 10 progress = 0.5 amount = 1 }
+				add_equipment_production = { equipment = { type = ship_hull_super_heavy_1 creator = JAP version_name = "A-150 Class" } requested_factories = 10 progress = 0.5 amount = 1 }
+			}
+		}
+	}
+	focus = {
+		id = JAP_begin_the_third_circle_plan
+		icon = GFX_JAP_begin_the_third_circle_plan-905220
+		x = 45
+		y = 1
+		cost = 5
+		prerequisite = { focus = JAP_establish_kantai_kessen }
+		available = { date > 1937.1.1 }
+		ai_will_do = { factor = 4 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			custom_effect_tooltip = JAP_eco_spirit_changed_tt
+			add_to_variable = { var = JAP_eco_industrial_capacity_dockyard value = 0.15 tooltip = JAP_third_circle_output_tt }
+			add_to_variable = { var = JAP_eco_production_speed_dockyard_factor value = 0.15 tooltip = JAP_third_circle_construction_tt }
+		}
+	}
+	focus = {
+		id = JAP_fourth_circle_plan
+		icon = GFX_JAP_fourth_circle_plan-905219
+		x = 45
+		y = 2
+		cost = 5
+		prerequisite = { focus = JAP_begin_the_third_circle_plan }
+		available = { date > 1939.1.1 }
+		ai_will_do = { factor = 4 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			custom_effect_tooltip = JAP_eco_spirit_changed_tt
+			add_to_variable = { var = JAP_eco_industrial_capacity_dockyard value = 0.20 tooltip = JAP_fourth_circle_output_tt }
+			add_to_variable = { var = JAP_eco_production_speed_dockyard_factor value = 0.30 tooltip = JAP_fourth_circle_construction_tt }
+		}
+	}
+	focus = {
+		id = JAP_final_fifth_circle_plan
+		icon = GFX_JAP_final_fifth_circle_plan-905221
+		x = 45
+		y = 3
+		cost = 5
+		prerequisite = { focus = JAP_fourth_circle_plan }
+		available = { date > 1941.1.1 }
+		ai_will_do = { factor = 4 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			custom_effect_tooltip = JAP_eco_spirit_changed_tt
+			add_to_variable = { var = JAP_eco_industrial_capacity_factory value = -0.15 tooltip = JAP_fifth_circle_factory_tt }
+			add_to_variable = { var = JAP_eco_industrial_capacity_dockyard value = 0.25 tooltip = JAP_fifth_circle_output_tt }
+			JAP_fifth_circle_dockyards = yes
+		}
+	}
+	focus = {
+		id = JAP_favour_the_treaty_faction
+		icon = GFX_JAP_favour_the_treaty_faction-905215
+		x = 49
+		y = 1
+		cost = 5
+		prerequisite = { focus = JAP_establish_kantai_kessen }
+		ai_will_do = { factor = 3 }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		completion_reward = {
+			if = {
+				limit = { NOT = { has_country_flag = JAP_navy_faction_favoured } }
+				custom_effect_tooltip = JAP_navy_first_faction_tt
+				JAP_mineichi_koga = {
+					add_unit_leader_trait = bold
+					add_unit_leader_trait = battleship_adherent
+					add_unit_leader_trait = fleet_protector
+					add_unit_leader_trait = superior_tactician
+					add_unit_leader_trait = spotter
+				}
+				JAP_isoroku_yamamoto = {
+					add_unit_leader_trait = bold
+					add_unit_leader_trait = aviation_enthusiast
+					add_unit_leader_trait = superior_tactician
+					add_unit_leader_trait = spotter
+					add_unit_leader_trait = air_controller
+				}
+				add_tech_bonus = { name = JAP_treaty_bomber_bonus bonus = 2.0 uses = 1 technology = naval_bomber3 }
+				hidden_effect = { set_country_flag = JAP_navy_faction_favoured }
+			}
+			else = {
+				custom_effect_tooltip = JAP_navy_second_faction_tt
+				navy_experience = 25
+			}
+		}
+	}
+	focus = {
+		id = JAP_lay_down_the_shokaku_class
+		icon = GFX_JAP_lay_down_the_shokaku_class-905224
+		x = 47
+		y = 2
+		cost = 3
+		prerequisite = { focus = JAP_favour_the_treaty_faction }
+		prerequisite = { focus = JAP_begin_the_third_circle_plan }
+		ai_will_do = { factor = 3 }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		completion_reward = {
+			add_tech_bonus = { name = JAP_carrier_bonus bonus = 1.0 uses = 1 technology = improved_ship_hull_carrier }
+			add_tech_bonus = { name = JAP_damage_control_bonus bonus = 0.75 uses = 1 technology = damage_control_2 }
+		}
+	}
+	focus = {
+		id = JAP_carrier_air_groups
+		icon = GFX_focus_JAP_carrier_air_groups
+		x = 49
+		y = 2
+		cost = 5
+		prerequisite = { focus = JAP_favour_the_treaty_faction }
+		ai_will_do = { factor = 2 }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		completion_reward = {
+			navy_experience = 25
+			add_tech_bonus = { name = JAP_carrier_air_bonus bonus = 1.0 uses = 2 category = naval_air }
+			custom_effect_tooltip = JAP_navy_spirit_changed_tt
+			add_to_variable = { var = JAP_navy_navy_carrier_air_agility_factor value = 0.05 tooltip = navy_carrier_air_agility_factor_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
+		}
+	}
+	focus = {
+		id = JAP_form_the_kido_butai
+		icon = GFX_JAP_form_the_kido_butai-905226
+		x = 47
+		y = 3
+		cost = 5
+		prerequisite = { focus = JAP_lay_down_the_shokaku_class }
+		prerequisite = { focus = JAP_carrier_air_groups }
+		prerequisite = { focus = JAP_fourth_circle_plan }
+		ai_will_do = { factor = 3 }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		completion_reward = {
+			custom_effect_tooltip = JAP_navy_spirit_changed_tt
+			add_to_variable = { var = JAP_navy_navy_carrier_air_attack_factor value = 0.15 tooltip = JAP_kido_attack_tt }
+			add_to_variable = { var = JAP_navy_navy_carrier_air_targetting_factor value = 0.15 tooltip = JAP_kido_target_tt }
+			add_to_variable = { var = JAP_navy_navy_carrier_air_agility_factor value = 0.15 tooltip = JAP_kido_agility_tt }
+
+			add_to_variable = { var = JAP_navy_sortie_efficiency value = 0.15 tooltip = JAP_mobile_fleet_sortie_tt }
+
+			add_to_variable = { var = JAP_navy_naval_strike_attack_factor value = 0.10 tooltip = JAP_type91_bombing_tt }
+			add_to_variable = { var = JAP_navy_naval_strike_targetting_factor value = 0.05 tooltip = JAP_type91_targeting_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
+		}
+	}
+	focus = {
+		id = JAP_lay_down_the_taiho_class
+		icon = GFX_focus_JAP_lay_down_the_taiho_class
+		x = 47
+		y = 4
+		cost = 7
+		prerequisite = { focus = JAP_form_the_kido_butai }
+		ai_will_do = { factor = 2 }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		completion_reward = {
+			add_tech_bonus = { name = JAP_carrier_bonus bonus = 1.5 uses = 1 technology = advanced_ship_hull_carrier }
+			custom_effect_tooltip = JAP_navy_spirit_changed_tt
+			custom_effect_tooltip = JAP_eq_taiho_tt
+			hidden_effect = { add_ideas = JAP_taiho_class }
+		}
+	}
+	focus = {
+		id = JAP_land_based_naval_bombers
+		icon = GFX_focus_JAP_land_based_naval_bombers
+		x = 51
+		y = 2
+		cost = 3
+		prerequisite = { focus = JAP_favour_the_treaty_faction focus = JAP_the_perfect_zero }
+		ai_will_do = { factor = 2 }
+		search_filters = { FOCUS_FILTER_AIR_XP }
+		completion_reward = {
+			air_experience = 15
+			add_tech_bonus = { name = JAP_naval_bomber_bonus bonus = 1.0 uses = 2 category = naval_bomber }
+			custom_effect_tooltip = JAP_ijnas_yokosuka_tt
+			set_country_flag = JAP_yokosuka_torpedo_trait_unlocked
+			custom_effect_tooltip = JAP_navy_spirit_changed_tt
+			add_to_variable = { var = JAP_navy_naval_strike_attack_factor value = 0.05 tooltip = JAP_nav_strike_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
+		}
+	}
+	focus = {
+		id = JAP_long_range_strikes
+		icon = GFX_focus_JAP_long_range_strikes
+		x = 51
+		y = 3
+		cost = 5
+		prerequisite = { focus = JAP_land_based_naval_bombers }
+		ai_will_do = { factor = 2 }
+		search_filters = { FOCUS_FILTER_AIR_XP }
+		completion_reward = {
+			custom_effect_tooltip = JAP_navy_spirit_changed_tt
+			custom_effect_tooltip = JAP_eq_land_attack_tt
+			hidden_effect = { add_ideas = JAP_land_attack_air_corps }
+		}
+	}
+	focus = {
+		id = JAP_air_modernisation
+		icon = GFX_focus_JAP_air_modernisation
+		x = 55
+		y = 0
+		cost = 5
+		ai_will_do = { factor = 4 }
+		search_filters = { FOCUS_FILTER_AIR_XP }
+		completion_reward = {
+			air_experience = 25
+			add_tech_bonus = { name = JAP_air_modernisation_bonus bonus = 1.0 uses = 1 category = light_fighter }
+		}
+	}
+	focus = {
+		id = JAP_the_perfect_zero
+		icon = GFX_JAP_the_perfect_zero-905212
+		x = 53
+		y = 1
+		cost = 5
+		prerequisite = { focus = JAP_air_modernisation }
+		available = { date > 1937.9.12 }
+		ai_will_do = { factor = 3 }
+		search_filters = { FOCUS_FILTER_AIR_XP }
+		completion_reward = {
+			mio:JAP_mitsubishi_organization = { add_mio_funds = 1500 }
+			set_technology = { cv_fighter3 = 1 }
+			add_tech_bonus = { name = JAP_perfect_zero_bonus bonus = 2.0 uses = 1 technology = cv_fighter4 }
+		}
+	}
+	focus = {
+		id = JAP_hayabusa_fighter
+		icon = GFX_focus_JAP_hayabusa_fighter
+		x = 55
+		y = 1
+		cost = 5
+		prerequisite = { focus = JAP_air_modernisation }
+		ai_will_do = { factor = 3 }
+		search_filters = { FOCUS_FILTER_AIR_XP }
+		completion_reward = {
+			mio:JAP_nakajima_organization = { add_mio_funds = 2000 }
+			air_experience = 15
+			add_tech_bonus = { name = JAP_hayabusa_bonus bonus = 1.0 uses = 2 category = light_fighter }
+			custom_effect_tooltip = JAP_army_spirit_changed_tt
+			custom_effect_tooltip = JAP_eq_ijaas_tt
+			hidden_effect = { add_ideas = JAP_ijaas_fighters }
+		}
+	}
+	focus = {
+		id = JAP_funding_for_high_altitude_combat
+		icon = GFX_JAP_funding_for_high_altitude_combat-905213
+		x = 55
+		y = 2
+		cost = 5
+		prerequisite = { focus = JAP_hayabusa_fighter }
+		ai_will_do = { factor = 2 }
+		search_filters = { FOCUS_FILTER_AIR_XP }
+		completion_reward = {
+			add_tech_bonus = { name = JAP_heavy_fighter_bonus bonus = 1.5 uses = 2 technology = heavy_fighter1 technology = heavy_fighter2 technology = heavy_fighter3 }
+			custom_effect_tooltip = JAP_army_spirit_changed_tt
+			custom_effect_tooltip = JAP_eq_altitude_gain_tt
+			hidden_effect = { swap_ideas = { remove_idea = JAP_ijaas_fighters add_idea = JAP_ijaas_high_altitude } }
+		}
+	}
+	focus = {
+		id = JAP_army_air_support
+		icon = GFX_focus_JAP_army_air_support
+		x = 57
+		y = 1
+		cost = 3
+		prerequisite = { focus = JAP_air_modernisation }
+		ai_will_do = { factor = 2 }
+		search_filters = { FOCUS_FILTER_AIR_XP }
+		completion_reward = {
+			add_tech_bonus = { name = JAP_army_air_support_bonus bonus = 1.0 uses = 2 category = cas_bomber category = tactical_bomber }
+			custom_effect_tooltip = JAP_army_spirit_changed_tt
+			add_to_variable = { var = JAP_army_ground_attack_factor value = 0.05 tooltip = JAP_arm_ground_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
+		}
+	}
+	focus = {
+		id = JAP_air_supremacy
+		icon = GFX_focus_JAP_air_supremacy
+		x = 56
+		y = 3
+		cost = 7
+		prerequisite = { focus = JAP_funding_for_high_altitude_combat }
+		prerequisite = { focus = JAP_army_air_support }
+		ai_will_do = { factor = 2 }
+		search_filters = { FOCUS_FILTER_AIR_XP }
+		completion_reward = {
+			air_experience = 50
+			add_doctrine_cost_reduction = { name = JAP_air_supremacy_doctrine cost_reduction = 0.5 uses = 2 category = air_doctrine }
+			custom_effect_tooltip = JAP_army_spirit_changed_tt
+			add_to_variable = { var = JAP_army_air_superiority_bonus_in_combat value = 0.05 tooltip = JAP_arm_airsup_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
 		}
 	}
 
@@ -195,7 +752,9 @@ focus_tree = {
 		ai_will_do = { factor = 4 }
 		search_filters = { FOCUS_FILTER_ARMY_XP }
 		completion_reward = {
-			add_ideas = JAP_ugaki_production
+			custom_effect_tooltip = JAP_army_spirit_changed_tt
+			custom_effect_tooltip = JAP_eq_gun_works_tt
+			hidden_effect = { add_ideas = JAP_ugaki_production }
 		}
 	}
 	focus = {
@@ -208,8 +767,9 @@ focus_tree = {
 		ai_will_do = { factor = 4 }
 		search_filters = { FOCUS_FILTER_ARMY_XP }
 		completion_reward = {
-			add_ideas = JAP_cannon_modernization
 			custom_effect_tooltip = JAP_army_spirit_changed_tt
+			custom_effect_tooltip = JAP_eq_cannon_tt
+			hidden_effect = { add_ideas = JAP_cannon_modernization }
 			add_to_variable = { var = JAP_army_army_army_artillery_attack_factor value = 0.05 tooltip = army_artillery_attack_factor_tt }
 			add_to_variable = { var = JAP_army_coordination_bonus value = 0.05 tooltip = JAP_arm_coordination_tt }
 			hidden_effect = { force_update_dynamic_modifier = yes }
@@ -292,7 +852,9 @@ focus_tree = {
 		ai_will_do = { factor = 2 }
 		search_filters = { FOCUS_FILTER_ARMY_XP }
 		completion_reward = {
-			add_ideas = JAP_air_superiority
+			custom_effect_tooltip = JAP_army_spirit_changed_tt
+			custom_effect_tooltip = JAP_eq_wings_tt
+			hidden_effect = { add_ideas = JAP_air_superiority }
 		}
 	}
 	focus = {
@@ -572,106 +1134,6 @@ focus_tree = {
 		search_filters = {
 			FOCUS_FILTER_POLITICAL
 		}
-
-	}
-
-	focus = {
-		id = JAP_favour_the_fleet_faction
-		icon = GFX_JAP_favour_the_fleet_faction-905216
-		x = 36
-		y = 1
-		mutually_exclusive = { focus = JAP_favour_the_treaty_faction }
-		cost = 5
-		completion_reward = {
-			JAP_soemu_toyoda = {
-				add_unit_leader_trait = old_guard_navy
-				add_unit_leader_trait = bold
-				add_unit_leader_trait = ironside
-			}
-			JAP_jisaburo_ozawa = {
-				add_unit_leader_trait = bold
-				add_unit_leader_trait = navy_career_officer
-				add_unit_leader_trait = aviation_enthusiast
-				add_unit_leader_trait = superior_tactician
-				add_unit_leader_trait = fly_swatter
-			}
-			add_tech_bonus = { name = JAP_fleet_armour_bonus bonus = 3.0 uses = 1 technology = improved_heavy_armor_scheme }
-		}
-		search_filters = {
-			FOCUS_FILTER_RESEARCH
-		}
-		prerequisite = { focus = JAP_establish_kantai_kessen  }
-
-	}
-
-	focus = {
-		id = JAP_favour_the_treaty_faction
-		icon = GFX_JAP_favour_the_treaty_faction-905215
-		x = 46
-		y = 1
-		mutually_exclusive = { focus = JAP_favour_the_fleet_faction }
-		cost = 5
-		completion_reward = {
-			JAP_mineichi_koga = {
-				add_unit_leader_trait = bold
-				add_unit_leader_trait = battleship_adherent
-				add_unit_leader_trait = fleet_protector
-				add_unit_leader_trait = superior_tactician
-				add_unit_leader_trait = spotter
-			}
-			JAP_isoroku_yamamoto = {
-				add_unit_leader_trait = bold
-				add_unit_leader_trait = aviation_enthusiast
-				add_unit_leader_trait = superior_tactician
-				add_unit_leader_trait = spotter
-				add_unit_leader_trait = air_controller
-			}
-			add_tech_bonus = { name = JAP_treaty_bomber_bonus bonus = 2.0 uses = 1 technology = naval_bomber3 }
-		}
-		search_filters = {
-			FOCUS_FILTER_RESEARCH
-		}
-		prerequisite = { focus = JAP_establish_kantai_kessen  }
-
-	}
-
-	focus = {
-		id = JAP_favour_the_ijaas
-		icon = GFX_JAP_favour_the_ijaas-905203
-		x = 50
-		y = 1
-		mutually_exclusive = { focus = JAP_favour_the_ijnas }
-		prerequisite = { focus = JAP_air_modernisation }
-		cost = 5
-		completion_reward = {
-			mio:JAP_nakajima_organization = { add_mio_funds = 2000 }
-			add_ideas = JAP_ijaas_fighters
-		}
-		search_filters = {
-			FOCUS_FILTER_RESEARCH
-		}
-
-
-	}
-
-	focus = {
-		id = JAP_favour_the_ijnas
-		icon = GFX_JAP_favour_the_ijnas-905204
-		x = 54
-		y = 1
-		mutually_exclusive = { focus = JAP_favour_the_ijaas }
-		prerequisite = { focus = JAP_air_modernisation }
-		cost = 5
-		completion_reward = {
-			mio:JAP_mitsubishi_organization = { add_mio_funds = 1500 }
-			# Unlock Yokosuka's Type 91 Aerial Torpedo Integration trait.
-			custom_effect_tooltip = JAP_ijnas_yokosuka_tt
-			set_country_flag = JAP_yokosuka_torpedo_trait_unlocked
-		}
-		search_filters = {
-			FOCUS_FILTER_RESEARCH
-		}
-
 
 	}
 
@@ -984,150 +1446,6 @@ focus_tree = {
 	}
 
 	focus = {
-		id = JAP_prepare_for_poor_weather
-		icon = GFX_JAP_prepare_for_poor_weather-905237
-		x = 35
-		y = 2
-		cost = 5
-		completion_reward = {
-			JAP_soemu_toyoda = { add_unit_leader_trait = blue_water_expert }
-			JAP_jisaburo_ozawa = { add_unit_leader_trait = blue_water_expert }
-			custom_effect_tooltip = JAP_navy_spirit_changed_tt
-			hidden_effect = { force_update_dynamic_modifier = yes }
-			add_to_variable = { var = JAP_navy_naval_heavy_gun_hit_chance_factor value = 0.10 tooltip = JAP_poor_weather_gun_tt }
-		}
-		search_filters = {
-			FOCUS_FILTER_POLITICAL
-		}
-		prerequisite = { focus = JAP_favour_the_fleet_faction  }
-	}
-
-	focus = {
-		id = JAP_lay_down_the_bungo_class
-		icon = GFX_JAP_lay_down_the_bungo_class-905236
-		x = 37
-		y = 2
-		cost = 5
-		completion_reward = {
-			set_technology = { improved_ship_hull_heavy = 1 advanced_heavy_battery = 1 }
-			add_tech_bonus = { name = JAP_heavy_ship_bonus bonus = 0.75 uses = 1 technology = advanced_ship_hull_heavy }
-		}
-		search_filters = {
-			FOCUS_FILTER_RESEARCH
-		}
-		prerequisite = { focus = JAP_favour_the_fleet_faction  }
-	}
-
-	focus = {
-		id = JAP_advanced_torpedo_cruisers
-		icon = GFX_JAP_advanced_torpedo_cruisers-905227
-		x = 39
-		y = 2
-		cost = 5
-		completion_reward = {
-			custom_effect_tooltip = JAP_navy_spirit_changed_tt
-			hidden_effect = { force_update_dynamic_modifier = yes }
-			add_to_variable = { var = JAP_navy_naval_torpedo_screen_penetration_factor value = 0.20 tooltip = JAP_torp_cruiser_screen_tt }
-			add_to_variable = { var = JAP_navy_naval_torpedo_hit_chance_factor value = 0.025 tooltip = JAP_torp_cruiser_hit_tt }
-			add_tech_bonus = { name = JAP_torpedo_bonus bonus = 1.0 uses = 1 category = cat_torpedoes }
-		}
-		search_filters = {
-			FOCUS_FILTER_POLITICAL
-		}
-		prerequisite = { focus = JAP_favour_the_treaty_faction  focus = JAP_favour_the_fleet_faction  }
-	}
-
-	focus = {
-		id = JAP_begin_the_third_circle_plan
-		icon = GFX_JAP_begin_the_third_circle_plan-905220
-		x = 41
-		y = 2
-		cost = 5
-		available = { date > 1937.1.1 } # after Japan has left the London Naval Treaty
-		completion_reward = {
-			custom_effect_tooltip = JAP_eco_spirit_changed_tt
-			add_to_variable = { var = JAP_eco_industrial_capacity_dockyard value = 0.15 tooltip = JAP_third_circle_output_tt }
-			add_to_variable = { var = JAP_eco_production_speed_dockyard_factor value = 0.15 tooltip = JAP_third_circle_construction_tt }
-		}
-		search_filters = {
-			FOCUS_FILTER_RESEARCH
-		}
-		prerequisite = { focus = JAP_favour_the_fleet_faction  focus = JAP_favour_the_treaty_faction  }
-	}
-
-	focus = {
-		id = JAP_form_the_snlf
-		icon = GFX_JAP_form_the_snlf-905228
-		x = 43
-		y = 2
-		cost = 5
-		completion_reward = {
-			custom_effect_tooltip = JAP_navy_spirit_changed_tt
-			add_to_variable = { var = JAP_navy_special_forces_cap_flat value = 36 tooltip = JAP_snlf_special_forces_tt }
-			add_to_variable = { var = JAP_navy_invasion_planning value = 0.10 tooltip = JAP_snlf_invasion_planning_tt }
-			add_to_variable = { var = JAP_navy_invasion_preparation value = -0.5 tooltip = JAP_snlf_invasion_prep_tt }
-
-			# Transport submarines reinforce island garrisons, hardening them against amphibious assault.
-			add_to_variable = { var = JAP_amphibious_invasion_defence_var value = 0.1 tooltip = JAP_transport_sub_invasion_defence_tt }
-			hidden_effect = { force_update_dynamic_modifier = yes }
-		}
-		search_filters = {
-			FOCUS_FILTER_RESEARCH
-		}
-		prerequisite = { focus = JAP_favour_the_fleet_faction  focus = JAP_favour_the_treaty_faction  }
-	}
-
-	focus = {
-		id = JAP_lay_down_the_shokaku_class
-		icon = GFX_JAP_lay_down_the_shokaku_class-905224
-		x = 47
-		y = 2
-		cost = 5
-		completion_reward = {
-			set_technology = { improved_ship_hull_carrier = 1 }
-			add_tech_bonus = { name = JAP_carrier_bonus bonus = 0.75 uses = 1 technology = advanced_ship_hull_carrier }
-		}
-		search_filters = {
-			FOCUS_FILTER_RESEARCH
-		}
-		prerequisite = { focus = JAP_favour_the_treaty_faction  }
-	}
-
-	focus = {
-		id = JAP_funding_for_high_altitude_combat
-		icon = GFX_JAP_funding_for_high_altitude_combat-905213
-		x = 49
-		y = 2
-		prerequisite = { focus = JAP_favour_the_ijaas }
-		cost = 5
-		completion_reward = {
-			add_tech_bonus = { name = JAP_heavy_fighter_bonus bonus = 1.5 uses = 2 technology = heavy_fighter1 technology = heavy_fighter2 technology = heavy_fighter3 }
-		}
-		search_filters = {
-			FOCUS_FILTER_RESEARCH
-		}
-
-	}
-
-	focus = {
-		id = JAP_the_perfect_zero
-		icon = GFX_JAP_the_perfect_zero-905212
-		x = 53
-		y = 2
-		prerequisite = { focus = JAP_favour_the_ijnas }
-		cost = 5
-		completion_reward = {
-			set_technology = { cv_fighter3 = 1 }
-			add_tech_bonus = { name = JAP_perfect_zero_bonus bonus = 2.0 uses = 1 technology = cv_fighter4 }
-		}
-		search_filters = {
-			FOCUS_FILTER_RESEARCH
-		}
-
-		available = { date > 1937.9.12 }
-	}
-
-	focus = {
 		id = JAP_hirotaoutoftime
 		cost = 0
 		available = { always = no } # 0-day focus: auto-completed by JAP_rework on 1937.2.2
@@ -1143,84 +1461,6 @@ focus_tree = {
 			FOCUS_FILTER_POLITICAL
 		}
 
-	}
-
-	focus = {
-		id = JAP_the_ultimate_battleship
-		icon = GFX_JAP_the_ultimate_battleship-905234
-		x = 35
-		y = 3
-		cost = 5
-		completion_reward = {
-			add_timed_idea = { idea = JAP_a150_class days = 730 } # A-150 spirit for 2 years
-			# Unlock the super-heavy hull, design the A-150, and lay down 3 of them half-complete.
-			set_technology = { ship_hull_super_heavy = 1 basic_heavy_battery = 1 basic_battery = 1 basic_light_battery = 1 basic_ship_hull_heavy = 1 basic_fire_control_system = 1 }
-			create_equipment_variant = {
-				name = "A-150 Class"
-				type = ship_hull_super_heavy_1
-				modules = {
-					fixed_ship_battery_slot = ship_super_heavy_battery_1
-					fixed_ship_anti_air_slot = ship_anti_air_1
-					fixed_ship_fire_control_system_slot = ship_fire_control_system_1
-					fixed_ship_radar_slot = empty
-					fixed_ship_engine_slot = heavy_ship_engine_2
-					fixed_ship_secondaries_slot = ship_secondaries_2
-					fixed_ship_armor_slot = ship_armor_shbb
-					front_1_custom_slot = ship_super_heavy_battery_1
-					front_2_custom_slot = ship_super_heavy_battery_1
-					mid_1_custom_slot = ship_secondaries_2
-					mid_2_custom_slot = ship_anti_air_1
-					mid_3_custom_slot = ship_secondaries_2
-					rear_1_custom_slot = ship_super_heavy_battery_1
-					rear_2_custom_slot = ship_super_heavy_battery_1
-				}
-			}
-			custom_effect_tooltip = JAP_a150_spawn_tt
-			# Three separate production lines, each one A-150 half-complete.
-			hidden_effect = {
-				add_equipment_production = { equipment = { type = ship_hull_super_heavy_1 creator = JAP version_name = "A-150 Class" } requested_factories = 10 progress = 0.5 amount = 1 }
-				add_equipment_production = { equipment = { type = ship_hull_super_heavy_1 creator = JAP version_name = "A-150 Class" } requested_factories = 10 progress = 0.5 amount = 1 }
-				add_equipment_production = { equipment = { type = ship_hull_super_heavy_1 creator = JAP version_name = "A-150 Class" } requested_factories = 10 progress = 0.5 amount = 1 }
-			}
-		}
-		search_filters = {
-			FOCUS_FILTER_RESEARCH
-		}
-		prerequisite = { focus = JAP_lay_down_the_bungo_class  } prerequisite = { focus = JAP_prepare_for_poor_weather  }
-	}
-
-	focus = {
-		id = JAP_develop_the_azuma_class
-		icon = GFX_JAP_develop_the_azuma_class-905231
-		x = 39
-		y = 3
-		cost = 5
-		completion_reward = {
-			add_ideas = JAP_azuma_class
-			add_tech_bonus = { name = JAP_cruiser_bonus bonus = 1.0 uses = 1 technology = advanced_ship_hull_cruiser }
-		}
-		search_filters = {
-			FOCUS_FILTER_RESEARCH
-		}
-		prerequisite = { focus = JAP_advanced_torpedo_cruisers  }
-	}
-
-	focus = {
-		id = JAP_fourth_circle_plan
-		icon = GFX_JAP_fourth_circle_plan-905219
-		x = 41
-		y = 3
-		cost = 5
-		available = { date > 1939.1.1 }
-		completion_reward = {
-			custom_effect_tooltip = JAP_eco_spirit_changed_tt
-			add_to_variable = { var = JAP_eco_industrial_capacity_dockyard value = 0.20 tooltip = JAP_fourth_circle_output_tt }
-			add_to_variable = { var = JAP_eco_production_speed_dockyard_factor value = 0.30 tooltip = JAP_fourth_circle_construction_tt }
-		}
-		search_filters = {
-			FOCUS_FILTER_RESEARCH
-		}
-		prerequisite = { focus = JAP_begin_the_third_circle_plan  }
 	}
 
 	focus = {
@@ -1276,83 +1516,6 @@ focus_tree = {
 		}
 		search_filters = {
 			FOCUS_FILTER_POLITICAL
-		}
-
-	}
-
-	focus = {
-		id = JAP_strenghten_the_island_defences
-		icon = GFX_JAP_strenghten_the_island_defences-905233
-		x = 38
-		y = 4
-		cost = 5
-		completion_reward = {
-			custom_effect_tooltip = JAP_island_defences_tt
-			JAP_strengthen_island_defences = yes
-		}
-		search_filters = {
-			FOCUS_FILTER_RESEARCH
-		}
-		prerequisite = { focus = JAP_favour_the_treaty_faction  focus = JAP_favour_the_fleet_faction  }
-	}
-
-	focus = {
-		id = JAP_final_fifth_circle_plan
-		icon = GFX_JAP_final_fifth_circle_plan-905221
-		x = 41
-		y = 4
-		cost = 5
-		available = { date > 1941.1.1 }
-		completion_reward = {
-			custom_effect_tooltip = JAP_eco_spirit_changed_tt
-			add_to_variable = { var = JAP_eco_industrial_capacity_factory value = -0.15 tooltip = JAP_fifth_circle_factory_tt }
-			add_to_variable = { var = JAP_eco_industrial_capacity_dockyard value = 0.25 tooltip = JAP_fifth_circle_output_tt }
-			JAP_fifth_circle_dockyards = yes
-		}
-		search_filters = {
-			FOCUS_FILTER_RESEARCH
-		}
-		prerequisite = { focus = JAP_fourth_circle_plan  }
-	}
-
-	focus = {
-		id = JAP_develop_the_type_23_fire_control_radar
-		icon = GFX_focus_JAP_develop_the_type_23_fire_control_radar
-		x = 44
-		y = 4
-		cost = 5
-		available = { date > 1940.1.1 }
-		completion_reward = {
-			add_tech_bonus = { name = JAP_fire_control_bonus bonus = 0.75 uses = 1 technology = fire_control_methods_3 }
-			add_tech_bonus = { name = JAP_radar_bonus bonus = 0.75 uses = 1 technology = centimetric_radar }
-		}
-		search_filters = {
-			FOCUS_FILTER_RESEARCH
-		}
-		prerequisite = { focus = JAP_favour_the_treaty_faction  focus = JAP_favour_the_fleet_faction  }
-	}
-
-	focus = {
-		id = JAP_form_the_kido_butai
-		icon = GFX_JAP_form_the_kido_butai-905226
-		x = 47
-		y = 3
-		prerequisite = { focus = JAP_lay_down_the_shokaku_class }
-		cost = 5
-		completion_reward = {
-			custom_effect_tooltip = JAP_navy_spirit_changed_tt
-			add_to_variable = { var = JAP_navy_navy_carrier_air_attack_factor value = 0.15 tooltip = JAP_kido_attack_tt }
-			add_to_variable = { var = JAP_navy_navy_carrier_air_targetting_factor value = 0.15 tooltip = JAP_kido_target_tt }
-			add_to_variable = { var = JAP_navy_navy_carrier_air_agility_factor value = 0.15 tooltip = JAP_kido_agility_tt }
-
-			add_to_variable = { var = JAP_navy_sortie_efficiency value = 0.15 tooltip = JAP_mobile_fleet_sortie_tt }
-
-			add_to_variable = { var = JAP_navy_naval_strike_attack_factor value = 0.10 tooltip = JAP_type91_bombing_tt }
-			add_to_variable = { var = JAP_navy_naval_strike_targetting_factor value = 0.05 tooltip = JAP_type91_targeting_tt }
-			hidden_effect = { force_update_dynamic_modifier = yes }
-		}
-		search_filters = {
-			FOCUS_FILTER_RESEARCH
 		}
 
 	}
@@ -2434,12 +2597,12 @@ focus_tree = {
 	focus = {
 		id = JAP_begin_nanshin_ron
 		icon = GFX_JAP_begin_nanshin_ron
-		x = 36
+		x = 29
 		y = 6
 		prerequisite = { focus = JAP_co_prosperity_sphere }
-		prerequisite = { focus = JAP_fleet_readiness }
 		cost = 5
 		available = {
+			has_completed_focus = JAP_fourth_circle_plan
 			OR = {
 				CHI = { has_capitulated = yes }
 				NOT = { country_exists = CHI }
@@ -2493,7 +2656,7 @@ focus_tree = {
 	focus = {
 		id = JAP_Demand_indochina
 		icon = GFX_focus_JAP_Demand_indochina
-		x = 36
+		x = 29
 		y = 7
 		cost = 5
 		completion_reward = {
@@ -2558,7 +2721,7 @@ focus_tree = {
 	focus = {
 		id = JAP_ally_siam
 		icon = GFX_JAP_ally_siam-905102
-		x = 35
+		x = 28
 		y = 8
 		mutually_exclusive = { focus = JAP_subjugate_siam }
 		cost = 5
@@ -2588,7 +2751,7 @@ focus_tree = {
 	focus = {
 		id = JAP_subjugate_siam
 		icon = GFX_JAP_subjegate_siam-905103
-		x = 37
+		x = 30
 		y = 8
 		mutually_exclusive = { focus = JAP_ally_siam }
 		cost = 5
@@ -2695,7 +2858,7 @@ focus_tree = {
 	focus = {
 		id = JAP_Srike_The_West
 		icon = GFX_focus_JAP_Srike_The_West
-		x = 36
+		x = 29
 		y = 9
 		cost = 0
 		available = { always = no } # auto-completed by the Strike South decision
@@ -2781,7 +2944,7 @@ focus_tree = {
 	focus = {
 		id = JAP_war_tide_turns
 		icon = GFX_focus_JAP_war_tide_turns
-		x = 43
+		x = 39
 		y = 10
 		cost = 0
 		prerequisite = { focus = JAP_Srike_The_West }
@@ -2945,7 +3108,7 @@ focus_tree = {
 	focus = {
 		id = JAP_war_defence_in_depth
 		icon = GFX_focus_JAP_war_defence_in_depth
-		x = 37
+		x = 36
 		y = 11
 		cost = 5
 		prerequisite = { focus = JAP_war_tide_turns }
@@ -2958,8 +3121,8 @@ focus_tree = {
 	focus = {
 		id = JAP_war_island_fortresses
 		icon = GFX_focus_JAP_war_island_fortresses
-		x = 39
-		y = 11
+		x = 37
+		y = 12
 		cost = 5
 		prerequisite = { focus = JAP_war_tide_turns }
 		search_filters = { FOCUS_FILTER_POLITICAL }
@@ -2972,7 +3135,7 @@ focus_tree = {
 	focus = {
 		id = JAP_war_mobilise_homeland
 		icon = GFX_focus_JAP_war_mobilise_homeland
-		x = 41
+		x = 38
 		y = 11
 		cost = 6
 		prerequisite = { focus = JAP_war_tide_turns }
@@ -2985,8 +3148,8 @@ focus_tree = {
 	focus = {
 		id = JAP_war_special_attack_corps
 		icon = GFX_focus_JAP_war_special_attack_corps
-		x = 43
-		y = 11
+		x = 39
+		y = 12
 		cost = 6
 		prerequisite = { focus = JAP_war_tide_turns }
 		search_filters = { FOCUS_FILTER_POLITICAL }
@@ -2998,7 +3161,7 @@ focus_tree = {
 	focus = {
 		id = JAP_war_ketsu_go
 		icon = GFX_focus_JAP_war_ketsu_go
-		x = 45
+		x = 40
 		y = 11
 		cost = 0
 		prerequisite = { focus = JAP_war_tide_turns }
@@ -3014,8 +3177,8 @@ focus_tree = {
 	focus = {
 		id = JAP_Guerilla_Operation
 		icon = GFX_focus_JAP_Guerilla_Operation
-		x = 47
-		y = 11
+		x = 41
+		y = 12
 		cost = 5
 		completion_reward = {
 			country_event = { id = jap_guerrilla.1 }
@@ -3027,7 +3190,7 @@ focus_tree = {
 	focus = {
 		id = JAP_war_negotiated_peace
 		icon = GFX_focus_JAP_war_negotiated_peace
-		x = 49
+		x = 42
 		y = 11
 		cost = 8
 		prerequisite = { focus = JAP_war_tide_turns }
@@ -3111,88 +3274,6 @@ focus_tree = {
 
 	# ===== Overhaul additions: air column, zaibatsu choice, convergences =====
 	focus = {
-		id = JAP_air_modernisation
-		icon = GFX_focus_JAP_air_modernisation
-		x = 52
-		y = 0
-		cost = 5
-		search_filters = { FOCUS_FILTER_AIR_XP }
-		completion_reward = {
-			air_experience = 25
-			add_tech_bonus = { name = JAP_air_modernisation_bonus bonus = 1.0 uses = 1 category = light_fighter }
-		}
-	}
-
-	focus = {
-		id = JAP_hayabusa_fighter
-		icon = GFX_focus_JAP_hayabusa_fighter
-		x = 51
-		y = 2
-		prerequisite = { focus = JAP_favour_the_ijaas }
-		cost = 5
-		search_filters = { FOCUS_FILTER_AIR_XP }
-		completion_reward = {
-			air_experience = 15
-			add_tech_bonus = { name = JAP_hayabusa_bonus bonus = 1.0 uses = 2 category = light_fighter }
-		}
-	}
-
-	focus = {
-		id = JAP_land_based_naval_bombers
-		icon = GFX_focus_JAP_land_based_naval_bombers
-		x = 55
-		y = 2
-		prerequisite = { focus = JAP_favour_the_ijnas }
-		cost = 5
-		search_filters = { FOCUS_FILTER_AIR_XP }
-		completion_reward = {
-			air_experience = 15
-			add_tech_bonus = { name = JAP_naval_bomber_bonus bonus = 1.0 uses = 2 category = naval_bomber }
-		}
-	}
-
-	focus = {
-		id = JAP_army_air_support
-		icon = GFX_focus_JAP_army_air_support
-		x = 50
-		y = 3
-		prerequisite = { focus = JAP_favour_the_ijaas }
-		cost = 5
-		search_filters = { FOCUS_FILTER_AIR_XP }
-		completion_reward = {
-			add_tech_bonus = { name = JAP_army_air_support_bonus bonus = 1.0 uses = 2 category = cas_bomber category = tactical_bomber }
-		}
-	}
-
-	focus = {
-		id = JAP_carrier_air_groups
-		icon = GFX_focus_JAP_carrier_air_groups
-		x = 54
-		y = 3
-		prerequisite = { focus = JAP_favour_the_ijnas }
-		cost = 5
-		search_filters = { FOCUS_FILTER_AIR_XP }
-		completion_reward = {
-			navy_experience = 25
-			add_tech_bonus = { name = JAP_carrier_air_bonus bonus = 1.0 uses = 2 category = naval_air }
-		}
-	}
-
-	focus = {
-		id = JAP_air_supremacy
-		icon = GFX_focus_JAP_air_supremacy
-		x = 52
-		y = 4
-		prerequisite = { focus = JAP_army_air_support focus = JAP_carrier_air_groups }
-		cost = 5
-		search_filters = { FOCUS_FILTER_AIR_XP }
-		completion_reward = {
-			air_experience = 50
-			add_doctrine_cost_reduction = { name = JAP_air_supremacy_doctrine cost_reduction = 0.5 uses = 2 category = air_doctrine }
-		}
-	}
-
-	focus = {
 		id = JAP_favour_the_big_four
 		icon = GFX_JAP_mitsui_zaibatsu
 		x = 30
@@ -3206,7 +3287,7 @@ focus_tree = {
 			hidden_effect = { set_country_flag = JAP_zaibatsu_big_four JAP_zbd_update_costs = yes }
 
 			custom_effect_tooltip = JAP_eco_spirit_changed_tt
-			add_to_variable = { var = JAP_eco_political_power_gain value = 0.25 tooltip = JAP_pp_gain_025_tt }
+			add_to_variable = { var = JAP_eco_political_power_gain value = 0.15 tooltip = JAP_pp_gain_015_tt }
 			add_to_variable = { var = JAP_eco_consumer_goods_expected_value value = -0.025 tooltip = consumer_goods_expected_value_tt }
 			add_to_variable = { var = JAP_eco_production_speed_buildings_factor value = 0.10 tooltip = production_speed_buildings_factor_tt }
 			hidden_effect = { force_update_dynamic_modifier = yes }
@@ -3227,8 +3308,8 @@ focus_tree = {
 			hidden_effect = { set_country_flag = JAP_zaibatsu_new JAP_zbd_update_costs = yes }
 
 			custom_effect_tooltip = JAP_eco_spirit_changed_tt
-			add_to_variable = { var = JAP_eco_production_speed_arms_factory_factor value = 0.10 tooltip = production_speed_arms_factory_factor_tt }
-			add_to_variable = { var = JAP_eco_industrial_capacity_factory value = 0.025 tooltip = industrial_capacity_factory_tt }
+			add_to_variable = { var = JAP_eco_production_speed_arms_factory_factor value = 0.15 tooltip = production_speed_arms_factory_factor_tt }
+			add_to_variable = { var = JAP_eco_industrial_capacity_factory value = 0.05 tooltip = industrial_capacity_factory_tt }
 			hidden_effect = { force_update_dynamic_modifier = yes }
 
 			add_tech_bonus = { name = JAP_shinko_industry bonus = 1.5 uses = 1 category = industry }
@@ -3238,7 +3319,7 @@ focus_tree = {
 	focus = {
 		id = JAP_co_prosperity_sphere
 		icon = GFX_focus_JAP_co_prosperity_sphere
-		x = 34
+		x = 29
 		y = 5
 		prerequisite = { focus = JAP_gecaps_industrial_directive }
 		available = {
@@ -3252,21 +3333,6 @@ focus_tree = {
 			custom_effect_tooltip = JAP_sph_third_crew_tt
 			hidden_effect = { set_variable = { JAP_sph_slots = 3 } }
 			add_war_support = 0.05
-		}
-	}
-
-	focus = {
-		id = JAP_fleet_readiness
-		icon = GFX_focus_JAP_fleet_readiness
-		x = 38
-		y = 5
-		prerequisite = { focus = JAP_form_the_kido_butai focus = JAP_the_ultimate_battleship focus = JAP_final_fifth_circle_plan }
-		prerequisite = { focus = JAP_air_supremacy }
-		cost = 5
-		search_filters = { FOCUS_FILTER_NAVY_XP }
-		completion_reward = {
-			navy_experience = 50
-			air_experience = 50
 		}
 	}
 
