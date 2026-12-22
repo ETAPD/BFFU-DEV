@@ -1,0 +1,80 @@
+# Co-Prosperity Sphere: three projects per region, one after another. Started by the Hakko Ichiu focus.
+# JAP_sph_<region> = projects finished there (0 to 3). Region control reuses JAP_sl_active_*.
+JAP_sphere_init = {
+	if = {
+		limit = { NOT = { has_country_flag = JAP_sphere_active } }
+		set_country_flag = JAP_sphere_active
+		JAP_remove_existing_hakko_ichiu_idea = yes
+		set_variable = { JAP_sph_running = 0 }
+		set_variable = { JAP_sph_slots = 2 }
+		set_variable = { JAP_sph_man = 0 }
+		set_variable = { JAP_sph_kor = 0 }
+		set_variable = { JAP_sph_nch = 0 }
+		set_variable = { JAP_sph_inc = 0 }
+		set_variable = { JAP_sph_sia = 0 }
+		set_variable = { JAP_sph_phi = 0 }
+		set_variable = { JAP_sph_mal = 0 }
+		set_variable = { JAP_sph_dei = 0 }
+		set_variable = { JAP_sph_brm = 0 }
+		set_variable = { JAP_sph_v_ic = 0 }
+		set_variable = { JAP_sph_v_cap = 0 }
+		set_variable = { JAP_sph_v_cg = 0 }
+		set_variable = { JAP_sph_v_sup = 0 }
+		set_variable = { JAP_sph_v_att = 0 }
+		set_variable = { JAP_sph_v_rep = 0 }
+		set_variable = { JAP_sph_v_nfu = 0 }
+		set_variable = { JAP_sph_v_fuel = 0 }
+		set_variable = { JAP_sph_v_pln = 0 }
+		if = { limit = { has_completed_focus = JAP_co_prosperity_sphere } set_variable = { JAP_sph_slots = 3 } }
+		add_dynamic_modifier = { modifier = JAP_sphere_projects_dm }
+	}
+}
+# The third project of a region counts only while we hold the region (weekly and when a project ends)
+JAP_sph_refresh = {
+	if = {
+		limit = { JAP_sl_active_man = yes check_variable = { JAP_sph_man > 2 } }
+		set_variable = { JAP_sph_v_ic = 0.03 }
+	}
+	else = { set_variable = { JAP_sph_v_ic = 0 } }
+	if = {
+		limit = { JAP_sl_active_kor = yes check_variable = { JAP_sph_kor > 2 } }
+		set_variable = { JAP_sph_v_cap = 0.03 }
+	}
+	else = { set_variable = { JAP_sph_v_cap = 0 } }
+	if = {
+		limit = { JAP_sl_active_nch = yes check_variable = { JAP_sph_nch > 2 } }
+		set_variable = { JAP_sph_v_cg = -0.03 }
+	}
+	else = { set_variable = { JAP_sph_v_cg = 0 } }
+	if = {
+		limit = { JAP_sl_active_inc = yes check_variable = { JAP_sph_inc > 2 } }
+		set_variable = { JAP_sph_v_sup = -0.05 }
+	}
+	else = { set_variable = { JAP_sph_v_sup = 0 } }
+	if = {
+		limit = { JAP_sl_active_sia = yes check_variable = { JAP_sph_sia > 2 } }
+		set_variable = { JAP_sph_v_att = -0.1 }
+	}
+	else = { set_variable = { JAP_sph_v_att = 0 } }
+	if = {
+		limit = { JAP_sl_active_phi = yes check_variable = { JAP_sph_phi > 2 } }
+		set_variable = { JAP_sph_v_rep = 0.15 }
+	}
+	else = { set_variable = { JAP_sph_v_rep = 0 } }
+	if = {
+		limit = { JAP_sl_active_mal = yes check_variable = { JAP_sph_mal > 2 } }
+		set_variable = { JAP_sph_v_nfu = -0.1 }
+	}
+	else = { set_variable = { JAP_sph_v_nfu = 0 } }
+	if = {
+		limit = { JAP_sl_active_dei = yes check_variable = { JAP_sph_dei > 2 } }
+		set_variable = { JAP_sph_v_fuel = 0.1 }
+	}
+	else = { set_variable = { JAP_sph_v_fuel = 0 } }
+	if = {
+		limit = { JAP_sl_active_brm = yes check_variable = { JAP_sph_brm > 2 } }
+		set_variable = { JAP_sph_v_pln = 0.1 }
+	}
+	else = { set_variable = { JAP_sph_v_pln = 0 } }
+	force_update_dynamic_modifier = yes
+}

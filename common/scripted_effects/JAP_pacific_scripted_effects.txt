@@ -113,59 +113,37 @@ JAP_pacific_recompute = {
 # War tree: completes the automatic focuses once their condition is met. Called from the
 # on_state_control_changed hook (Japan as new controller) and from on_weekly_JAP (tide, homeland).
 JAP_war_autocomplete_check = {
+	# Beijing and Shanghai pay out once when taken; the other four cities pay through the Kwantung missions.
 	if = {
 		limit = {
 			has_completed_focus = JAP_war_china_incident
-			NOT = { has_completed_focus = JAP_war_fall_of_beijing }
+			NOT = { has_country_flag = JAP_cn_took_beijing }
 			controls_state = 608
 		}
-		complete_national_focus = JAP_war_fall_of_beijing
+		set_country_flag = JAP_cn_took_beijing
+		add_political_power = 25
+		army_experience = 5
 	}
 	if = {
 		limit = {
 			has_completed_focus = JAP_war_china_incident
-			NOT = { has_completed_focus = JAP_war_fall_of_shanghai }
+			NOT = { has_country_flag = JAP_cn_took_shanghai }
 			controls_state = 613
 		}
-		complete_national_focus = JAP_war_fall_of_shanghai
+		set_country_flag = JAP_cn_took_shanghai
+		add_political_power = 25
+		army_experience = 5
 	}
+	# China settles once an occupation focus is done and the war is over or Chongqing has fallen.
 	if = {
 		limit = {
-			has_completed_focus = JAP_war_china_incident
-			NOT = { has_completed_focus = JAP_war_fall_of_nanjing }
-			controls_state = 1035
-		}
-		complete_national_focus = JAP_war_fall_of_nanjing
-	}
-	if = {
-		limit = {
-			has_completed_focus = JAP_war_china_incident
-			NOT = { has_completed_focus = JAP_war_fall_of_guangzhou }
-			controls_state = 592
-		}
-		complete_national_focus = JAP_war_fall_of_guangzhou
-	}
-	if = {
-		limit = {
-			has_completed_focus = JAP_war_china_incident
-			NOT = { has_completed_focus = JAP_war_fall_of_wuhan }
-			controls_state = 1036
-		}
-		complete_national_focus = JAP_war_fall_of_wuhan
-	}
-	if = {
-		limit = {
-			has_completed_focus = JAP_war_china_incident
-			NOT = { has_completed_focus = JAP_war_fall_of_chongqing }
-			controls_state = 1037
-		}
-		complete_national_focus = JAP_war_fall_of_chongqing
-	}
-	# China settles once the government is chosen and the war is over or Chongqing has fallen.
-	if = {
-		limit = {
-			OR = { has_completed_focus = JAP_war_wang_regime has_completed_focus = JAP_war_direct_rule }
+			OR = {
+				has_completed_focus = JAP_war_peace_corps
+				has_completed_focus = JAP_war_zaibatsu_concessions
+				has_completed_focus = JAP_war_requisition
+			}
 			NOT = { has_completed_focus = JAP_war_china_settled }
+			NOT = { has_active_mission = JAP_take_chongqing_mission } # let it count first
 			OR = {
 				NOT = { country_exists = CHI }
 				CHI = { has_capitulated = yes }
@@ -230,41 +208,14 @@ JAP_cn_regime_init = {
 		set_variable = { JAP_cn_production_speed_buildings_factor = 0 }
 		set_variable = { JAP_cn_consumer_goods_factor = 0 }
 		set_variable = { JAP_cn_resistance_target = 0 }
+		set_variable = { JAP_cn_required_garrison_factor = 0 }
+		set_variable = { JAP_cn_deadlines_met = 0 }
 		add_dynamic_modifier = { modifier = JAP_china_regime }
 	}
 }
 
-# Wang Jingwei's Government: the East Hebei regime (RCC) becomes the Reorganized National Government at Nanjing.
-# If Japan annexed it earlier, it is founded again at Nanjing as a puppet. Occupied Chinese core states pass to it
-# (owned ones outright, occupied ones as controller and contested owner, as in vanilla's hand-over decision).
-JAP_cn_create_rcc = {
-	if = {
-		limit = { NOT = { country_exists = RCC } }
-		1035 = { add_core_of = RCC transfer_state_to = RCC }
-		set_autonomy = {
-			target = RCC
-			autonomous_state = autonomy_puppet
-			end_wars = no
-			end_civil_wars = no
-		}
-		RCC = {
-			set_politics = { ruling_party = neutrality elections_allowed = no }
-			if = { limit = { country_exists = CHI } inherit_technology = CHI }
-			add_manpower = 30000
-			add_equipment_to_stockpile = { type = infantry_equipment amount = 3000 producer = JAP }
-			add_equipment_to_stockpile = { type = convoy_1 amount = 50 producer = JAP }
-			if = {
-				limit = { country_exists = CHI JAP = { has_war_with = CHI } NOT = { has_war_with = CHI } }
-				add_to_war = { targeted_alliance = JAP enemy = CHI hostility_reason = asked_to_join }
-			}
-		}
-	}
-	JAP_cn_hand_states_to_rcc = yes
-	RCC = { RCC_become_reorganized = yes }
-	add_ai_strategy = { type = befriend id = RCC value = 100 }
-	add_ai_strategy = { type = protect id = RCC value = 50 }
-}
-
+# Occupied Chinese core states pass to the RCC, if Japan kept it (owned ones outright, occupied ones as controller
+# and contested owner, as in vanilla's hand-over decision). Nothing refounds the RCC once Japan has annexed it.
 JAP_cn_hand_states_to_rcc = {
 	every_state = {
 		limit = {

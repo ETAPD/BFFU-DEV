@@ -577,7 +577,7 @@ focus_tree = {
 				add_building_construction = { type = infrastructure level = 2 instant_build = yes }
 			}
 			289 = {
-				add_resource = { type = rubber amount = 150 }
+				add_resource = { type = rubber amount = 75 }
 				add_building_construction = { type = infrastructure level = 2 instant_build = yes }
 			}
 		}
@@ -1508,11 +1508,11 @@ focus_tree = {
 
 	}
 
-	# ---- China war: army campaign | city captures (complete as they fall) | occupation and puppet governments ----
+	# ---- China war: state-targeted offensives, one at a time (left) | occupation (right). Nothing here creates or annexes the RCC ----
 	focus = {
 		id = JAP_war_china_incident
 		icon = GFX_focus_JAP_war_china_incident
-		x = 6
+		x = 5
 		y = 8
 		cost = 0
 		available = {
@@ -1523,122 +1523,41 @@ focus_tree = {
 			army_experience = 10
 			add_war_support = 0.05
 			custom_effect_tooltip = JAP_china_regime_unlocked_tt
+			custom_effect_tooltip = JAP_cn_city_rewards_tt
 			hidden_effect = { JAP_cn_regime_init = yes }
-		}
-	}
-	focus = {
-		id = JAP_war_fall_of_beijing
-		icon = GFX_focus_JAP_war_fall_of_beijing
-		x = 6
-		y = 9
-		cost = 0
-		available = {
-			always = no # completes automatically, see JAP_war_autocomplete_check
-		}
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		completion_reward = {
-			add_political_power = 25
-			army_experience = 5
-		}
-	}
-	focus = {
-		id = JAP_war_fall_of_shanghai
-		icon = GFX_focus_JAP_war_fall_of_shanghai
-		x = 6
-		y = 10
-		cost = 0
-		available = {
-			always = no # completes automatically, see JAP_war_autocomplete_check
-		}
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		completion_reward = {
-			add_political_power = 25
-			army_experience = 5
-		}
-	}
-	focus = {
-		id = JAP_war_fall_of_nanjing
-		icon = GFX_focus_JAP_war_fall_of_nanjing
-		x = 6
-		y = 11
-		cost = 0
-		available = {
-			always = no # completes automatically, see JAP_war_autocomplete_check
-		}
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		completion_reward = {
-			add_war_support = 0.03
-			army_experience = 5
-		}
-	}
-	focus = {
-		id = JAP_war_fall_of_guangzhou
-		icon = GFX_focus_JAP_war_fall_of_guangzhou
-		x = 6
-		y = 12
-		cost = 0
-		available = {
-			always = no # completes automatically, see JAP_war_autocomplete_check
-		}
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		completion_reward = {
-			add_manpower = 10000
-			army_experience = 5
-		}
-	}
-	focus = {
-		id = JAP_war_fall_of_wuhan
-		icon = GFX_focus_JAP_war_fall_of_wuhan
-		x = 6
-		y = 13
-		cost = 0
-		available = {
-			always = no # completes automatically, see JAP_war_autocomplete_check
-		}
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		completion_reward = {
-			army_experience = 20
-			add_political_power = 25
-		}
-	}
-	focus = {
-		id = JAP_war_fall_of_chongqing
-		icon = GFX_focus_JAP_war_fall_of_chongqing
-		x = 6
-		y = 14
-		cost = 0
-		available = {
-			always = no # completes automatically, see JAP_war_autocomplete_check
-		}
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		completion_reward = {
-			add_stability = 0.05
-			army_experience = 10
-		}
-	}
-	focus = {
-		id = JAP_war_conquest_of_china
-		icon = GFX_focus_JAP_war_conquest_of_china
-		x = 2
-		y = 9
-		cost = 5
-		prerequisite = { focus = JAP_war_china_incident }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		completion_reward = {
-			army_experience = 15
-			add_command_power = 25
 		}
 	}
 	focus = {
 		id = JAP_war_north_offensive
 		icon = GFX_focus_JAP_war_north_china_army
 		x = 0
-		y = 10
-		cost = 5
-		prerequisite = { focus = JAP_war_conquest_of_china }
+		y = 9
+		cost = 2
+		prerequisite = { focus = JAP_war_china_incident }
+		available = {
+			has_war_with = CHI
+			custom_trigger_tooltip = {
+				tooltip = JAP_cn_one_offensive_tt
+				NOT = { has_country_flag = JAP_cn_offensive_on }
+			}
+		}
+		bypass = {
+			OR = {
+				NOT = { has_war_with = CHI }
+				CHI = { has_capitulated = yes }
+			}
+		}
+		ai_will_do = { factor = 5 }
 		search_filters = { FOCUS_FILTER_ARMY_XP }
 		completion_reward = {
-			add_timed_idea = { idea = JAP_cn_north_offensive days = 180 }
+			custom_effect_tooltip = JAP_war_north_offensive_tt
+			hidden_effect = {
+				set_country_flag = { flag = JAP_cn_offensive_on value = 1 days = 75 }
+				every_state = {
+					limit = { OR = { state = 608 state = 614 state = 615 state = 597 state = 1038 state = 743 state = 1039 state = 621 } }
+					add_dynamic_modifier = { modifier = JAP_cn_front_north scope = JAP days = 75 }
+				}
+			}
 			army_experience = 10
 		}
 	}
@@ -1646,12 +1565,33 @@ focus_tree = {
 		id = JAP_war_yangtze_offensive
 		icon = GFX_focus_JAP_war_central_army
 		x = 2
-		y = 10
-		cost = 5
-		prerequisite = { focus = JAP_war_conquest_of_china }
+		y = 9
+		cost = 2
+		prerequisite = { focus = JAP_war_china_incident }
+		available = {
+			has_war_with = CHI
+			custom_trigger_tooltip = {
+				tooltip = JAP_cn_one_offensive_tt
+				NOT = { has_country_flag = JAP_cn_offensive_on }
+			}
+		}
+		bypass = {
+			OR = {
+				NOT = { has_war_with = CHI }
+				CHI = { has_capitulated = yes }
+			}
+		}
+		ai_will_do = { factor = 10 }
 		search_filters = { FOCUS_FILTER_ARMY_XP }
 		completion_reward = {
-			add_timed_idea = { idea = JAP_cn_yangtze_offensive days = 180 }
+			custom_effect_tooltip = JAP_war_yangtze_offensive_tt
+			hidden_effect = {
+				set_country_flag = { flag = JAP_cn_offensive_on value = 1 days = 75 }
+				every_state = {
+					limit = { OR = { state = 613 state = 1034 state = 1035 state = 598 state = 596 state = 606 state = 749 } }
+					add_dynamic_modifier = { modifier = JAP_cn_front_yangtze scope = JAP days = 75 }
+				}
+			}
 			navy_experience = 15
 		}
 	}
@@ -1659,79 +1599,187 @@ focus_tree = {
 		id = JAP_war_south_landings
 		icon = GFX_focus_JAP_war_south_landings
 		x = 4
-		y = 10
-		cost = 5
-		prerequisite = { focus = JAP_war_conquest_of_china }
+		y = 9
+		cost = 2
+		prerequisite = { focus = JAP_war_china_incident }
+		available = {
+			has_war_with = CHI
+			custom_trigger_tooltip = {
+				tooltip = JAP_cn_one_offensive_tt
+				NOT = { has_country_flag = JAP_cn_offensive_on }
+			}
+		}
+		bypass = {
+			OR = {
+				NOT = { has_war_with = CHI }
+				CHI = { has_capitulated = yes }
+			}
+		}
+		ai_will_do = { factor = 5 }
 		search_filters = { FOCUS_FILTER_ARMY_XP }
 		completion_reward = {
-			add_timed_idea = { idea = JAP_cn_south_landings days = 180 }
+			custom_effect_tooltip = JAP_war_south_landings_tt
+			hidden_effect = {
+				set_country_flag = { flag = JAP_cn_offensive_on value = 1 days = 75 }
+				every_state = {
+					limit = { OR = { state = 592 state = 593 state = 595 state = 591 } }
+					add_dynamic_modifier = { modifier = JAP_cn_front_south scope = JAP days = 75 }
+				}
+			}
+			add_timed_idea = { idea = JAP_cn_south_landings days = 75 }
 			591 = { add_claim_by = JAP }
+		}
+	}
+	focus = {
+		id = JAP_war_wuhan_drive
+		icon = GFX_focus_JAP_war_fall_of_wuhan
+		x = 2
+		y = 10
+		cost = 2
+		prerequisite = { focus = JAP_war_north_offensive focus = JAP_war_yangtze_offensive focus = JAP_war_south_landings }
+		available = {
+			has_war_with = CHI
+			custom_trigger_tooltip = {
+				tooltip = JAP_cn_one_offensive_tt
+				NOT = { has_country_flag = JAP_cn_offensive_on }
+			}
+		}
+		bypass = {
+			OR = {
+				NOT = { has_war_with = CHI }
+				CHI = { has_capitulated = yes }
+			}
+		}
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		completion_reward = {
+			custom_effect_tooltip = JAP_war_wuhan_drive_tt
+			hidden_effect = {
+				set_country_flag = { flag = JAP_cn_offensive_on value = 1 days = 75 }
+				every_state = {
+					limit = { OR = { state = 1036 state = 620 state = 607 state = 600 } }
+					add_dynamic_modifier = { modifier = JAP_cn_front_wuhan scope = JAP days = 75 }
+				}
+			}
+			army_experience = 10
+			add_command_power = 25
 		}
 	}
 	focus = {
 		id = JAP_war_strike_interior
 		icon = GFX_focus_JAP_war_strike_interior
-		x = 2
+		x = 0
 		y = 11
-		cost = 5
-		prerequisite = { focus = JAP_war_north_offensive focus = JAP_war_yangtze_offensive focus = JAP_war_south_landings }
-		available = { has_completed_focus = JAP_war_fall_of_wuhan }
+		cost = 2
+		prerequisite = { focus = JAP_war_wuhan_drive }
+		available = {
+			has_war_with = CHI
+			custom_trigger_tooltip = {
+				tooltip = JAP_cn_one_offensive_tt
+				NOT = { has_country_flag = JAP_cn_offensive_on }
+			}
+			1036 = { controller = { OR = { tag = JAP is_subject_of = JAP } } } # Wuhan
+		}
+		bypass = {
+			OR = {
+				NOT = { has_war_with = CHI }
+				CHI = { has_capitulated = yes }
+			}
+		}
+		ai_will_do = { factor = 10 }
 		search_filters = { FOCUS_FILTER_ARMY_XP }
 		completion_reward = {
-			add_timed_idea = { idea = JAP_cn_strike_interior days = 180 }
-			if = {
-				limit = { country_exists = CHI has_war_with = CHI }
-				CHI = {
-					add_war_support = -0.05
+			custom_effect_tooltip = JAP_war_strike_interior_tt
+			hidden_effect = {
+				set_country_flag = { flag = JAP_cn_offensive_on value = 1 days = 75 }
+				every_state = {
+					limit = { OR = { state = 1037 state = 1041 state = 605 state = 748 state = 603 state = 750 state = 744 } }
+					add_dynamic_modifier = { modifier = JAP_cn_front_interior scope = JAP days = 75 }
 				}
 			}
+			CHI = { add_war_support = -0.05 }
 		}
 	}
 	focus = {
 		id = JAP_war_bomb_chongqing
 		icon = GFX_focus_JAP_war_bomb_chongqing
 		x = 2
-		y = 12
-		cost = 5
-		prerequisite = { focus = JAP_war_strike_interior }
+		y = 11
+		cost = 4
+		prerequisite = { focus = JAP_war_wuhan_drive }
+		available = {
+			has_war_with = CHI
+		}
+		bypass = {
+			OR = {
+				NOT = { has_war_with = CHI }
+				CHI = { has_capitulated = yes }
+			}
+		}
+		ai_will_do = { factor = 2 }
 		search_filters = { FOCUS_FILTER_AIR_XP }
 		completion_reward = {
 			air_experience = 25
-			if = {
-				limit = { country_exists = CHI has_war_with = CHI }
-				CHI = {
-					add_war_support = -0.1
-					add_stability = -0.05
-				}
+			CHI = {
+				add_war_support = -0.1
+				add_stability = -0.05
 			}
 		}
 	}
 	focus = {
 		id = JAP_war_ichi_go
 		icon = GFX_focus_JAP_war_ichi_go
-		x = 2
-		y = 13
-		cost = 7
-		prerequisite = { focus = JAP_war_bomb_chongqing }
+		x = 4
+		y = 11
+		cost = 2
+		prerequisite = { focus = JAP_war_wuhan_drive }
 		available = {
-			date > 1942.1.1
 			has_war_with = CHI
+			custom_trigger_tooltip = {
+				tooltip = JAP_cn_one_offensive_tt
+				NOT = { has_country_flag = JAP_cn_offensive_on }
+			}
+			1036 = { controller = { OR = { tag = JAP is_subject_of = JAP } } } # Wuhan
 		}
+		bypass = {
+			OR = {
+				NOT = { has_war_with = CHI }
+				CHI = { has_capitulated = yes }
+			}
+		}
+		ai_will_do = { factor = 5 }
 		search_filters = { FOCUS_FILTER_ARMY_XP }
 		completion_reward = {
-			add_timed_idea = { idea = JAP_cn_ichi_go days = 365 }
+			custom_effect_tooltip = JAP_war_ichi_go_tt
+			hidden_effect = {
+				set_country_flag = { flag = JAP_cn_offensive_on value = 1 days = 75 }
+				every_state = {
+					limit = { OR = { state = 602 state = 599 state = 594 state = 1033 state = 325 state = 747 } }
+					add_dynamic_modifier = { modifier = JAP_cn_front_ichi_go scope = JAP days = 75 }
+				}
+			}
 			army_experience = 25
 		}
 	}
 	focus = {
 		id = JAP_war_koain
 		icon = GFX_focus_JAP_war_koain
-		x = 9
+		x = 8
 		y = 9
-		cost = 5
+		cost = 4
 		prerequisite = { focus = JAP_war_china_incident }
+		ai_will_do = { factor = 2 }
 		search_filters = { FOCUS_FILTER_POLITICAL }
 		completion_reward = {
+			custom_effect_tooltip = JAP_cn_comply_all_tt
+			hidden_effect = {
+				every_state = {
+					limit = {
+						JAP_cn_held = yes
+					}
+					add_compliance = 5
+				}
+			}
 			custom_effect_tooltip = JAP_china_regime_changed_tt
 			add_to_variable = { var = JAP_cn_stability_factor value = 0.02 tooltip = stability_factor_tt }
 			add_to_variable = { var = JAP_cn_resistance_target value = -0.05 tooltip = resistance_target_tt }
@@ -1741,14 +1789,30 @@ focus_tree = {
 	focus = {
 		id = JAP_war_beijing_regime
 		icon = GFX_focus_JAP_war_beijing_regime
-		x = 8
+		x = 7
 		y = 10
-		cost = 5
+		cost = 4
 		prerequisite = { focus = JAP_war_koain }
-		available = { has_completed_focus = JAP_war_fall_of_beijing }
+		available = {
+			608 = { controller = { OR = { tag = JAP is_subject_of = JAP } } } # Beijing
+		}
+		ai_will_do = { factor = 2 }
 		search_filters = { FOCUS_FILTER_POLITICAL }
 		completion_reward = {
-			custom_effect_tooltip = JAP_war_rcc_beiping_tt
+			custom_effect_tooltip = JAP_cn_comply_north_tt
+			hidden_effect = {
+				every_state = {
+					limit = {
+						JAP_cn_held = yes
+						OR = { state = 608 state = 614 state = 615 state = 597 state = 1038 state = 743 state = 1039 state = 621 }
+					}
+					add_compliance = 15
+				}
+			}
+			if = {
+				limit = { country_exists = RCC RCC = { is_subject_of = JAP } }
+				custom_effect_tooltip = JAP_war_rcc_beiping_tt
+			}
 			custom_effect_tooltip = JAP_china_regime_changed_tt
 			add_to_variable = { var = JAP_cn_political_power_gain value = 0.15 tooltip = political_power_gain_tt }
 			add_to_variable = { var = JAP_cn_stability_factor value = 0.02 tooltip = stability_factor_tt }
@@ -1758,14 +1822,30 @@ focus_tree = {
 	focus = {
 		id = JAP_war_reformed_nanjing
 		icon = GFX_focus_JAP_war_reformed_nanjing
-		x = 10
+		x = 9
 		y = 10
-		cost = 5
+		cost = 4
 		prerequisite = { focus = JAP_war_koain }
-		available = { has_completed_focus = JAP_war_fall_of_nanjing }
+		available = {
+			1035 = { controller = { OR = { tag = JAP is_subject_of = JAP } } } # Nanjing
+		}
+		ai_will_do = { factor = 2 }
 		search_filters = { FOCUS_FILTER_POLITICAL }
 		completion_reward = {
-			custom_effect_tooltip = JAP_war_rcc_nanjing_tt
+			custom_effect_tooltip = JAP_cn_comply_centre_tt
+			hidden_effect = {
+				every_state = {
+					limit = {
+						JAP_cn_held = yes
+						OR = { state = 613 state = 1034 state = 1035 state = 598 state = 596 state = 606 state = 749 state = 1036 state = 620 state = 607 state = 600 }
+					}
+					add_compliance = 15
+				}
+			}
+			if = {
+				limit = { country_exists = RCC RCC = { is_subject_of = JAP } }
+				custom_effect_tooltip = JAP_war_rcc_nanjing_tt
+			}
 			custom_effect_tooltip = JAP_china_regime_changed_tt
 			add_to_variable = { var = JAP_cn_recruitable_population_factor value = 0.02 tooltip = recruitable_population_factor_tt }
 			add_to_variable = { var = JAP_cn_stability_factor value = 0.03 tooltip = stability_factor_tt }
@@ -1775,144 +1855,180 @@ focus_tree = {
 	focus = {
 		id = JAP_war_ncdc
 		icon = GFX_focus_JAP_war_ncdc
-		x = 8
+		x = 7
 		y = 11
-		cost = 5
+		cost = 4
 		prerequisite = { focus = JAP_war_beijing_regime }
+		available = {
+			614 = { controller = { OR = { tag = JAP is_subject_of = JAP } } } # Hebei
+			615 = { controller = { OR = { tag = JAP is_subject_of = JAP } } } # Shanxi
+		}
+		ai_will_do = { factor = 2 }
 		search_filters = { FOCUS_FILTER_INDUSTRY }
 		completion_reward = {
+			615 = {
+				add_resource = { type = steel amount = 60 }
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+			614 = {
+				add_resource = { type = steel amount = 30 }
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+			}
 			custom_effect_tooltip = JAP_china_regime_changed_tt
 			add_to_variable = { var = JAP_cn_local_resources_factor value = 0.05 tooltip = local_resources_factor_tt }
-			add_to_variable = { var = JAP_cn_industrial_capacity_factory value = 0.02 tooltip = industrial_capacity_factory_tt }
 			hidden_effect = { force_update_dynamic_modifier = yes }
 		}
 	}
 	focus = {
 		id = JAP_war_ccpc
 		icon = GFX_focus_JAP_war_ccpc
-		x = 10
+		x = 9
 		y = 11
-		cost = 5
+		cost = 4
 		prerequisite = { focus = JAP_war_reformed_nanjing }
+		available = {
+			613 = { controller = { OR = { tag = JAP is_subject_of = JAP } } } # Shanghai
+			1035 = { controller = { OR = { tag = JAP is_subject_of = JAP } } } # Nanjing
+		}
+		ai_will_do = { factor = 2 }
 		search_filters = { FOCUS_FILTER_INDUSTRY }
 		completion_reward = {
+			613 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+			}
+			1035 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
 			custom_effect_tooltip = JAP_china_regime_changed_tt
 			add_to_variable = { var = JAP_cn_production_speed_buildings_factor value = 0.05 tooltip = production_speed_buildings_factor_tt }
-			add_to_variable = { var = JAP_cn_industrial_capacity_factory value = 0.02 tooltip = industrial_capacity_factory_tt }
+			add_to_variable = { var = JAP_cn_political_power_gain value = 0.1 tooltip = political_power_gain_tt }
 			hidden_effect = { force_update_dynamic_modifier = yes }
 		}
 	}
 	focus = {
-		id = JAP_war_customs_control
-		icon = GFX_focus_JAP_war_customs_control
+		id = JAP_war_occupied_china
+		icon = GFX_focus_JAP_war_settlement_talks
 		x = 8
 		y = 12
 		cost = 5
-		prerequisite = { focus = JAP_war_ncdc }
-		available = { has_completed_focus = JAP_war_fall_of_shanghai }
+		prerequisite = { focus = JAP_war_ncdc focus = JAP_war_ccpc }
+		available = {
+			1035 = { controller = { OR = { tag = JAP is_subject_of = JAP } } } # Nanjing
+		}
+		ai_will_do = { factor = 2 }
 		search_filters = { FOCUS_FILTER_POLITICAL }
 		completion_reward = {
-			custom_effect_tooltip = JAP_china_regime_changed_tt
-			add_to_variable = { var = JAP_cn_political_power_gain value = 0.1 tooltip = political_power_gain_tt }
-			add_to_variable = { var = JAP_cn_consumer_goods_factor value = -0.02 tooltip = consumer_goods_factor_tt }
+			# No choice here: whether the East Hebei regime (RCC) still exists was settled by Japan's annex decision.
+			if = {
+				limit = { country_exists = RCC RCC = { is_subject_of = JAP } }
+				custom_effect_tooltip = JAP_war_wang_nation_tt
+				hidden_effect = {
+					JAP_cn_hand_states_to_rcc = yes
+					RCC = { RCC_become_reorganized = yes }
+					add_ai_strategy = { type = befriend id = RCC value = 100 }
+					add_ai_strategy = { type = protect id = RCC value = 50 }
+				}
+				custom_effect_tooltip = JAP_china_regime_changed_tt
+				add_to_variable = { var = JAP_cn_political_power_gain value = 0.3 tooltip = political_power_gain_tt }
+				add_to_variable = { var = JAP_cn_recruitable_population_factor value = 0.03 tooltip = recruitable_population_factor_tt }
+				add_to_variable = { var = JAP_cn_stability_factor value = 0.04 tooltip = stability_factor_tt }
+			}
+			else = {
+				custom_effect_tooltip = JAP_war_direct_nation_tt
+				hidden_effect = {
+					every_state = {
+						limit = { JAP_cn_held = yes }
+						add_claim_by = JAP
+					}
+				}
+				custom_effect_tooltip = JAP_china_regime_changed_tt
+				add_to_variable = { var = JAP_cn_local_resources_factor value = 0.1 tooltip = local_resources_factor_tt }
+				add_to_variable = { var = JAP_cn_industrial_capacity_factory value = 0.03 tooltip = industrial_capacity_factory_tt }
+				add_to_variable = { var = JAP_cn_resistance_target value = 0.05 tooltip = resistance_target_tt }
+			}
 			hidden_effect = { force_update_dynamic_modifier = yes }
 		}
 	}
 	focus = {
-		id = JAP_war_seize_industry
+		id = JAP_war_peace_corps
+		icon = GFX_focus_JAP_war_pacification
+		x = 6
+		y = 13
+		cost = 4
+		prerequisite = { focus = JAP_war_occupied_china }
+		ai_will_do = { factor = 2 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			if = {
+				limit = { country_exists = RCC RCC = { is_subject_of = JAP } }
+				RCC = {
+					add_manpower = 30000
+					add_equipment_to_stockpile = { type = infantry_equipment amount = 3000 producer = JAP }
+				}
+			}
+			else = {
+				add_manpower = 30000
+			}
+			custom_effect_tooltip = JAP_china_regime_changed_tt
+			add_to_variable = { var = JAP_cn_required_garrison_factor value = -0.15 tooltip = JAP_cn_garrison_tt }
+			add_to_variable = { var = JAP_cn_resistance_target value = -0.05 tooltip = resistance_target_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
+		}
+	}
+	focus = {
+		id = JAP_war_zaibatsu_concessions
 		icon = GFX_focus_JAP_war_seize_industry
+		x = 8
+		y = 13
+		cost = 4
+		prerequisite = { focus = JAP_war_occupied_china }
+		ai_will_do = { factor = 2 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			# The concessions go to whichever houses Japan favoured in the Zaibatsu system
+			if = {
+				limit = { has_country_flag = JAP_zaibatsu_new }
+				mio:JAP_nissan_organization = { add_mio_funds = 1500 }
+				mio:JAP_nakajima_organization = { add_mio_funds = 1500 }
+			}
+			else = {
+				mio:JAP_mitsubishi_heavy_industries_organization = { add_mio_funds = 1500 }
+				mio:JAP_mitsubishi_organization = { add_mio_funds = 1500 }
+			}
+			custom_effect_tooltip = JAP_china_regime_changed_tt
+			add_to_variable = { var = JAP_cn_industrial_capacity_factory value = 0.03 tooltip = industrial_capacity_factory_tt }
+			add_to_variable = { var = JAP_cn_resistance_target value = 0.03 tooltip = resistance_target_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
+		}
+	}
+	focus = {
+		id = JAP_war_requisition
+		icon = GFX_focus_JAP_war_customs_control
 		x = 10
-		y = 12
-		cost = 5
-		prerequisite = { focus = JAP_war_ccpc }
-		available = { has_completed_focus = JAP_war_fall_of_wuhan }
+		y = 13
+		cost = 4
+		prerequisite = { focus = JAP_war_occupied_china }
+		ai_will_do = { factor = 2 }
 		search_filters = { FOCUS_FILTER_INDUSTRY }
 		completion_reward = {
 			custom_effect_tooltip = JAP_china_regime_changed_tt
-			add_to_variable = { var = JAP_cn_industrial_capacity_factory value = 0.04 tooltip = industrial_capacity_factory_tt }
 			add_to_variable = { var = JAP_cn_local_resources_factor value = 0.06 tooltip = local_resources_factor_tt }
+			add_to_variable = { var = JAP_cn_consumer_goods_factor value = -0.02 tooltip = consumer_goods_factor_tt }
+			add_to_variable = { var = JAP_cn_resistance_target value = 0.05 tooltip = resistance_target_tt }
 			hidden_effect = { force_update_dynamic_modifier = yes }
-		}
-	}
-	focus = {
-		id = JAP_war_settlement_talks
-		icon = GFX_focus_JAP_war_settlement_talks
-		x = 9
-		y = 13
-		cost = 5
-		prerequisite = { focus = JAP_war_customs_control focus = JAP_war_seize_industry }
-		available = { has_completed_focus = JAP_war_fall_of_nanjing }
-		search_filters = { FOCUS_FILTER_POLITICAL }
-		completion_reward = {
-			custom_effect_tooltip = JAP_china_regime_changed_tt
-			add_to_variable = { var = JAP_cn_resistance_target value = -0.05 tooltip = resistance_target_tt }
-			add_to_variable = { var = JAP_cn_political_power_gain value = 0.15 tooltip = political_power_gain_tt }
-			hidden_effect = { force_update_dynamic_modifier = yes }
-		}
-	}
-	focus = {
-		id = JAP_war_wang_regime
-		icon = GFX_focus_JAP_war_wang_regime
-		x = 8
-		y = 14
-		cost = 5
-		prerequisite = { focus = JAP_war_settlement_talks }
-		mutually_exclusive = { focus = JAP_war_direct_rule }
-		available = {
-			controls_state = 1035 # Nanjing, the seat of the government
-		}
-		ai_will_do = { factor = 3 }
-		search_filters = { FOCUS_FILTER_POLITICAL }
-		completion_reward = {
-			custom_effect_tooltip = JAP_war_wang_nation_tt
-			hidden_effect = { JAP_cn_create_rcc = yes }
-			custom_effect_tooltip = generic_skip_one_line_tt
-			custom_effect_tooltip = JAP_china_regime_changed_tt
-			add_to_variable = { var = JAP_cn_political_power_gain value = 0.3 tooltip = political_power_gain_tt }
-			add_to_variable = { var = JAP_cn_recruitable_population_factor value = 0.03 tooltip = recruitable_population_factor_tt }
-			add_to_variable = { var = JAP_cn_stability_factor value = 0.04 tooltip = stability_factor_tt }
-			add_to_variable = { var = JAP_cn_local_resources_factor value = -0.02 tooltip = local_resources_factor_tt }
-			hidden_effect = { force_update_dynamic_modifier = yes }
-			set_country_flag = JAP_wang_jingwei_regime
-		}
-	}
-	focus = {
-		id = JAP_war_direct_rule
-		icon = GFX_focus_JAP_war_direct_rule
-		x = 10
-		y = 14
-		cost = 5
-		prerequisite = { focus = JAP_war_settlement_talks }
-		mutually_exclusive = { focus = JAP_war_wang_regime }
-		ai_will_do = { factor = 1 }
-		search_filters = { FOCUS_FILTER_POLITICAL }
-		completion_reward = {
-			custom_effect_tooltip = JAP_war_direct_nation_tt
-			custom_effect_tooltip = JAP_china_regime_changed_tt
-			add_to_variable = { var = JAP_cn_local_resources_factor value = 0.1 tooltip = local_resources_factor_tt }
-			add_to_variable = { var = JAP_cn_industrial_capacity_factory value = 0.03 tooltip = industrial_capacity_factory_tt }
-			add_to_variable = { var = JAP_cn_resistance_target value = 0.08 tooltip = resistance_target_tt }
-			add_to_variable = { var = JAP_cn_stability_factor value = -0.03 tooltip = stability_factor_tt }
-			hidden_effect = { force_update_dynamic_modifier = yes }
-			every_state = {
-				limit = { is_core_of = CHI is_controlled_by = JAP NOT = { is_core_of = MAN } }
-				add_claim_by = JAP
-			}
-			set_country_flag = JAP_china_direct_rule
-			if = {
-				limit = { country_exists = RCC RCC = { is_subject_of = JAP } }
-				custom_effect_tooltip = JAP_war_direct_annex_rcc_tt
-				annex_country = { target = RCC transfer_troops = yes }
-			}
 		}
 	}
 	focus = {
 		id = JAP_war_china_settled
-		icon = GFX_focus_JAP_war_china_settled
-		x = 9
-		y = 15
+		icon = GFX_focus_JAP_war_conquest_of_china
+		x = 8
+		y = 14
 		cost = 0
-		prerequisite = { focus = JAP_war_wang_regime focus = JAP_war_direct_rule }
+		prerequisite = { focus = JAP_war_peace_corps focus = JAP_war_zaibatsu_concessions focus = JAP_war_requisition }
 		available = {
 			always = no # completes automatically, see JAP_war_autocomplete_check
 		}
@@ -1920,9 +2036,21 @@ focus_tree = {
 		completion_reward = {
 			army_experience = 25
 			add_manpower = 25000
-			set_country_flag = JAP_china_settled
+			# Pays for the Kwantung deadlines met (counted by the missions)
+			custom_effect_tooltip = JAP_cn_settled_pp_tt
+			custom_effect_tooltip = JAP_cn_settled_clique_tt
+			hidden_effect = {
+				if = { limit = { check_variable = { JAP_cn_deadlines_met > 0 } } add_political_power = 25 }
+				if = { limit = { check_variable = { JAP_cn_deadlines_met > 1 } } add_political_power = 25 }
+				if = { limit = { check_variable = { JAP_cn_deadlines_met > 2 } } add_political_power = 25 }
+				if = { limit = { check_variable = { JAP_cn_deadlines_met > 3 } } add_political_power = 25 }
+				if = {
+					limit = { check_variable = { JAP_cn_deadlines_met > 2 } }
+					every_army_leader = { remove_unit_leader_trait = jap_kwantung_veto }
+				}
+			}
 			if = {
-				limit = { has_completed_focus = JAP_war_wang_regime country_exists = RCC }
+				limit = { country_exists = RCC RCC = { is_subject_of = JAP } }
 				custom_effect_tooltip = JAP_war_settled_rng_tt
 				hidden_effect = { JAP_cn_hand_states_to_rcc = yes }
 			}
@@ -1965,14 +2093,12 @@ focus_tree = {
 		prerequisite = { focus = JAP_ichiyoraifuk }
 		cost = 5
 		completion_reward = {
-			hidden_effect = { JAP_sl_init = yes }
+			hidden_effect = { JAP_sphere_init = yes }
 			# Proclaim Hakko ichiu - the sphere's guiding ideal takes hold and unlocks the
 			# Greater East Asian Co-Prosperity Sphere decision tab (gated on this focus).
 			custom_effect_tooltip = JAP_hakkoichiu_setup_tt
-			set_temp_variable = { hakko_ichiu_progress_to_add = 10 }
-			JAP_add_hakko_ichiu_progress = yes
 			add_war_support = 0.05
-			add_political_power = 50
+			add_political_power = 70
 			add_ideas = JAP_eadb_research_boost
 			every_country = {
 				limit = { is_subject_of = JAP }
@@ -2048,8 +2174,6 @@ focus_tree = {
 		cost = 5
 		completion_reward = {
 			add_political_power = -50
-			set_temp_variable = { hakko_ichiu_progress_to_add = -5 }
-			JAP_add_hakko_ichiu_progress = yes
 			custom_effect_tooltip = JAP_Enable_Yen_Bloc
 			# Adopt the Yen Block trade law; trade laws lock until 1 Jan 1942.
 			set_country_flag = JAP_yen_block_unlocked
@@ -2157,8 +2281,7 @@ focus_tree = {
 		completion_reward = {
 			custom_effect_tooltip = JAP_eco_spirit_changed_tt
 			add_to_variable = { var = JAP_eco_compliance_growth value = 0.0001 tooltip = JAP_asiaforasiatics_compliance_tt }
-			set_temp_variable = { hakko_ichiu_progress_to_add = 15 }
-			JAP_add_hakko_ichiu_progress = yes
+			add_political_power = 30
 			add_war_support = 0.05
 			add_political_power = 50
 			every_country = {
@@ -3211,15 +3334,15 @@ focus_tree = {
 		prerequisite = { focus = JAP_gecaps_industrial_directive }
 		available = {
 			has_completed_focus = JAP_asiaforasiatics
-			has_completed_focus = JAP_war_fall_of_wuhan
+			1036 = { controller = { OR = { tag = JAP is_subject_of = JAP } } } # Wuhan
 		}
 		cost = 7
 		search_filters = { FOCUS_FILTER_POLITICAL }
 		completion_reward = {
-			add_political_power = 100
+			add_political_power = 120
+			custom_effect_tooltip = JAP_sph_third_crew_tt
+			hidden_effect = { set_variable = { JAP_sph_slots = 3 } }
 			add_war_support = 0.05
-			set_temp_variable = { hakko_ichiu_progress_to_add = 10 }
-			JAP_add_hakko_ichiu_progress = yes
 		}
 	}
 
