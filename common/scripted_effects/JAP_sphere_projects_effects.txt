@@ -16,65 +16,101 @@ JAP_sphere_init = {
 		set_variable = { JAP_sph_mal = 0 }
 		set_variable = { JAP_sph_dei = 0 }
 		set_variable = { JAP_sph_brm = 0 }
-		set_variable = { JAP_sph_v_ic = 0 }
-		set_variable = { JAP_sph_v_cap = 0 }
-		set_variable = { JAP_sph_v_cg = 0 }
-		set_variable = { JAP_sph_v_sup = 0 }
-		set_variable = { JAP_sph_v_att = 0 }
-		set_variable = { JAP_sph_v_rep = 0 }
-		set_variable = { JAP_sph_v_nfu = 0 }
-		set_variable = { JAP_sph_v_fuel = 0 }
-		set_variable = { JAP_sph_v_pln = 0 }
 		if = { limit = { has_completed_focus = JAP_co_prosperity_sphere } set_variable = { JAP_sph_slots = 3 } }
-		add_dynamic_modifier = { modifier = JAP_sphere_projects_dm }
 	}
 }
-# The third project of a region counts only while we hold the region (weekly and when a project ends)
+# The third project of a region counts only while we hold the region: its bonus is added to the economy, army or navy
+# spirit once and taken out again if the region is lost (weekly and when a project ends)
 JAP_sph_refresh = {
 	if = {
-		limit = { JAP_sph_active_man = yes check_variable = { JAP_sph_man > 2 } }
-		set_variable = { JAP_sph_v_ic = 0.03 }
+		limit = { JAP_sph_active_man = yes check_variable = { JAP_sph_man > 2 } NOT = { has_country_flag = JAP_sph_on_man } }
+		set_country_flag = JAP_sph_on_man
+		add_to_variable = { JAP_eco_industrial_capacity_factory = 0.03 }
 	}
-	else = { set_variable = { JAP_sph_v_ic = 0 } }
+	else_if = {
+		limit = { has_country_flag = JAP_sph_on_man NOT = { JAP_sph_active_man = yes } }
+		clr_country_flag = JAP_sph_on_man
+		subtract_from_variable = { JAP_eco_industrial_capacity_factory = 0.03 }
+	}
 	if = {
-		limit = { JAP_sph_active_kor = yes check_variable = { JAP_sph_kor > 2 } }
-		set_variable = { JAP_sph_v_cap = 0.03 }
+		limit = { JAP_sph_active_kor = yes check_variable = { JAP_sph_kor > 2 } NOT = { has_country_flag = JAP_sph_on_kor } }
+		set_country_flag = JAP_sph_on_kor
+		add_to_variable = { JAP_eco_production_factory_max_efficiency_factor = 0.03 }
 	}
-	else = { set_variable = { JAP_sph_v_cap = 0 } }
+	else_if = {
+		limit = { has_country_flag = JAP_sph_on_kor NOT = { JAP_sph_active_kor = yes } }
+		clr_country_flag = JAP_sph_on_kor
+		subtract_from_variable = { JAP_eco_production_factory_max_efficiency_factor = 0.03 }
+	}
 	if = {
-		limit = { JAP_sph_active_nch = yes check_variable = { JAP_sph_nch > 2 } }
-		set_variable = { JAP_sph_v_cg = -0.03 }
+		limit = { JAP_sph_active_nch = yes check_variable = { JAP_sph_nch > 2 } NOT = { has_country_flag = JAP_sph_on_nch } }
+		set_country_flag = JAP_sph_on_nch
+		add_to_variable = { JAP_eco_consumer_goods_factor = -0.03 }
 	}
-	else = { set_variable = { JAP_sph_v_cg = 0 } }
+	else_if = {
+		limit = { has_country_flag = JAP_sph_on_nch NOT = { JAP_sph_active_nch = yes } }
+		clr_country_flag = JAP_sph_on_nch
+		subtract_from_variable = { JAP_eco_consumer_goods_factor = -0.03 }
+	}
 	if = {
-		limit = { JAP_sph_active_inc = yes check_variable = { JAP_sph_inc > 2 } }
-		set_variable = { JAP_sph_v_sup = -0.05 }
+		limit = { JAP_sph_active_inc = yes check_variable = { JAP_sph_inc > 2 } NOT = { has_country_flag = JAP_sph_on_inc } }
+		set_country_flag = JAP_sph_on_inc
+		add_to_variable = { JAP_army_supply_consumption_factor = -0.05 }
 	}
-	else = { set_variable = { JAP_sph_v_sup = 0 } }
+	else_if = {
+		limit = { has_country_flag = JAP_sph_on_inc NOT = { JAP_sph_active_inc = yes } }
+		clr_country_flag = JAP_sph_on_inc
+		subtract_from_variable = { JAP_army_supply_consumption_factor = -0.05 }
+	}
 	if = {
-		limit = { JAP_sph_active_sia = yes check_variable = { JAP_sph_sia > 2 } }
-		set_variable = { JAP_sph_v_att = -0.1 }
+		limit = { JAP_sph_active_sia = yes check_variable = { JAP_sph_sia > 2 } NOT = { has_country_flag = JAP_sph_on_sia } }
+		set_country_flag = JAP_sph_on_sia
+		add_to_variable = { JAP_army_attrition = -0.1 }
 	}
-	else = { set_variable = { JAP_sph_v_att = 0 } }
+	else_if = {
+		limit = { has_country_flag = JAP_sph_on_sia NOT = { JAP_sph_active_sia = yes } }
+		clr_country_flag = JAP_sph_on_sia
+		subtract_from_variable = { JAP_army_attrition = -0.1 }
+	}
 	if = {
-		limit = { JAP_sph_active_phi = yes check_variable = { JAP_sph_phi > 2 } }
-		set_variable = { JAP_sph_v_rep = 0.15 }
+		limit = { JAP_sph_active_phi = yes check_variable = { JAP_sph_phi > 2 } NOT = { has_country_flag = JAP_sph_on_phi } }
+		set_country_flag = JAP_sph_on_phi
+		add_to_variable = { JAP_navy_repair_speed_factor = 0.15 }
 	}
-	else = { set_variable = { JAP_sph_v_rep = 0 } }
+	else_if = {
+		limit = { has_country_flag = JAP_sph_on_phi NOT = { JAP_sph_active_phi = yes } }
+		clr_country_flag = JAP_sph_on_phi
+		subtract_from_variable = { JAP_navy_repair_speed_factor = 0.15 }
+	}
 	if = {
-		limit = { JAP_sph_active_mal = yes check_variable = { JAP_sph_mal > 2 } }
-		set_variable = { JAP_sph_v_nfu = -0.1 }
+		limit = { JAP_sph_active_mal = yes check_variable = { JAP_sph_mal > 2 } NOT = { has_country_flag = JAP_sph_on_mal } }
+		set_country_flag = JAP_sph_on_mal
+		add_to_variable = { JAP_navy_navy_fuel_consumption_factor = -0.1 }
 	}
-	else = { set_variable = { JAP_sph_v_nfu = 0 } }
+	else_if = {
+		limit = { has_country_flag = JAP_sph_on_mal NOT = { JAP_sph_active_mal = yes } }
+		clr_country_flag = JAP_sph_on_mal
+		subtract_from_variable = { JAP_navy_navy_fuel_consumption_factor = -0.1 }
+	}
 	if = {
-		limit = { JAP_sph_active_dei = yes check_variable = { JAP_sph_dei > 2 } }
-		set_variable = { JAP_sph_v_fuel = 0.1 }
+		limit = { JAP_sph_active_dei = yes check_variable = { JAP_sph_dei > 2 } NOT = { has_country_flag = JAP_sph_on_dei } }
+		set_country_flag = JAP_sph_on_dei
+		add_to_variable = { JAP_eco_fuel_gain_factor = 0.1 }
 	}
-	else = { set_variable = { JAP_sph_v_fuel = 0 } }
+	else_if = {
+		limit = { has_country_flag = JAP_sph_on_dei NOT = { JAP_sph_active_dei = yes } }
+		clr_country_flag = JAP_sph_on_dei
+		subtract_from_variable = { JAP_eco_fuel_gain_factor = 0.1 }
+	}
 	if = {
-		limit = { JAP_sph_active_brm = yes check_variable = { JAP_sph_brm > 2 } }
-		set_variable = { JAP_sph_v_pln = 0.1 }
+		limit = { JAP_sph_active_brm = yes check_variable = { JAP_sph_brm > 2 } NOT = { has_country_flag = JAP_sph_on_brm } }
+		set_country_flag = JAP_sph_on_brm
+		add_to_variable = { JAP_army_max_planning = 0.05 }
 	}
-	else = { set_variable = { JAP_sph_v_pln = 0 } }
+	else_if = {
+		limit = { has_country_flag = JAP_sph_on_brm NOT = { JAP_sph_active_brm = yes } }
+		clr_country_flag = JAP_sph_on_brm
+		subtract_from_variable = { JAP_army_max_planning = 0.05 }
+	}
 	force_update_dynamic_modifier = yes
 }
