@@ -1,0 +1,57 @@
+# Resistance in Asia: weekly upkeep of the occupation state modifiers and Japan's overstretch (from on_weekly_JAP).
+JAP_occ_weekly = {
+	# Chinese states held directly by the army: military administration (lifts under the collaborator government)
+	every_state = {
+		limit = {
+			is_core_of = CHI
+			NOT = { is_core_of = MAN }
+			JAP_occ_held = yes
+			NOT = { controller = { original_tag = RCC } }
+			NOT = { has_dynamic_modifier = { modifier = JAP_occ_direct_rule } }
+		}
+		add_dynamic_modifier = { modifier = JAP_occ_direct_rule }
+	}
+	every_state = {
+		limit = {
+			has_dynamic_modifier = { modifier = JAP_occ_direct_rule }
+			OR = {
+				NOT = { JAP_occ_held = yes }
+				controller = { original_tag = RCC }
+			}
+		}
+		remove_dynamic_modifier = { modifier = JAP_occ_direct_rule }
+	}
+	# every other occupied state: hostile population
+	every_state = {
+		limit = {
+			JAP_occ_held = yes
+			NOT = { is_core_of = CHI }
+			NOT = { has_dynamic_modifier = { modifier = JAP_occ_hostile_population } }
+		}
+		add_dynamic_modifier = { modifier = JAP_occ_hostile_population }
+	}
+	every_state = {
+		limit = {
+			has_dynamic_modifier = { modifier = JAP_occ_hostile_population }
+			NOT = { JAP_occ_held = yes }
+		}
+		remove_dynamic_modifier = { modifier = JAP_occ_hostile_population }
+	}
+	# overstretch: +0.6% resistance growth and +0.5% garrison damage per occupied state (caps 35% / 30%)
+	set_variable = { JAP_occ_n = 0 }
+	every_state = {
+		limit = { JAP_occ_held = yes }
+		add_to_variable = { ROOT.JAP_occ_n = 1 }
+	}
+	set_variable = { JAP_occ_growth = JAP_occ_n }
+	multiply_variable = { JAP_occ_growth = 0.006 }
+	clamp_variable = { var = JAP_occ_growth min = 0 max = 0.35 }
+	set_variable = { JAP_occ_damage = JAP_occ_n }
+	multiply_variable = { JAP_occ_damage = 0.005 }
+	clamp_variable = { var = JAP_occ_damage min = 0 max = 0.30 }
+	if = {
+		limit = { NOT = { has_dynamic_modifier = { modifier = JAP_occ_overstretch } } }
+		add_dynamic_modifier = { modifier = JAP_occ_overstretch }
+	}
+	force_update_dynamic_modifier = yes
+}
