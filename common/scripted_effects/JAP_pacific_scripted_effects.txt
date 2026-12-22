@@ -1,13 +1,8 @@
-# Nanshin-ron Pacific war: opener + the monthly objective recompute that drives the Tora Tora
-# clock, Germany's Festung Europa, and the Allied diversion.
-
-# Strike South decision: open the Pacific war against the Allied factions and grant Tora Tora.
 JAP_strike_south = {
 	set_country_flag = JAP_pacific_war_active
-	complete_national_focus = JAP_Srike_The_West   # auto-complete the focus when the war opens
+	complete_national_focus = JAP_Srike_The_West
 	add_ideas = JAP_tora_tora_tora_idea
 
-	# The army turns south - the China-war XP strain and the Kwantung generals' veto are lifted (back to the -20% baseline).
 	if = {
 		limit = { has_country_flag = JAP_china_war_xp_applied }
 		clr_country_flag = JAP_china_war_xp_applied
@@ -17,8 +12,6 @@ JAP_strike_south = {
 	}
 	every_army_leader = { remove_unit_leader_trait = jap_kwantung_veto }
 
-	# State of Asia: Japan starts at tier 8 and the USA mirror at tier 8; from here the two move in opposite
-	# directions as the Sphere takes or loses State of Asia targets (JAP_soa_spirit, JAP_state_of_asia_effects.txt).
 	clear_variable = JAP_soa_base
 	JAP_soa_refresh = yes
 
@@ -26,8 +19,6 @@ JAP_strike_south = {
 	declare_war_on = { target = ENG type = annex_everything }
 	declare_war_on = { target = HOL type = annex_everything }
 
-	# Festung Europa - add the state modifier to every European coastal state.
-	# Globals start at 0 and are scaled to the islands held by the first recompute below.
 	set_variable = { global.JAP_festung_inv = 0 }
 	set_variable = { global.JAP_festung_ground = 0 }
 	set_variable = { global.JAP_festung_islands = 0 }
@@ -35,8 +26,6 @@ JAP_strike_south = {
 		limit = { is_on_continent = europe is_coastal = yes }
 		add_dynamic_modifier = { modifier = JAP_festung_europa }
 	}
-	# The inherited "State of the Pacific" state modifiers (0_dynamic_modifiers.txt /
-	# 98_hopping_on_actions.txt) remain a separate per-controller layer.
 
 	set_variable = { JAP_pacific_objectives_taken = 0 }
 	set_variable = { JAP_pac_islands = 0 }
@@ -47,8 +36,6 @@ JAP_strike_south = {
 	activate_mission = JAP_tora_tora_countdown
 }
 
-# Recompute every month while the Pacific war is on. Tallies islands held + capitulations,
-# trims Tora Tora by 20 days per newly-taken objective, and rescales Festung Europa / Diversion.
 JAP_pacific_recompute = {
 	# --- islands held by Japan ---
 	set_temp_variable = { isl = 0 }
@@ -63,14 +50,12 @@ JAP_pacific_recompute = {
 	if = { limit = { 523 = { is_controlled_by = JAP } } add_to_temp_variable = { isl = 1 } } # Papua
 	if = { limit = { 524 = { is_controlled_by = JAP } } add_to_temp_variable = { isl = 1 } } # Taiwan
 	if = { limit = { 647 = { is_controlled_by = JAP } } add_to_temp_variable = { isl = 1 } } # Palau
-	if = { limit = { 1079 = { is_controlled_by = JAP } } add_to_temp_variable = { isl = 1 } } # Truk (was Caroline state 684 before the atoll split)
-	if = { limit = { 1077 = { is_controlled_by = JAP } } add_to_temp_variable = { isl = 1 } } # Chichijima (Bonins)
+	if = { limit = { 1079 = { is_controlled_by = JAP } } add_to_temp_variable = { isl = 1 } } # Truk
+	if = { limit = { 1077 = { is_controlled_by = JAP } } add_to_temp_variable = { isl = 1 } } # Chichijima
 	if = { limit = { 326 = { is_controlled_by = JAP } } add_to_temp_variable = { isl = 1 } } # Hong Kong
 	set_variable = { JAP_pac_islands = isl }
 
-	# --- Festung Europa
-	# AND the attacker's ground attack debuff with islands held. Each island held: +6% invasion
-	# penalty, -5% enemy ground attack, clamped at oak's top tier (+80% invasion, -70% ground).
+	# --- Festung Europa ---
 	set_variable = { global.JAP_festung_islands = isl }
 	set_variable = { global.JAP_festung_inv = isl }
 	multiply_variable = { global.JAP_festung_inv = 0.06 }
@@ -79,15 +64,15 @@ JAP_pacific_recompute = {
 	multiply_variable = { global.JAP_festung_ground = -0.05 }
 	clamp_variable = { var = global.JAP_festung_ground min = -0.7 max = 0 }
 
-	# --- capitulated objective nations (Dutch East Indies tracked by control of Java) ---
+	# --- capitulated nations ---
 	set_temp_variable = { caps = 0 }
 	if = { limit = { country_exists = RAJ RAJ = { has_capitulated = yes } } add_to_temp_variable = { caps = 1 } }
-	if = { limit = { 327 = { is_controlled_by = JAP } } add_to_temp_variable = { caps = 1 } } # Philippines (no PHI tag in this mod; track by control of the Manila state)
+	if = { limit = { 327 = { is_controlled_by = JAP } } add_to_temp_variable = { caps = 1 } } # Philippines
 	if = { limit = { country_exists = AST AST = { has_capitulated = yes } } add_to_temp_variable = { caps = 1 } }
-	if = { limit = { 335 = { is_controlled_by = JAP } 672 = { is_controlled_by = JAP } 334 = { is_controlled_by = JAP } 1022 = { is_controlled_by = JAP } } add_to_temp_variable = { caps = 1 } } # Dutch East Indies (Java, Sumatra, Borneo, Kalimantan)
+	if = { limit = { 335 = { is_controlled_by = JAP } 672 = { is_controlled_by = JAP } 334 = { is_controlled_by = JAP } 1022 = { is_controlled_by = JAP } } add_to_temp_variable = { caps = 1 } } # Dutch East Indies
 	set_variable = { JAP_pac_caps = caps }
 
-	# --- Tora Tora: 20 days off per newly-taken objective ---
+	# --- Tora Tora ---
 	set_temp_variable = { total = isl }
 	add_to_temp_variable = { total = caps }
 	set_temp_variable = { delta = total }
@@ -98,22 +83,15 @@ JAP_pacific_recompute = {
 		multiply_temp_variable = { cut = 20 }
 		subtract_from_variable = { JAP_tora_days_left = cut }
 		clamp_variable = { var = JAP_tora_days_left min = 0 }
-		# Refresh the countdown mission so its timer reflects the shortened window.
 		remove_mission = JAP_tora_tora_countdown
 		activate_mission = JAP_tora_tora_countdown
 	}
 	set_variable = { JAP_pacific_objectives_taken = total }
-	# Clear the opening-baseline guard so subsequent monthly recomputes trim normally.
 	clr_country_flag = JAP_pacific_baseline
 
-	# Europe is handled by the "State of the Pacific" state modifiers (driven separately by
-	# on_state_control_changed), so nothing cross-theatre is rescaled here.
 }
 
-# War tree: completes the automatic focuses once their condition is met. Called from the
-# on_state_control_changed hook (Japan as new controller) and from on_weekly_JAP (tide, homeland).
 JAP_war_autocomplete_check = {
-	# Beijing and Shanghai pay out once when taken; the other four cities pay through the Kwantung missions.
 	if = {
 		limit = {
 			has_completed_focus = JAP_war_china_incident
@@ -134,7 +112,6 @@ JAP_war_autocomplete_check = {
 		add_political_power = 25
 		army_experience = 5
 	}
-	# China settles once an occupation focus is done and the war is over or Chongqing has fallen.
 	if = {
 		limit = {
 			OR = {
@@ -143,7 +120,7 @@ JAP_war_autocomplete_check = {
 				has_completed_focus = JAP_war_requisition
 			}
 			NOT = { has_completed_focus = JAP_war_china_settled }
-			NOT = { has_active_mission = JAP_take_chongqing_mission } # let it count first
+			NOT = { has_active_mission = JAP_take_chongqing_mission }
 			OR = {
 				NOT = { country_exists = CHI }
 				CHI = { has_capitulated = yes }
@@ -196,8 +173,6 @@ JAP_war_autocomplete_check = {
 	}
 }
 
-# Occupied Chinese core states pass to the RCC, if Japan kept it (owned ones outright, occupied ones as controller
-# and contested owner, as in vanilla's hand-over decision). Nothing refounds the RCC once Japan has annexed it.
 JAP_cn_hand_states_to_rcc = {
 	every_state = {
 		limit = {
@@ -207,7 +182,7 @@ JAP_cn_hand_states_to_rcc = {
 			OR = { is_owned_by = JAP is_controlled_by = JAP }
 			NOT = {
 				state = 524 # Taiwan
-				state = 591 # Hainan, kept as a naval base
+				state = 591 # Hainan
 				state = 743 # Qingdao
 				state = 745 # Kwantung Leased Territory
 				state = 326 # Hong Kong
