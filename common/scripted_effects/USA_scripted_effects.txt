@@ -3972,10 +3972,78 @@ USA_crisis_help = {
 		custom_effect_tooltip = USA_crisis_help_build_tt
 		hidden_effect = { add_to_variable = { USA_crisis_goal = -2 } }
 	}
+	hidden_effect = {
+		if = {
+			limit = { check_variable = { USA_crisis_side < 0 } }
+			add_to_variable = { USA_crisis_used_left = 1 }
+		}
+		else = { add_to_variable = { USA_crisis_used_right = 1 } }
+	}
+}
+
+USA_crisis_count_ready = {
+	set_variable = { USA_crisis_ready_left = 0 }
+	if = { limit = { has_completed_focus = USA_dismantle_the_corrupt_wpa } add_to_variable = { USA_crisis_ready_left = 1 } }
+	if = { limit = { has_completed_focus = USA_rush_the_flood_control_acts } add_to_variable = { USA_crisis_ready_left = 1 } }
+	if = { limit = { has_completed_focus = USA_the_agricultural_recovery_and_land_stewardship_act } add_to_variable = { USA_crisis_ready_left = 1 } }
+	if = { limit = { has_completed_focus = USA_new_cheque_for_a_new_deal } add_to_variable = { USA_crisis_ready_left = 1 } }
+	if = { limit = { has_completed_focus = USA_form_the_alphabet_agencies } add_to_variable = { USA_crisis_ready_left = 1 } }
+	if = { limit = { has_completed_focus = USA_civil_construction_corps } add_to_variable = { USA_crisis_ready_left = 1 } }
+	subtract_from_variable = { USA_crisis_ready_left = USA_crisis_used_left }
+	clamp_variable = { var = USA_crisis_ready_left min = 0 max = 16 }
+	set_variable = { USA_crisis_ready_right = 0 }
+	if = { limit = { has_completed_focus = USA_propose_the_the_responsible_waters_management_act } add_to_variable = { USA_crisis_ready_right = 1 } }
+	if = { limit = { has_completed_focus = USA_the_rise_of_evil } add_to_variable = { USA_crisis_ready_right = 1 } }
+	if = { limit = { has_completed_focus = USA_issue_the_quarentine_speech } add_to_variable = { USA_crisis_ready_right = 1 } }
+	if = { limit = { has_completed_focus = USA_vinsontrammell_act } add_to_variable = { USA_crisis_ready_right = 1 } }
+	if = { limit = { has_completed_focus = USA_push_forward_the_naval_act } add_to_variable = { USA_crisis_ready_right = 1 } }
+	if = { limit = { has_completed_focus = USA_look_towards_jp_morgan } add_to_variable = { USA_crisis_ready_right = 1 } }
+	if = { limit = { has_completed_focus = USA_cancel_deficit_spending } add_to_variable = { USA_crisis_ready_right = 1 } }
+	if = { limit = { has_completed_focus = USA_sell_off_government_control_of_the_tva } add_to_variable = { USA_crisis_ready_right = 1 } }
+	if = { limit = { has_completed_focus = USA_stopthepwasspending } add_to_variable = { USA_crisis_ready_right = 1 } }
+	if = { limit = { has_completed_focus = USA_reconcile_with_domestic_corporations } add_to_variable = { USA_crisis_ready_right = 1 } }
+	subtract_from_variable = { USA_crisis_ready_right = USA_crisis_used_right }
+	clamp_variable = { var = USA_crisis_ready_right min = 0 max = 16 }
+}
+
+USA_crisis_credit = {
+	if = {
+		limit = { NOT = { has_country_flag = USA_crisis_counted } }
+		set_country_flag = USA_crisis_counted
+		USA_crisis_count_ready = yes
+		set_temp_variable = { usa_crisis_credit = USA_crisis_ready_left }
+		if = {
+			limit = { check_variable = { USA_crisis_side > 0 } }
+			set_temp_variable = { usa_crisis_credit = USA_crisis_ready_right }
+		}
+		if = {
+			limit = { check_variable = { USA_crisis_type = 1 } }
+			set_temp_variable = { usa_crisis_room = USA_crisis_goal }
+			subtract_from_temp_variable = { usa_crisis_room = USA_crisis_paid }
+			subtract_from_temp_variable = { usa_crisis_room = 1 }
+			if = {
+				limit = { check_variable = { usa_crisis_credit > usa_crisis_room } }
+				set_temp_variable = { usa_crisis_credit = usa_crisis_room }
+			}
+			clamp_temp_variable = { var = usa_crisis_credit min = 0 max = 16 }
+			add_to_variable = { USA_crisis_paid = usa_crisis_credit }
+		}
+		else = {
+			clamp_temp_variable = { var = usa_crisis_credit min = 0 max = 2 }
+			subtract_from_variable = { USA_crisis_goal = usa_crisis_credit }
+			subtract_from_variable = { USA_crisis_goal = usa_crisis_credit }
+		}
+		if = {
+			limit = { check_variable = { USA_crisis_side < 0 } }
+			add_to_variable = { USA_crisis_used_left = usa_crisis_credit }
+		}
+		else = { add_to_variable = { USA_crisis_used_right = usa_crisis_credit } }
+	}
 }
 
 USA_crisis_end = {
 	clr_country_flag = USA_crisis_active
+	clr_country_flag = USA_crisis_counted
 	set_variable = { USA_crisis_side = 0 }
 	set_variable = { USA_crisis_type = 0 }
 	set_variable = { USA_crisis_paid = 0 }
