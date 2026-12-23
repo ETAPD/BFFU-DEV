@@ -208,6 +208,7 @@ MAN_plan_start_year = {
 	if = {
 		limit = { has_country_flag = MAN_revision_pending }
 		clr_country_flag = MAN_revision_pending
+		MAN_req_void_quota = yes
 		multiply_variable = { MAN_qt_steel = 1.6 }
 		multiply_variable = { MAN_qt_coal = 1.6 }
 		multiply_variable = { MAN_qt_power = 1.6 }
@@ -873,6 +874,12 @@ MAN_req_fail_smr = {
 	hidden_effect = { MAN_pol_compute = yes MAN_ui_refresh = yes }
 }
 
+MAN_req_void_quota = {
+	clr_country_flag = MAN_req_ind_a
+	clr_country_flag = MAN_req_mgy_a
+	clr_country_flag = MAN_req_smr_b
+}
+
 MAN_pol_monthly = {
 	if = {
 		limit = { check_variable = { MAN_h_kw > 0.5 } NOT = { has_country_flag = MAN_req_kw_a } NOT = { has_country_flag = MAN_req_kw_b } NOT = { has_country_flag = MAN_req_cd_kw } }
@@ -905,12 +912,14 @@ MAN_pol_monthly = {
 		limit = { check_variable = { MAN_h_ind > 0.5 } NOT = { has_country_flag = MAN_req_ind_a } NOT = { has_country_flag = MAN_req_ind_b } NOT = { has_country_flag = MAN_req_cd_ind } }
 		random_list = {
 			20 = {
+				modifier = { factor = 0 NOT = { check_variable = { MAN_zones_used > 0.5 } } }
 				set_country_flag = MAN_req_ind_a
 				set_variable = { MAN_req_ind_t = MAN_pct_steel }
 				add_to_variable = { MAN_req_ind_t = 12 }
 				clamp_variable = { var = MAN_req_ind_t min = 0 max = 99 }
 			}
 			20 = {
+				modifier = { factor = 0 NOT = { check_variable = { MAN_zones_used < MAN_zone_cap } } }
 				set_country_flag = MAN_req_ind_b
 				set_variable = { MAN_req_ind_t = MAN_zones_used }
 				add_to_variable = { MAN_req_ind_t = 1 }
@@ -924,6 +933,7 @@ MAN_pol_monthly = {
 		limit = { check_variable = { MAN_h_mgy > 0.5 } NOT = { has_country_flag = MAN_req_mgy_a } NOT = { has_country_flag = MAN_req_mgy_b } NOT = { has_country_flag = MAN_req_cd_mgy } }
 		random_list = {
 			20 = {
+				modifier = { factor = 0 NOT = { any_owned_state = { has_state_flag = MAN_zone_hi } } }
 				set_country_flag = MAN_req_mgy_a
 				set_variable = { MAN_req_mgy_t = MAN_pct_mach }
 				add_to_variable = { MAN_req_mgy_t = 12 }
@@ -943,6 +953,7 @@ MAN_pol_monthly = {
 		limit = { check_variable = { MAN_h_smr > 0.5 } NOT = { has_country_flag = MAN_req_smr_a } NOT = { has_country_flag = MAN_req_smr_b } NOT = { has_country_flag = MAN_req_cd_smr } }
 		random_list = {
 			20 = {
+				modifier = { factor = 0 NOT = { OR = { has_country_flag = MAN_lines_unl any_owned_state = { has_state_flag = MAN_zone_min } } } }
 				set_country_flag = MAN_req_smr_a
 				set_variable = { MAN_req_smr_t = MAN_rail_built }
 				add_to_variable = { MAN_req_smr_t = 1 }
@@ -950,6 +961,7 @@ MAN_pol_monthly = {
 				subtract_from_variable = { MAN_req_smr_m = 0.5 }
 			}
 			20 = {
+				modifier = { factor = 0 NOT = { any_owned_state = { has_state_flag = MAN_zone_min } } }
 				set_country_flag = MAN_req_smr_b
 				set_variable = { MAN_req_smr_t = MAN_pct_coal }
 				add_to_variable = { MAN_req_smr_t = 12 }
@@ -1053,6 +1065,7 @@ MAN_depart_kishi = {
 		set_country_flag = MAN_enemy_kishi
 		custom_effect_tooltip = MAN_tt_enemy_kishi
 		add_to_variable = { MAN_tc_ind = -0.025 }
+		add_to_variable = { MAN_quota_focus = -0.025 }
 	}
 	else = { custom_effect_tooltip = MAN_tt_neutral_departure }
 	add_to_variable = { MAN_h_ind = 1 }
@@ -1726,3 +1739,38 @@ MAN_sec_ai = {
 	}
 }
 
+MAN_offmap_check = {
+	set_variable = { MAN_civ_to_offmap = 0 }
+	every_owned_state = {
+		limit = {
+			is_core_of = ROOT
+			is_fully_controlled_by = ROOT
+			check_variable = { building_level@industrial_complex > 0 }
+		}
+		set_temp_variable = { MAN_used = 0 }
+		add_to_temp_variable = { MAN_used = building_level@arms_factory }
+		add_to_temp_variable = { MAN_used = building_level@industrial_complex }
+		add_to_temp_variable = { MAN_used = building_level@dockyard }
+		add_to_temp_variable = { MAN_used = building_level@synthetic_refinery }
+		add_to_temp_variable = { MAN_used = building_level@synthetic_rubber_refinery }
+		add_to_temp_variable = { MAN_used = building_level@steel_refinery }
+		add_to_temp_variable = { MAN_used = building_level@fuel_silo }
+		add_to_temp_variable = { MAN_used = building_level@rocket_site }
+		add_to_temp_variable = { MAN_used = building_level@nuclear_reactor }
+		add_to_temp_variable = { MAN_used = building_level@nuclear_reactor_heavy_water }
+		add_to_temp_variable = { MAN_used = building_level@commercial_nuclear_reactor }
+		add_to_temp_variable = { MAN_used = building_level@energy_infrastructure }
+		add_to_temp_variable = { MAN_used = building_level@industrial_infrastructure }
+		if = {
+			limit = { check_variable = { MAN_used > 46.5 } }
+			add_to_variable = { ROOT.MAN_civ_to_offmap = building_level@industrial_complex }
+			set_building_level = { type = industrial_complex level = 0 }
+		}
+	}
+	if = {
+		limit = { check_variable = { MAN_civ_to_offmap > 0 } }
+		add_offsite_building = { type = industrial_complex level = MAN_civ_to_offmap }
+		set_variable = { MAN_civ_moved = MAN_civ_to_offmap }
+		country_event = { id = man_sys.6 hours = 6 }
+	}
+}
