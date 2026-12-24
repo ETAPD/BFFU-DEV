@@ -72,6 +72,8 @@ focus_tree = {
 				}
 			}
 			add_ideas = JAP_remnants_of_the_coup
+			custom_effect_tooltip = available_political_advisor
+			show_ideas_tooltip = JAP_Hachiro_Arita
 		}
 		search_filters = {
 			FOCUS_FILTER_POLITICAL
@@ -1327,6 +1329,10 @@ focus_tree = {
 			add_to_variable = { var = JAP_eco_industrial_capacity_factory value = 0.025 tooltip = industrial_capacity_factory_tt }
 			hidden_effect = { force_update_dynamic_modifier = yes }
 			add_political_power = 75
+			custom_effect_tooltip = available_political_advisor
+			show_ideas_tooltip = JAP_Eichi_Baba
+			custom_effect_tooltip = available_theorist
+			show_ideas_tooltip = JAP_Mineo_Osumi
 		}
 	}
 
@@ -2150,6 +2156,10 @@ focus_tree = {
 					}
 				}
 			}
+			custom_effect_tooltip = available_political_advisor
+			show_ideas_tooltip = JAP_Ryutaro_Nagai
+			custom_effect_tooltip = available_political_advisor
+			show_ideas_tooltip = JAP_Akira_Kazami
 		}
 		search_filters = {
 			FOCUS_FILTER_POLITICAL
@@ -2464,7 +2474,18 @@ focus_tree = {
 			hidden_effect = { promote_character = JAP_kiichiro_hiranuma }
 			add_ideas = JAP_desire_for_a_new_political_system
 
-			add_ideas = JAP_imperial_directive_501
+			custom_effect_tooltip = JAP_directive_501_if_china_tt
+			effect_tooltip = { add_ideas = JAP_imperial_directive_501 }
+			hidden_effect = {
+				if = {
+					limit = {
+						country_exists = CHI
+						has_war_with = CHI
+						CHI = { has_capitulated = no }
+					}
+					add_ideas = JAP_imperial_directive_501
+				}
+			}
 		}
 		search_filters = {
 			FOCUS_FILTER_POLITICAL
@@ -2644,6 +2665,8 @@ focus_tree = {
 
 			# Begin the Melancholy Prince decline (tiers 1-4 across his second cabinet)
 			country_event = { id = JAP_rework.20 hours = 2 }
+			custom_effect_tooltip = available_theorist
+			show_ideas_tooltip = JAP_Sunroku_Hata
 		}
 		search_filters = {
 			FOCUS_FILTER_POLITICAL
@@ -2948,11 +2971,15 @@ focus_tree = {
 		cost = 0
 		prerequisite = { focus = JAP_Srike_The_West }
 		available = {
-			always = no # completes automatically, see JAP_war_autocomplete_check
+			custom_trigger_tooltip = {
+				tooltip = JAP_tide_auto_tt
+				always = no
+			}
 		}
 		search_filters = { FOCUS_FILTER_POLITICAL }
 		completion_reward = {
-			add_war_support = 0.03
+			add_political_power = 100
+			add_command_power = 50
 			custom_effect_tooltip = JAP_war_tide_turns_tt
 		}
 	}
@@ -2991,6 +3018,10 @@ focus_tree = {
 			custom_effect_tooltip = JAP_eco_spirit_changed_tt
 			add_to_variable = { var = JAP_eco_consumer_goods_factor value = 0.03 tooltip = JAP_everythingforwareffort_cg_tt }
 			hidden_effect = { force_update_dynamic_modifier = yes }
+			custom_effect_tooltip = available_political_advisor
+			show_ideas_tooltip = JAP_Kadzuo_Aoki
+			custom_effect_tooltip = available_theorist
+			show_ideas_tooltip = JAP_Renya_Mutaguchi
 		}
 		search_filters = {
 			FOCUS_FILTER_POLITICAL
@@ -3109,51 +3140,220 @@ focus_tree = {
 		icon = GFX_focus_JAP_war_defence_in_depth
 		x = 36
 		y = 11
-		cost = 5
+		cost = 4
 		prerequisite = { focus = JAP_war_tide_turns }
+		ai_will_do = { factor = 5 }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		completion_reward = {
+			custom_effect_tooltip = JAP_army_spirit_changed_tt
+			add_to_variable = { var = JAP_army_army_attack_factor value = -0.05 tooltip = army_attack_factor_tt }
+			add_to_variable = { var = JAP_army_army_defence_factor value = 0.1 tooltip = army_defence_factor_tt }
+			add_to_variable = { var = JAP_army_max_dig_in value = 5 tooltip = JAP_last_dig_in_tt }
+			add_to_variable = { var = JAP_army_dig_in_speed_factor value = 0.2 tooltip = JAP_last_dig_speed_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
+		}
+	}
+
+	focus = {
+		id = JAP_war_absolute_defence_zone
+		icon = GFX_focus_JAP_war_absolute_defence_zone
+		x = 39
+		y = 11
+		cost = 4
+		prerequisite = { focus = JAP_war_tide_turns }
+		ai_will_do = { factor = 6 }
 		search_filters = { FOCUS_FILTER_POLITICAL }
 		completion_reward = {
-			add_ideas = JAP_defence_in_depth
+			custom_effect_tooltip = JAP_defence_zone_tt
+			hidden_effect = {
+				every_state = {
+					limit = {
+						JAP_is_defence_zone_state = yes
+						controller = { OR = { tag = JAP is_in_faction_with = JAP } }
+					}
+					add_dynamic_modifier = { modifier = JAP_absolute_defence_zone }
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = JAP_war_pine_root_oil
+		icon = GFX_focus_JAP_war_pine_root_oil
+		x = 42
+		y = 11
+		cost = 4
+		prerequisite = { focus = JAP_war_tide_turns }
+		ai_will_do = { factor = 4 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			533 = { add_resource = { type = oil amount = 10 } }
+			534 = { add_resource = { type = oil amount = 10 } }
+			custom_effect_tooltip = JAP_eco_spirit_changed_tt
+			add_to_variable = { var = JAP_eco_fuel_gain_factor value = 0.1 tooltip = JAP_last_fuel_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
 		}
 	}
 
 	focus = {
 		id = JAP_war_island_fortresses
 		icon = GFX_focus_JAP_war_island_fortresses
-		x = 37
+		x = 35
 		y = 12
 		cost = 5
-		prerequisite = { focus = JAP_war_tide_turns }
+		prerequisite = { focus = JAP_war_defence_in_depth }
+		ai_will_do = { factor = 4 }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		completion_reward = {
+			custom_effect_tooltip = JAP_island_fortresses_tt
+			hidden_effect = {
+				every_state = {
+					limit = {
+						JAP_is_inner_island_state = yes
+						is_controlled_by = JAP
+					}
+					add_building_construction = {
+						type = bunker
+						level = 3
+						instant_build = yes
+						province = { all_provinces = yes }
+					}
+					add_building_construction = {
+						type = coastal_bunker
+						level = 2
+						instant_build = yes
+						province = { all_provinces = yes limit_to_coastal = yes }
+					}
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = JAP_war_nakano_saboteurs
+		icon = GFX_focus_JAP_war_nakano_saboteurs
+		x = 37
+		y = 12
+		cost = 4
+		prerequisite = { focus = JAP_war_defence_in_depth }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_nakano_available_tt
+				any_state = { JAP_is_nakano_target_state = yes controller = { has_war_with = JAP } }
+			}
+		}
+		ai_will_do = { factor = 3 }
 		search_filters = { FOCUS_FILTER_POLITICAL }
 		completion_reward = {
-			add_manpower = 30000
-			army_experience = 10
+			custom_effect_tooltip = JAP_nakano_tt
+			hidden_effect = {
+				every_state = {
+					limit = {
+						JAP_is_nakano_target_state = yes
+						controller = { has_war_with = JAP }
+					}
+					add_dynamic_modifier = { modifier = JAP_nakano_sabotage days = 180 }
+					if = {
+						limit = { air_base > 0 }
+						damage_building = { type = air_base damage = 5 }
+					}
+					if = {
+						limit = { naval_base > 0 }
+						damage_building = { type = naval_base damage = 5 }
+					}
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = JAP_war_operation_sho_go
+		icon = GFX_focus_JAP_war_operation_sho_go
+		x = 39
+		y = 12
+		cost = 4
+		prerequisite = { focus = JAP_war_absolute_defence_zone }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_sho_go_available_tt
+				any_state = { JAP_is_defence_zone_state = yes controller = { has_war_with = JAP } }
+			}
+		}
+		ai_will_do = { factor = 6 }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		completion_reward = {
+			add_timed_idea = { idea = JAP_operation_sho_go days = 120 }
+			navy_experience = 25
 		}
 	}
 
 	focus = {
 		id = JAP_war_mobilise_homeland
 		icon = GFX_focus_JAP_war_mobilise_homeland
-		x = 38
-		y = 11
-		cost = 6
-		prerequisite = { focus = JAP_war_tide_turns }
-		search_filters = { FOCUS_FILTER_POLITICAL }
+		x = 41
+		y = 12
+		cost = 5
+		prerequisite = { focus = JAP_war_pine_root_oil }
+		ai_will_do = { factor = 3 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
 		completion_reward = {
-			add_ideas = JAP_homeland_mobilisation
+			custom_effect_tooltip = JAP_eco_spirit_changed_tt
+			add_to_variable = { var = JAP_eco_industrial_capacity_factory value = 0.05 tooltip = industrial_capacity_factory_tt }
+			add_to_variable = { var = JAP_eco_conscription value = 0.01 tooltip = conscription_tt }
+			add_to_variable = { var = JAP_eco_research_speed_factor value = -0.05 tooltip = research_speed_factor_tt }
+			add_to_variable = { var = JAP_eco_stability_factor value = -0.03 tooltip = stability_factor_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
+		}
+	}
+
+	focus = {
+		id = JAP_war_homeland_skies
+		icon = GFX_focus_JAP_war_homeland_skies
+		x = 43
+		y = 12
+		cost = 5
+		prerequisite = { focus = JAP_war_pine_root_oil }
+		ai_will_do = { factor = 3 }
+		search_filters = { FOCUS_FILTER_AIR_XP }
+		completion_reward = {
+			custom_effect_tooltip = JAP_homeland_skies_tt
+			hidden_effect = {
+				if = { limit = { 282 = { is_controlled_by = JAP } } 282 = { set_building_level = { type = anti_air_building level = 5 } } }
+				if = { limit = { 531 = { is_controlled_by = JAP } } 531 = { set_building_level = { type = anti_air_building level = 5 } } }
+				if = { limit = { 532 = { is_controlled_by = JAP } } 532 = { set_building_level = { type = anti_air_building level = 5 } } }
+				if = { limit = { 1094 = { is_controlled_by = JAP } } 1094 = { set_building_level = { type = anti_air_building level = 5 } } }
+				if = { limit = { 529 = { is_controlled_by = JAP } } 529 = { set_building_level = { type = anti_air_building level = 5 } } }
+				if = { limit = { 528 = { is_controlled_by = JAP } } 528 = { set_building_level = { type = anti_air_building level = 5 } } }
+				if = { limit = { 535 = { is_controlled_by = JAP } } 535 = { set_building_level = { type = anti_air_building level = 5 } } }
+				if = { limit = { 282 = { is_controlled_by = JAP } } 282 = { add_building_construction = { type = radar_station level = 2 instant_build = yes } } }
+				if = { limit = { 531 = { is_controlled_by = JAP } } 531 = { add_building_construction = { type = radar_station level = 2 instant_build = yes } } }
+				if = { limit = { 528 = { is_controlled_by = JAP } } 528 = { add_building_construction = { type = radar_station level = 2 instant_build = yes } } }
+			}
+			custom_effect_tooltip = JAP_army_spirit_changed_tt
+			add_to_variable = { var = JAP_army_air_intercept_efficiency value = 0.1 tooltip = JAP_last_intercept_tt }
+			add_to_variable = { var = JAP_army_air_home_defence_factor value = 0.1 tooltip = JAP_last_home_air_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
 		}
 	}
 
 	focus = {
 		id = JAP_war_special_attack_corps
 		icon = GFX_focus_JAP_war_special_attack_corps
-		x = 39
-		y = 12
-		cost = 6
-		prerequisite = { focus = JAP_war_tide_turns }
-		search_filters = { FOCUS_FILTER_POLITICAL }
+		x = 38
+		y = 13
+		cost = 4
+		prerequisite = { focus = JAP_war_operation_sho_go }
+		ai_will_do = { factor = 4 }
+		search_filters = { FOCUS_FILTER_AIR_XP }
 		completion_reward = {
-			add_ideas = JAP_special_attack_corps
+			set_technology = { suicide_craft = 1 }
+			add_equipment_to_stockpile = { type = rocket_suicide_equipment_1 amount = 200 producer = JAP }
+			custom_effect_tooltip = kamikaze_focus_tooltip
+			hidden_effect = { set_rule = { can_use_kamikaze_pilots = yes } }
+			custom_effect_tooltip = JAP_navy_spirit_changed_tt
+			add_to_variable = { var = JAP_navy_naval_strike_attack_factor value = 0.1 tooltip = JAP_nav_strike_tt }
+			add_stability = -0.05
+			hidden_effect = { force_update_dynamic_modifier = yes }
 		}
 	}
 
@@ -3161,43 +3361,72 @@ focus_tree = {
 		id = JAP_war_ketsu_go
 		icon = GFX_focus_JAP_war_ketsu_go
 		x = 40
-		y = 11
-		cost = 0
-		prerequisite = { focus = JAP_war_tide_turns }
+		y = 13
+		cost = 4
+		prerequisite = { focus = JAP_war_operation_sho_go }
 		available = {
-			always = no # completes automatically, see JAP_war_autocomplete_check
+			custom_trigger_tooltip = {
+				tooltip = JAP_ketsu_go_available_tt
+				JAP_homeland_is_threatened = yes
+			}
 		}
-		search_filters = { FOCUS_FILTER_POLITICAL }
+		ai_will_do = { factor = 8 }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
 		completion_reward = {
-			add_ideas = JAP_ketsu_go_idea
+			custom_effect_tooltip = JAP_army_spirit_changed_tt
+			add_to_variable = { var = JAP_army_army_core_defence_factor value = 0.1 tooltip = JAP_last_core_def_tt }
+			add_to_variable = { var = JAP_army_conscription value = 0.015 tooltip = conscription_tt }
+			custom_effect_tooltip = JAP_volunteer_corps_tt
+			hidden_effect = {
+				force_update_dynamic_modifier = yes
+				division_template = {
+					name = "Volunteer Fighting Corps"
+					is_locked = no
+					regiments = {
+						garrison = { x = 0 y = 0 }
+						garrison = { x = 0 y = 1 }
+						garrison = { x = 1 y = 0 }
+						garrison = { x = 1 y = 1 }
+					}
+				}
+				if = { limit = { controls_province = 9998 } 282 = { create_unit = { division = "location = 9998 division_template = \"Volunteer Fighting Corps\" start_experience_factor = 0.1 start_equipment_factor = 0.5 start_manpower_factor = 1" owner = JAP count = 2 } } }
+				if = { limit = { controls_province = 993 } 1092 = { create_unit = { division = "location = 993 division_template = \"Volunteer Fighting Corps\" start_experience_factor = 0.1 start_equipment_factor = 0.5 start_manpower_factor = 1" owner = JAP count = 2 } } }
+				if = { limit = { controls_province = 7072 } 531 = { create_unit = { division = "location = 7072 division_template = \"Volunteer Fighting Corps\" start_experience_factor = 0.1 start_equipment_factor = 0.5 start_manpower_factor = 1" owner = JAP count = 2 } } }
+				if = { limit = { controls_province = 10125 } 1094 = { create_unit = { division = "location = 10125 division_template = \"Volunteer Fighting Corps\" start_experience_factor = 0.1 start_equipment_factor = 0.5 start_manpower_factor = 1" owner = JAP count = 2 } } }
+				if = { limit = { controls_province = 7087 } 532 = { create_unit = { division = "location = 7087 division_template = \"Volunteer Fighting Corps\" start_experience_factor = 0.1 start_equipment_factor = 0.5 start_manpower_factor = 1" owner = JAP count = 2 } } }
+				if = { limit = { controls_province = 1092 } 529 = { create_unit = { division = "location = 1092 division_template = \"Volunteer Fighting Corps\" start_experience_factor = 0.1 start_equipment_factor = 0.5 start_manpower_factor = 1" owner = JAP count = 2 } } }
+				if = { limit = { controls_province = 4179 } 530 = { create_unit = { division = "location = 4179 division_template = \"Volunteer Fighting Corps\" start_experience_factor = 0.1 start_equipment_factor = 0.5 start_manpower_factor = 1" owner = JAP count = 2 } } }
+				if = { limit = { controls_province = 9950 } 528 = { create_unit = { division = "location = 9950 division_template = \"Volunteer Fighting Corps\" start_experience_factor = 0.1 start_equipment_factor = 0.5 start_manpower_factor = 1" owner = JAP count = 2 } } }
+				if = { limit = { controls_province = 4102 } 1018 = { create_unit = { division = "location = 4102 division_template = \"Volunteer Fighting Corps\" start_experience_factor = 0.1 start_equipment_factor = 0.5 start_manpower_factor = 1" owner = JAP count = 2 } } }
+				if = { limit = { controls_province = 1020 } 1018 = { create_unit = { division = "location = 1020 division_template = \"Volunteer Fighting Corps\" start_experience_factor = 0.1 start_equipment_factor = 0.5 start_manpower_factor = 1" owner = JAP count = 2 } } }
+				if = { limit = { controls_province = 9859 } 533 = { create_unit = { division = "location = 9859 division_template = \"Volunteer Fighting Corps\" start_experience_factor = 0.1 start_equipment_factor = 0.5 start_manpower_factor = 1" owner = JAP count = 2 } } }
+				if = { limit = { controls_province = 7169 } 1019 = { create_unit = { division = "location = 7169 division_template = \"Volunteer Fighting Corps\" start_experience_factor = 0.1 start_equipment_factor = 0.5 start_manpower_factor = 1" owner = JAP count = 2 } } }
+			}
 		}
 	}
 
 	focus = {
-		id = JAP_Guerilla_Operation
-		icon = GFX_focus_JAP_Guerilla_Operation
-		x = 41
-		y = 12
-		cost = 5
-		completion_reward = {
-			country_event = { id = jap_guerrilla.1 }
+		id = JAP_war_hundred_million
+		icon = GFX_focus_JAP_war_hundred_million
+		x = 40
+		y = 14
+		cost = 0
+		prerequisite = { focus = JAP_war_ketsu_go }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_hundred_million_auto_tt
+				always = no
+			}
 		}
-		search_filters = { FOCUS_FILTER_POLITICAL }
-		prerequisite = { focus = JAP_war_tide_turns }
-	}
-
-	focus = {
-		id = JAP_war_negotiated_peace
-		icon = GFX_focus_JAP_war_negotiated_peace
-		x = 42
-		y = 11
-		cost = 8
-		prerequisite = { focus = JAP_war_tide_turns }
+		ai_will_do = { factor = 3 }
 		search_filters = { FOCUS_FILTER_POLITICAL }
 		completion_reward = {
-			if = { limit = { has_war_with = USA } white_peace = USA }
-			if = { limit = { has_war_with = ENG } white_peace = ENG }
-			add_stability = 0.05
+			custom_effect_tooltip = JAP_army_spirit_changed_tt
+			add_to_variable = { var = JAP_army_surrender_limit value = 0.2 tooltip = JAP_last_surrender_tt }
+			add_to_variable = { var = JAP_army_army_core_defence_factor value = 0.1 tooltip = JAP_last_core_def_tt }
+			add_war_support = 0.10
+			add_stability = -0.10
+			hidden_effect = { force_update_dynamic_modifier = yes }
 		}
 	}
 
