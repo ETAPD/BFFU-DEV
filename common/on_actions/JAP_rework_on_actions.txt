@@ -72,6 +72,26 @@ on_actions = {
 		}
 	}
 
+	on_war_relation_added = {
+		effect = {
+			if = {
+				limit = {
+					OR = {
+						AND = {
+							ROOT = { tag = JAP }
+							FROM = { OR = { tag = USA tag = ENG } }
+						}
+						AND = {
+							ROOT = { OR = { tag = USA tag = ENG } }
+							FROM = { tag = JAP }
+						}
+					}
+				}
+				JAP = { JAP_pacific_war_start = yes }
+			}
+		}
+	}
+
 	# RCC advisor portfolios: while seated, each grows one Collaborationist Regime value up to a cap (the gain stays).
 	on_weekly_RCC = {
 		effect = {
@@ -176,6 +196,13 @@ on_actions = {
 
 	on_weekly_JAP = {
 		effect = {
+			if = {
+				limit = {
+					NOT = { has_country_flag = JAP_pacific_war_active }
+					OR = { has_war_with = USA has_war_with = ENG }
+				}
+				JAP_pacific_war_start = yes
+			}
 			JAP_occ_weekly = yes
 			JAP_soa_refresh = yes
 			if = { limit = { has_country_flag = JAP_sphere_active } JAP_sph_refresh = yes }
@@ -203,7 +230,7 @@ on_actions = {
 				}
 				set_truce = { target = SOV days = 45 }
 			}
-			# Recompute Pacific objectives (Tora trim, Festung Europa, Allied diversion).
+			# Recompute Pacific objectives (Tora trim).
 			if = {
 				limit = { has_country_flag = JAP_pacific_war_active }
 				JAP_pacific_recompute = yes
@@ -278,7 +305,20 @@ on_actions = {
 		effect = {
 			if = {
 				limit = { FROM.FROM = { OR = { is_on_continent = asia is_on_continent = australia } } JAP = { exists = yes } }
-				JAP = { JAP_soa_refresh = yes }
+				JAP = {
+					JAP_soa_refresh = yes
+					if = {
+						limit = { has_active_mission = JAP_tora_tora_countdown }
+						JAP_pacific_recompute = yes
+					}
+				}
+			}
+			if = {
+				limit = {
+					JAP_festung_active = yes
+					FROM.FROM = { is_on_continent = europe is_coastal = yes }
+				}
+				FROM.FROM = { JAP_festung_state = yes }
 			}
 		}
 	}

@@ -1,40 +1,60 @@
-JAP_strike_south = {
-	set_country_flag = JAP_pacific_war_active
-	complete_national_focus = JAP_Srike_The_West
-	add_ideas = JAP_tora_tora_tora_idea
+JAP_pacific_war_start = {
+	hidden_effect = {
+		if = {
+			limit = { NOT = { has_country_flag = JAP_pacific_war_active } }
+			set_country_flag = JAP_pacific_war_active
+			complete_national_focus = JAP_Srike_The_West
 
+			if = {
+				limit = { has_country_flag = JAP_china_war_xp_applied }
+				clr_country_flag = JAP_china_war_xp_applied
+				add_to_variable = { JAP_army_experience_gain_army_factor = 0.65 }
+				add_to_variable = { JAP_army_experience_gain_army_unit_factor = 0.40 }
+				hidden_effect = { force_update_dynamic_modifier = yes }
+			}
+			every_army_leader = { remove_unit_leader_trait = jap_kwantung_veto }
+
+			clear_variable = JAP_soa_base
+			clear_variable = JAP_soa_peak
+			JAP_soa_refresh = yes
+
+			every_state = {
+				limit = { is_on_continent = europe is_coastal = yes }
+				JAP_festung_state = yes
+			}
+
+			set_country_flag = JAP_pacific_baseline
+			JAP_pacific_recompute = yes
+		}
+	}
+}
+
+JAP_tora_start = {
 	if = {
-		limit = { has_country_flag = JAP_china_war_xp_applied }
-		clr_country_flag = JAP_china_war_xp_applied
-		add_to_variable = { JAP_army_experience_gain_army_factor = 0.65 }
-		add_to_variable = { JAP_army_experience_gain_army_unit_factor = 0.40 }
-		hidden_effect = { force_update_dynamic_modifier = yes }
+		limit = { NOT = { has_country_flag = JAP_tora_used } }
+		set_country_flag = JAP_tora_used
+		set_country_flag = JAP_pacific_baseline
+		JAP_pacific_recompute = yes
+		add_ideas = JAP_tora_tora_tora_idea
+		activate_mission = JAP_tora_tora_countdown
 	}
-	every_army_leader = { remove_unit_leader_trait = jap_kwantung_veto }
+}
 
-	clear_variable = JAP_soa_base
-	clear_variable = JAP_soa_peak
-	JAP_soa_refresh = yes
-
-	declare_war_on = { target = USA type = annex_everything }
-	declare_war_on = { target = ENG type = annex_everything }
-	declare_war_on = { target = HOL type = annex_everything }
-
-	set_variable = { global.JAP_festung_inv = 0 }
-	set_variable = { global.JAP_festung_ground = 0 }
-	set_variable = { global.JAP_festung_islands = 0 }
-	every_state = {
-		limit = { is_on_continent = europe is_coastal = yes }
-		add_dynamic_modifier = { modifier = JAP_festung_europa }
+JAP_strike_south = {
+	JAP_pacific_war_start = yes
+	if = {
+		limit = { country_exists = USA NOT = { has_war_with = USA } }
+		declare_war_on = { target = USA type = annex_everything }
+		effect_tooltip = { add_ideas = JAP_tora_tora_tora_idea }
 	}
-
-	set_variable = { JAP_pacific_objectives_taken = 0 }
-	set_variable = { JAP_pac_islands = 0 }
-	set_variable = { JAP_pac_caps = 0 }
-	set_country_flag = JAP_pacific_baseline
-	JAP_pacific_recompute = yes
-	set_variable = { JAP_tora_days_left = 120 }
-	activate_mission = JAP_tora_tora_countdown
+	if = {
+		limit = { country_exists = ENG NOT = { has_war_with = ENG } }
+		declare_war_on = { target = ENG type = annex_everything }
+	}
+	if = {
+		limit = { country_exists = HOL NOT = { has_war_with = HOL } }
+		declare_war_on = { target = HOL type = annex_everything }
+	}
 }
 
 JAP_pacific_recompute = {
@@ -56,15 +76,6 @@ JAP_pacific_recompute = {
 	if = { limit = { 326 = { is_controlled_by = JAP } } add_to_temp_variable = { isl = 1 } } # Hong Kong
 	set_variable = { JAP_pac_islands = isl }
 
-	# --- Festung Europa ---
-	set_variable = { global.JAP_festung_islands = isl }
-	set_variable = { global.JAP_festung_inv = isl }
-	multiply_variable = { global.JAP_festung_inv = 0.06 }
-	clamp_variable = { var = global.JAP_festung_inv min = 0 max = 0.8 }
-	set_variable = { global.JAP_festung_ground = isl }
-	multiply_variable = { global.JAP_festung_ground = -0.05 }
-	clamp_variable = { var = global.JAP_festung_ground min = -0.7 max = 0 }
-
 	# --- capitulated nations ---
 	set_temp_variable = { caps = 0 }
 	if = { limit = { country_exists = RAJ RAJ = { has_capitulated = yes } } add_to_temp_variable = { caps = 1 } }
@@ -79,17 +90,32 @@ JAP_pacific_recompute = {
 	set_temp_variable = { delta = total }
 	subtract_from_temp_variable = { delta = JAP_pacific_objectives_taken }
 	if = {
-		limit = { NOT = { has_country_flag = JAP_pacific_baseline } check_variable = { delta > 0 } has_idea = JAP_tora_tora_tora_idea }
-		set_temp_variable = { cut = delta }
-		multiply_temp_variable = { cut = 20 }
-		subtract_from_variable = { JAP_tora_days_left = cut }
-		clamp_variable = { var = JAP_tora_days_left min = 0 }
-		remove_mission = JAP_tora_tora_countdown
-		activate_mission = JAP_tora_tora_countdown
+		limit = { NOT = { has_country_flag = JAP_pacific_baseline } check_variable = { delta > 0 } has_active_mission = JAP_tora_tora_countdown }
+		for_loop_effect = {
+			end = delta
+			add_days_mission_timeout = { mission = JAP_tora_tora_countdown days = -20 }
+		}
 	}
 	set_variable = { JAP_pacific_objectives_taken = total }
 	clr_country_flag = JAP_pacific_baseline
 
+}
+
+JAP_festung_state = {
+	if = {
+		limit = {
+			JAP_festung_active = yes
+			JAP_is_festung_state = yes
+		}
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = JAP_festung_europa } } }
+			add_dynamic_modifier = { modifier = JAP_festung_europa }
+		}
+	}
+	else_if = {
+		limit = { has_dynamic_modifier = { modifier = JAP_festung_europa } }
+		remove_dynamic_modifier = { modifier = JAP_festung_europa }
+	}
 }
 
 JAP_war_autocomplete_check = {

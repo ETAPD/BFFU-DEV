@@ -1,94 +1,3 @@
-PACIFIC_state_down = {
-	add_to_variable = { global.PACIFIC_DEBUFF_INVASION_PENALTY = -0.03 }
-	add_to_variable = { global.PACIFIC_DEBUFF_SPEED_PENALTY = 0.01 }
-	add_to_variable = { global.PACIFIC_DEBUFF_ATTRITION_PENALTY = -0.015 }
-	add_to_variable = { global.SOTF_ALLIES_LOCATIONS = 1 }
-	subtract_from_variable = { global.SOTF_GEACPS_LOCATIONS = 1 }
-}
-
-PACIFIC_state_up = {
-	add_to_variable = { global.PACIFIC_DEBUFF_INVASION_PENALTY = 0.03 }
-	add_to_variable = { global.PACIFIC_DEBUFF_SPEED_PENALTY = -0.01 }
-	add_to_variable = { global.PACIFIC_DEBUFF_ATTRITION_PENALTY = 0.015 }
-	subtract_from_variable = { global.SOTF_ALLIES_LOCATIONS = 1 }
-	add_to_variable = { global.SOTF_GEACPS_LOCATIONS = 1 }
-}
-
-PACIFIC_state_swap = {
-	for_each_scope_loop = {
-		array = global.pacific_modifier_states_europe
-
-		if = {
-			limit = {
-				GER = { has_war_with = SOV }
-			}
-		   # If Controlled by the allies make it the allied modifier
-			if = {
-				limit = {
-					OR = {
-						THIS.controller = { is_in_faction_with = ENG }
-						THIS.controller = { is_in_faction_with = USA }
-						THIS.controller = { is_in_faction_with = FRA }
-						THIS = {
-							OR = {
-								is_controlled_by = ENG
-								is_controlled_by = USA
-								is_controlled_by = FRA
-								is_controlled_by = INS
-							}
-						}
-					}
-				}
-				# Swap to Correct Modifier
-				if = {
-					limit = {
-						NOT = {	has_dynamic_modifier = { modifier = PACIFIC_COMMONWEALTH_allied_controlled } }
-					}
-					add_dynamic_modifier = { modifier = PACIFIC_COMMONWEALTH_allied_controlled }
-				}
-				if = {
-					limit = {
-						has_dynamic_modifier = { modifier = PACIFIC_COMMONWEALTH_axis_controlled }
-					}
-					remove_dynamic_modifier = { modifier = PACIFIC_COMMONWEALTH_axis_controlled }
-				}
-			} 
-		   # If Controlled by the axis make it the axis modifier
-			else_if = {
-				limit = {
-					OR = {
-						THIS.controller = { is_in_faction_with = GER }
-						THIS.controller = { is_in_faction_with = JAP }
-						THIS.controller = { is_in_faction_with = ITA }
-						THIS = {
-							OR = {
-								is_controlled_by = GER
-								is_controlled_by = JAP
-								is_controlled_by = ITA
-								is_controlled_by = FRA.SOUTHFRANCEOWNER
-							}
-						}
-					}
-				}
-				# Swap to Correct Modifier
-				if = {
-					limit = {
-						NOT = {	has_dynamic_modifier = { modifier = PACIFIC_COMMONWEALTH_axis_controlled } }
-					}
-					add_dynamic_modifier = { modifier = PACIFIC_COMMONWEALTH_axis_controlled }
-				}
-				if = {
-					limit = {
-						has_dynamic_modifier = { modifier = PACIFIC_COMMONWEALTH_allied_controlled }
-					}
-					remove_dynamic_modifier = { modifier = PACIFIC_COMMONWEALTH_allied_controlled }
-				}
-			}
-	   }
-	}
-	# If Controlled by the axis make it the axis modifier
-}
-
 ### State of Africa ###
 AFRICA_recalculate_penalty = {
 	set_variable = { global.AFRICA_DEBUFF_INVASION_PENALTY = global.AFRICA_BASES_AXIS }
@@ -199,3 +108,42 @@ AFRICA_state_swap = {
 	}
 }
 
+### Allied rubber refinery cost ###
+ALLIES_refinery_cost_sync = {
+	every_country = {
+		if = {
+			limit = {
+				OR = {
+					tag = USA
+					tag = ENG
+					is_in_faction_with = ENG
+					is_in_faction_with = USA
+				}
+			}
+			set_variable = { ALLIES_refinery_cost_var = global.ALLIES_refinery_cost }
+			if = {
+				limit = {
+					check_variable = { ALLIES_refinery_cost_var > 0 }
+					NOT = { has_dynamic_modifier = { modifier = USA_war_economy } }
+					NOT = { has_dynamic_modifier = { modifier = ENG_domestic_situation } }
+					NOT = { has_dynamic_modifier = { modifier = SAF_south_african_economy } }
+					NOT = { has_dynamic_modifier = { modifier = ALLIES_refinery_cost_hidden } }
+				}
+				add_dynamic_modifier = { modifier = ALLIES_refinery_cost_hidden }
+			}
+			force_update_dynamic_modifier = yes
+		}
+		else_if = {
+			limit = { check_variable = { ALLIES_refinery_cost_var > 0 } }
+			set_variable = { ALLIES_refinery_cost_var = 0 }
+			force_update_dynamic_modifier = yes
+		}
+		if = {
+			limit = {
+				has_dynamic_modifier = { modifier = ALLIES_refinery_cost_hidden }
+				NOT = { check_variable = { ALLIES_refinery_cost_var > 0 } }
+			}
+			remove_dynamic_modifier = { modifier = ALLIES_refinery_cost_hidden }
+		}
+	}
+}

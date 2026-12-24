@@ -143,116 +143,8 @@ on_actions = {
 
 	}
 
-	#Commonwealth Debuff for the Pacific
+	### State of Africa ###
 	on_state_control_changed = {
-		effect = {
-			if = {
-				limit = {
-					FROM.FROM = { is_on_continent = europe }
-				}
-				PACIFIC_state_swap = yes
-			}
-		}
-
-		# Japan Takes Stuff
-		effect = {
-			if = {
-				limit = {
-					FROM = { 
-						OR = {
-							is_in_faction_with = ENG 
-							is_in_faction_with = USA
-							is_in_faction_with = FRA
-							tag = ENG
-							tag = USA
-							tag = FRA
-							tag = INS
-						}
-					}
-					ROOT = { 
-						OR = { 
-							is_in_faction_with = GER 
-							is_in_faction_with = JAP 
-							tag = GER
-							tag = JAP
-							tag = ITA
-						} 
-					}
-					FROM.FROM = {
-						has_state_flag = PACIFIC_COMMONWEALTH_controls
-					}
-				}
-				FROM.FROM = {  
-					set_state_flag = NOT_PACIFIC_COMMONWEALTH_controls
-					clr_state_flag = PACIFIC_COMMONWEALTH_controls
-				}
-				if = {
-					limit = {
-						OR = {
-							GER = { has_war_with = SOV }
-							SOV = {has_capitulated = yes}
-						}
-					}
-					PACIFIC_state_up = yes
-				} else = {
-					add_to_variable = {
-						var = JAP.PACIFIC_COMMONWEALTH_BASES_LEVEL
-						value = 1
-					}
-				}
-
-			}
-		}
-		# Allies Takes Stuff
-		effect = {
-			if = {
-				limit = {
-					FROM = { 
-						OR = { 
-							is_in_faction_with = GER 
-							is_in_faction_with = JAP 
-							tag = GER
-							tag = JAP
-							tag = ITA
-						} 
-					}
-					ROOT = {
-						OR = {
-							is_in_faction_with = ENG 
-							is_in_faction_with = USA
-							is_in_faction_with = FRA
-							tag = ENG
-							tag = USA
-							tag = FRA
-							tag = INS
-						}
-					}
-					FROM.FROM = {
-						has_state_flag = NOT_PACIFIC_COMMONWEALTH_controls
-					}
-				}
-				FROM.FROM = { 
-					set_state_flag = PACIFIC_COMMONWEALTH_controls
-					clr_state_flag = NOT_PACIFIC_COMMONWEALTH_controls
-				}
-				if = {
-					limit = {
-						OR = {
-							GER = { has_war_with = SOV }
-							SOV = {has_capitulated = yes}
-						}
-					}
-					PACIFIC_state_down = yes
-				} else = {
-					subtract_from_variable = {
-						var = JAP.PACIFIC_COMMONWEALTH_BASES_LEVEL
-						value = 1
-					}
-				}
-			}
-		}
-
-		### State of Africa ###
 		# Soviet cities counter (Leningrad/Moscow/Stalingrad)
 		effect = {
 			if = {
@@ -294,13 +186,19 @@ on_actions = {
 		}
 	}
 
+	on_startup = {
+		effect = {
+			set_variable = { global.ALLIES_refinery_cost = 10 }
+			ALLIES_refinery_cost_sync = yes
+		}
+	}
+
 	on_weekly_USA = {
 		effect = {
 			if = {
 				limit = {
 					GER = { has_war_with = SOV }
 				}
-				PACIFIC_state_swap = yes
 				AFRICA_state_swap = yes
 			}
 		}
@@ -315,6 +213,46 @@ on_actions = {
 				}
 				AFRICA_sov_cities_tick = yes
 			}
+		}
+		# Festung Europa
+		effect = {
+			if = {
+				limit = {
+					date > 1942.12.31
+					NOT = { has_global_flag = JAP_festung_over }
+				}
+				set_global_flag = JAP_festung_over
+				every_state = {
+					limit = { has_dynamic_modifier = { modifier = JAP_festung_europa } }
+					remove_dynamic_modifier = { modifier = JAP_festung_europa }
+				}
+			}
+			else_if = {
+				limit = { JAP_festung_active = yes }
+				every_state = {
+					limit = { is_on_continent = europe is_coastal = yes }
+					JAP_festung_state = yes
+				}
+			}
+		}
+		# Allied rubber refinery cost
+		effect = {
+			if = {
+				limit = {
+					date > 1942.6.30
+					check_variable = { global.ALLIES_refinery_cost > 0 }
+				}
+				subtract_from_variable = { global.ALLIES_refinery_cost = 0.5 }
+				clamp_variable = { var = global.ALLIES_refinery_cost min = 0 max = 10 }
+			}
+			else_if = {
+				limit = {
+					date > 1941.12.31
+					check_variable = { global.ALLIES_refinery_cost > 5 }
+				}
+				set_variable = { global.ALLIES_refinery_cost = 5 }
+			}
+			ALLIES_refinery_cost_sync = yes
 		}
 	}
 }
