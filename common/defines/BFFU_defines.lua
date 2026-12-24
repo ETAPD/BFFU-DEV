@@ -758,7 +758,7 @@ NDefines.NNavy.AMPHIBIOUS_LANDING_PENALTY = -0.75		-- amphibious landing penalty
 NDefines.NNavy.AMPHIBIOUS_INVADE_ATTACK_LOW = 0.2 		-- low and high cap of attack modifier scale. Scale interpolated by invasion progress.
 NDefines.NNavy.AMPHIBIOUS_INVADE_DEFEND_LOW = 1.5 		-- low and high cap of defend modifier scale. Scale interpolated by invasion progress.
 NDefines.NNavy.AMPHIBIOUS_INVADE_SPEED_BASE = 0.1 		-- every hour movement progress on amphibious invasion
-NDefines.NNavy.NAVAL_INVASION_PREPARE_DAYS = 1								-- base days needed to prepare a naval invasion
+NDefines.NNavy.NAVAL_INVASION_PREPARE_DAYS = 3								-- base days needed to prepare a naval invasion
 NDefines.NNavy.NAVAL_INVASION_PLAN_CAP = 6									-- base cap of naval invasions can be planned at the same time
 NDefines.NNavy.BASE_NAVAL_INVASION_DIVISION_CAP = 6							-- base cap of divisions that can be assigned in a naval invasion
 
