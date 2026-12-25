@@ -7,7 +7,7 @@ tags={
 	"National Focuses"
 	"Technologies"
 }
-name="BFFU-DEV"
+name="BFFU-DEV (Australia)"
 picture="thumbnail.png"
 replace_path="common/units/names_divisions"
 replace_path="common/units/names_ships"
