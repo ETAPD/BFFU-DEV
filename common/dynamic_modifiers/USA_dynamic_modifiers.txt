@@ -55,50 +55,12 @@ USA_united_states_army = {
 	command_power_gain_mult      = var:USA_army_pentagon_cp_bonus       # 0 until Plans for the Pentagon; 0.15 after
 	training_time_army_factor    = var:USA_army_training_time_bonus     # 0 until The US Army; -0.05 after
 
-	invasion_preparation                = var:USA_army_invasion_prep_bonus          # 0 until either; +0.50 after Large Scale Invasion
 	naval_invasion_penalty              = var:USA_army_amphibious_inv_bonus          # 0 until Large Scale Invasion; -0.075 after
 	naval_invasion_planning_bonus_speed = var:USA_army_naval_planning_speed_bonus    # 0 until Large Scale Invasion; 0.10 after
 	naval_invasion_capacity             = var:USA_army_naval_inv_capacity_bonus      # 0 until Island Campaign; 6 after
 	extra_marine_supply_grace           = var:USA_army_marine_supply_grace_bonus     # 0 until Island Campaign; 72 after
 }
 
-USA_great_depression = {
-	icon = "GFX_idea_generic_economic_crisis"
-	enable = {
-		tag = USA
-		check_variable = { var = USA_depression_level value = 0.5 compare = greater_than_or_equals }
-	}
-
-	consumer_goods_expected_value     = var:USA_depression_cg
-	local_resources_factor            = var:USA_depression_resources
-	conscription                      = var:USA_depression_conscription
-	production_speed_buildings_factor = var:USA_depression_construction
-}
-
-# Third New Deal — base
-USA_third_new_deal = {
-	icon = "GFX_idea_PER_fund_state_intelligence_idea"
-	enable = { tag = USA }
-
-	production_speed_infrastructure_factor     = var:USA_tnd_infra
-	production_speed_industrial_complex_factor = var:USA_tnd_ic
-	political_power_cost                        = var:USA_tnd_ppcost
-	consumer_goods_factor                      = var:USA_tnd_consumer
-	industrial_capacity_factory                = var:USA_tnd_factory
-}
-
-# The New Business Deal (Landon) - single variable-driven spirit.
-USA_new_business_deal = {
-	icon = "GFX_idea_USA_new_business_deal"
-	enable = { tag = USA }
-
-	production_cost_industrial_complex_factor  = var:USA_nbd_costic
-	production_speed_infrastructure_factor     = var:USA_nbd_infra
-	production_speed_industrial_complex_factor = var:USA_nbd_ic
-	stability_factor                           = var:USA_nbd_stability
-	political_power_cost                       = var:USA_nbd_ppcost
-	consumer_goods_factor                      = var:USA_nbd_consumer
-}
 # Ohio River Flood — State-level penalties for affected states
 
 # Stage 1
@@ -125,6 +87,13 @@ ohio_flood_3 = {
 	local_resources_factor = -0.05
 }
 
+USA_ohio_levees = {
+	icon = GFX_modifiers_generic_construction
+	enable = { always = yes }
+	state_production_speed_buildings_factor = 0.15
+	local_building_slots = 3
+}
+
 # War Economy of the United States 
 # Every value is driven by a variable that USA_recalc_war_economy rewrites (USA_scripted_effects.txt):
 #   - day one: only the Cash and Carry market output (-10% when the Neutrality Act opens the market,
@@ -133,13 +102,21 @@ ohio_flood_3 = {
 #   - the wartime agencies (Series E War Bonds, War Powers Act, Office of War Mobilisation, Office of War
 #     Information, Emergency Price Control Act) add to it instead of being separate national spirits.
 #   - the 1936 election mandate (Roosevelt or Landon, by margin of victory) is added to it for two years.
+#   - the naval line: Dormant Naval Industry on day one (ended by Push Forward the Naval Act), then the
+#     Two-Ocean Navy Act and the Bureau of Ships.
 USA_war_economy = {
 	icon = GFX_idea_war_economy
 	enable = { tag = USA }
 
 	industrial_capacity_factory               = USA_we_output
+	industrial_capacity_dockyard              = USA_we_dock_output # naval acts + Two-Ocean Surge (Plan for FY42, on_monthly_USA in usa_on_actions.txt)
 	production_speed_arms_factory_factor      = USA_we_arms_speed
 	production_speed_dockyard_factor          = USA_we_dock_speed
+	production_speed_coastal_bunker_factor    = USA_we_bunker_speed
+	production_speed_land_facility_factor     = USA_we_facility_speed
+	production_speed_air_facility_factor      = USA_we_facility_speed
+	production_speed_naval_facility_factor    = USA_we_facility_speed
+	production_speed_nuclear_facility_factor  = USA_we_facility_speed
 	production_cost_arms_factory_factor       = USA_we_arms_cost
 	consumer_goods_factor                     = USA_we_consumer
 	global_building_slots_factor              = USA_we_slots
@@ -148,11 +125,22 @@ USA_war_economy = {
 	production_factory_start_efficiency_factor = USA_we_start_eff
 	consumer_goods_expected_value             = USA_we_cg_expected
 	political_power_gain                      = USA_we_pp_gain
+	research_speed_factor                     = USA_we_research
 	conscription_factor                       = USA_we_conscription
 	stability_weekly                          = USA_we_stability
 	war_support_weekly                        = USA_we_war_support
 	stability_factor                          = USA_we_stab_factor
+	production_speed_infrastructure_factor     = USA_we_infra_speed
+	production_speed_industrial_complex_factor = USA_we_ic_speed
+	production_cost_industrial_complex_factor  = USA_we_ic_cost
+	political_power_cost                       = USA_we_pp_cost
+	local_resources_factor                     = USA_we_resources
+	conscription                               = USA_depression_conscription
+	production_speed_buildings_factor          = USA_we_build_speed
+	local_building_slots_factor                = USA_we_local_slots
+	min_export                                 = USA_we_min_export
 	war_support_factor                        = USA_we_ws_factor
+	air_range_factor                          = USA_we_air_range
 }
 
 ############################################################
@@ -166,4 +154,22 @@ USA_torch_bombardment = {
 
 	max_dig_in_factor    = -0.5
 	fortification_damage = 0.4
+}
+
+USA_war_debt_interest = {
+	icon = GFX_idea_generic_economic_crisis
+	enable = { always = yes }
+
+	consumer_goods_expected_value = USA_wd_cg
+	custom_modifier_tooltip = USA_war_debt_interest_tt
+}
+
+USA_war_debt_due = {
+	icon = GFX_idea_generic_economic_crisis
+	enable = { always = yes }
+
+	production_speed_arms_factory_factor = USA_wd_arms
+	production_speed_dockyard_factor = USA_wd_dock
+	industrial_capacity_factory = USA_wd_output
+	custom_modifier_tooltip = USA_war_debt_due_tt
 }

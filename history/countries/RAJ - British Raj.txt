@@ -1,17 +1,15 @@
 capital = 439
 
-add_equipment_to_stockpile = {
-	type = train_equipment_1
-	amount = 100
-	producer = RAJ
-}
-
 # Fuel distribution system (Horst)
 set_variable = { var = min_fuel value = 0.800 }
 set_fuel_ratio = 1
 
 set_air_oob = "RAJ_1936_air_legacy"
 set_technology = {
+	marines = 1
+	tech_mountaineers = 1
+	paratroopers = 1
+	rangers_tech = 1
 	CAS1 = 1
 	early_fighter = 1
 }
@@ -47,6 +45,16 @@ set_technology = {
 	motorised_infantry = 1
 	#hq_1 = 1
 	tech_trucks = 1
+}
+add_equipment_to_stockpile = {
+	type = artillery_equipment_1
+	amount = 1000
+	producer = RAJ
+}
+add_equipment_to_stockpile = {
+	type = train_equipment_1
+	amount = 100
+	producer = RAJ
 }
 
 set_grand_doctrine = grand_battleplan
@@ -118,6 +126,13 @@ if = {
 	recruit_character = RAJ_kodandera_madappa_cariappa
 	recruit_character = RAJ_kodandera_subayya_thimayya
 	recruit_character = RAJ_jayanto_nath_chaudhuri
+recruit_character = RAJ_edward_quinan
+recruit_character = RAJ_francis_festing
+recruit_character = RAJ_geoffrey_scoones
+recruit_character = RAJ_charles_hamilton_boucher
+recruit_character = RAJ_lewis_heath
+recruit_character = RAJ_thomas_wynford_rees
+recruit_character = RAJ_philip_neame
 }
 
 
@@ -136,6 +151,8 @@ if = {
 	}
 	set_technology = {
 		mtg_transport = 1
+		early_ship_hull_light = 1
+		early_ship_hull_cruiser = 1
 	}
 }
 
@@ -148,7 +165,6 @@ if = {
 	add_ideas = {
 		RAJ_princely_states
 		RAJ_marginalized_muslim_community
-		RAJ_risk_of_famine
 	}
 
 	add_to_tech_sharing_group = commonwealth_research
@@ -212,7 +228,6 @@ every_owned_state = {
 	}
 }
 
-set_variable = { famine_reduction = 0 }
 set_variable = { RAJ_resistance_activity_independence_movement = 0.02 }
 set_variable = { RAJ_resistance_target_independence_movement = 0.02 }
 set_variable = { RAJ_autonomy_gain_independence_movement = 0.3 }
@@ -224,16 +239,15 @@ set_variable = { RAJ_times_expanded_tea_exports = 0 }
 
 
 
-set_variable = { RAJ_famine_spread_times_max = 30 } #months
-set_variable = { RAJ_famine_spread_times_min = 18 }
-
-
-set_variable = { RAJ_times_shield_has_blocked_spread = 0 }
-set_variable = { RAJ_famine_reduction_from_shield = 0 }
-set_variable = { RAJ_famine_political_power_factor = 0 }
-set_variable = { RAJ_famine_stability_factor = 0 }
-set_variable = { RAJ_famine_shield = 0 }
-set_variable = { RAJ_famine_spreads = 100 }
+set_variable = { RAJ_rice_lost = 0 }
+set_variable = { RAJ_rice_relief = 0 }
+set_variable = { RAJ_rice_rally = 1 }
+set_variable = { RAJ_rice_stability = 0 }
+set_variable = { RAJ_rice_cg = 0 }
+set_variable = { RAJ_rice_conscription = 0 }
+set_variable = { RAJ_rice_arms = 0 }
+set_variable = { RAJ_rice_defence = 0 }
+add_dynamic_modifier = { modifier = RAJ_burma_rice }
 
 
 set_variable = { RAJ_agrarian_society_experience_gain_army_factor_offices_max = -5  }
@@ -246,22 +260,6 @@ multiply_variable = { RAJ_agrarian_society_conscription_factor_offices_max  = 4 
 multiply_variable = { RAJ_agrarian_society_mobilization_speed_offices_max  = 4 }
 multiply_variable = { RAJ_agrarian_society_mobilization_laws_cost_factor_offices_max  = 4  }
 
-if = {
-	limit = {
-		is_historical_focus_on = yes
-	}
-	430 = {
-	 	set_variable = { global.famine_state = THIS }
-	}
-	
-}
-if = {
-	limit = { is_historical_focus_on = no }
-	random_owned_state = {
-		set_variable = { global.famine_state = THIS }	
-		
-	}
-}
 
 
 
@@ -298,17 +296,12 @@ multiply_variable = { RAJ_agrarian_society_mobilization_speed_penalty_reduction_
 set_variable = { RAJ_agrarian_society_mobilization_laws_cost_factor_penalty_reduction = -0.09 }
 set_variable = { RAJ_agrarian_society_mobilization_laws_cost_factor_penalty_reduction_display = RAJ_agrarian_society_mobilization_laws_cost_factor_penalty_reduction }
 multiply_variable = { RAJ_agrarian_society_mobilization_laws_cost_factor_penalty_reduction_display = 100 }
-set_variable = { RAJ_railway_focuses = 0 }
 
-# Pre-add Indian Railways at zero effect so its focus tree tooltips can preview
-# the "modifies by" delta from the very first railway focus, instead of only
-# once the modifier is first added by indian_railways_increase_bonus.
 set_variable = { RAJ_indian_railway_production_speed_rail_way_factor = 0 }
 set_variable = { RAJ_indian_railway_production_speed_supply_node_factor = 0 }
 set_variable = { RAJ_indian_railway_production_speed_infrastructure_factor = 0 }
 set_variable = { RAJ_indian_railway_industrial_capacity_factory = 0 }
 set_variable = { RAJ_indian_railway_stability_factor = 0 }
-add_dynamic_modifier = { modifier = idea_RAJ_indian_railways }
 
 set_variable = { RAJ_railway_default_increase = 0.03 }
 set_variable = { RAJ_railway_default_increase_tt = RAJ_railway_default_increase }
@@ -396,4 +389,22 @@ add_equipment_production = {
     progress = 0.0
     efficiency = 0.7
     amount = 2000
+}
+
+create_equipment_variant = {
+	name = "War Support Cruiser"
+	type = ship_hull_cruiser_1
+	parent_version = 0
+	modules = {
+		fixed_ship_battery_slot = ship_light_battery_1
+		fixed_ship_anti_air_slot = empty
+		fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+		fixed_ship_radar_slot = empty
+		fixed_ship_engine_slot = cruiser_ship_engine_1
+		fixed_ship_armor_slot = ship_armor_cruiser_heavy_1
+		fixed_ship_secondaries_slot = empty
+		mid_1_custom_slot = empty
+		mid_2_custom_slot = empty
+		rear_1_custom_slot = empty
+	}
 }

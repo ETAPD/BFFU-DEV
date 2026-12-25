@@ -9,6 +9,8 @@ mission_type_tactics = {
 
     # EFFECTS
     effect = {
+        set_country_flag = mission_type_tactics_doctrine_check
+        custom_effect_tooltip = mission_type_tactics_probing_attack_tt
         custom_effect_tooltip = generic_skip_one_line_tt
         if = {
             limit = {
@@ -36,22 +38,30 @@ mission_type_tactics = {
                 set_technology = { last_stand_terran = 0 popup = no }
                 clr_country_flag = last_stand_doctrine_check
             }
+            officer_training_set_full_days = yes 
+            if = {
+                limit = {
+                    has_country_flag = operational_command_check
+                }
+                every_army_leader = {
+                    limit = { has_character_flag = operational_command_general }
+                    add_attack = -1
+                    add_planning = -1
+                    clr_character_flag = operational_command_general
+                }
+                clr_country_flag = operational_command_check
+            }
         }
     }
-    coordination_bonus = 0.05
-    enable_tactic = tactic_backhand_blow
+    coordination_bonus = 0.04
+    #enable_tactic = tactic_backhand_blow
 
     rewards = {
         low_level_delegation ={
         #1
-            signal_company = {
-                initiative = 0.05
-            }
-            armored_signal = {
-                initiative = 0.05
-            }
+            coordination_bonus = 0.02
             planning_speed = 0.05
-            land_reinforce_rate = 0.01
+            army_org_regain = 0.1
         }
         flexible_command = {
         #2
@@ -63,31 +73,22 @@ mission_type_tactics = {
         }
         maneouver_drills = {
         #3
-           
             planning_speed = 0.1
             land_reinforce_rate = 0.01
-
         }
         flexible_combat_formations = {
         #4
-            signal_company = {
-                initiative = 0.05
-            }
-            armored_signal = {
-                initiative = 0.05
+            land_reinforce_rate = 0.01
+            category_army = {
+                max_organisation = 3
             }
         }
         control_zone_responsibilities = {
         #5
             planning_speed = 0.05
-            signal_company = {
-                initiative = 0.15
-            }
-            armored_signal = {
-                initiative = 0.15
-            }
-            land_reinforce_rate = 0.01
-
+            coordination_bonus = 0.04
+            army_morale_factor = 0.05
+            army_org_regain = 0.1
         }
     }
 }
@@ -120,6 +121,25 @@ last_stand = {
                 value = 1
                 days = 1250
             }
+            officer_training_set_full_days = yes
+            if = {
+                limit = {
+                    has_country_flag = mission_type_tactics_doctrine_check
+                }
+                clr_country_flag = mission_type_tactics_doctrine_check
+            }
+            if = {
+                limit = {
+                    has_country_flag = operational_command_check
+                }
+                every_army_leader = {
+                    limit = { has_character_flag = operational_command_general }
+                    add_attack = -1
+                    add_planning = -1
+                    clr_character_flag = operational_command_general
+                }
+                clr_country_flag = operational_command_check
+            }
         }
         set_country_flag = last_stand_doctrine_check
     }
@@ -137,18 +157,20 @@ last_stand = {
         pocket_consolidation = {
         #2
             no_supply_grace = 36
-            army_core_attack_factor = 0.025
+            army_core_attack_factor = 0.05
         }
         digging_in = {
         #3
-            max_dig_in = 0.5
+            category_regimental_support_battalions = {
+                soft_attack = 0.05
+            }
             pocket_penalty = -0.1
         }
         stocking_up = {
         #4
-			army_core_defence_factor = 0.075
+			army_core_defence_factor = 0.05
             category_army = {
-                max_organisation = 2
+                max_organisation = 5
             }
         }
         breaking_out = {
@@ -202,6 +224,26 @@ guerilla_warfare = {
                 set_technology = { last_stand_terran = 0 popup = no }
                 clr_country_flag = last_stand_doctrine_check
             }
+            hidden_effect = { officer_training_set_full_days = yes }
+            if = {
+                limit = {
+                    has_country_flag = mission_type_tactics_doctrine_check
+                }
+                clr_country_flag = mission_type_tactics_doctrine_check
+            }
+
+            if = {
+                limit = {
+                    has_country_flag = operational_command_check
+                }
+                every_army_leader = {
+                    limit = { has_character_flag = operational_command_general }
+                    add_attack = -1
+                    add_planning = -1
+                    clr_character_flag = operational_command_general
+                }
+                clr_country_flag = operational_command_check
+            }
         }
     }
 
@@ -221,6 +263,14 @@ guerilla_warfare = {
             resistance_growth_on_our_occupied_states = 0.05
             resistance_damage_to_garrison_on_our_occupied_states = 0.05
             pocket_penalty = -0.1
+            effect = {
+
+                unlock_decision_tooltip = {
+                    decision = guerilla_partisan_uprising
+                    show_effect_tooltip = yes
+                }
+                set_country_flag = guerilla_partisan_uprising_unlocked
+            }
         }
         hidden_fieldworks = {
         #3
@@ -241,6 +291,7 @@ guerilla_warfare = {
             #training_time_factor = -0.05
             resistance_growth_on_our_occupied_states = 0.05
             resistance_damage_to_garrison_on_our_occupied_states = 0.05
+            enable_tactic = tactic_guerrilla_tactics
         }
     }
 }
@@ -282,6 +333,25 @@ grand_assault = {
                 set_technology = { last_stand_terran = 0 popup = no }
                 clr_country_flag = last_stand_doctrine_check
             }
+            hidden_effect = { officer_training_set_full_days = yes }
+            if = {
+                limit = {
+                    has_country_flag = operational_command_check
+                }
+                every_army_leader = {
+                    limit = { has_character_flag = operational_command_general }
+                    add_attack = -1
+                    add_planning = -1
+                    clr_character_flag = operational_command_general
+                }
+                clr_country_flag = operational_command_check
+            }
+            if = {
+                limit = {
+                    has_country_flag = mission_type_tactics_doctrine_check
+                }
+                clr_country_flag = mission_type_tactics_doctrine_check
+            }
         }
     }
 
@@ -292,7 +362,9 @@ grand_assault = {
     rewards = {
         central_planning = {
         #1
-            planning_decay_rate_factor = 0.1
+            category_regimental_support_battalions = {
+                breakthrough = 0.75
+            }
             breakthrough_factor = 0.025
         }
         multiple_attack_directions = {
@@ -303,7 +375,7 @@ grand_assault = {
         combined_arms_integration = {
         #3
             category_army = {
-                soft_attack = 0.03
+                soft_attack = 0.05
                 max_organisation = 2
             }
         }
@@ -314,13 +386,8 @@ grand_assault = {
         }
         c3i_theory = {
         #5
-            signal_company = {
-                initiative = 0.05
-                max_organisation = 2
-            }
-            armored_signal = {
-                initiative = 0.05
-                max_organisation = 2
+            category_regimental_support_battalions = {
+                soft_attack = 0.1
             }
         }
     }
@@ -364,17 +431,37 @@ expeditionary_warfare = {
                 set_technology = { last_stand_terran = 0 popup = no }
                 clr_country_flag = last_stand_doctrine_check
             }
+            hidden_effect = { officer_training_set_full_days = yes }
+            if = {
+                limit = {
+                    has_country_flag = mission_type_tactics_doctrine_check
+                }
+                clr_country_flag = mission_type_tactics_doctrine_check
+            }
+
+            if = {
+                limit = {
+                    has_country_flag = operational_command_check
+                }
+                every_army_leader = {
+                    limit = { has_character_flag = operational_command_general }
+                    add_attack = -1
+                    add_planning = -1
+                    clr_character_flag = operational_command_general
+                }
+                clr_country_flag = operational_command_check
+            }
         }
     }
 
     enable_tactic = tactic_tactical_withdrawal
-    special_forces_no_supply_grace = 16
+    special_forces_no_supply_grace = 32
     
     rewards = {
         staging_area_security = {
         #1
 	        naval_invasion_plan_cap = 2
-            experience_gain_army_unit_factor = 0.05
+            experience_gain_army_unit_factor = 0.15
             army_core_attack_factor = -0.075
             army_core_defence_factor = -0.075
         }
@@ -382,8 +469,8 @@ expeditionary_warfare = {
         #2
             supply_consumption_factor = -0.025
             marine = {
-                soft_attack = 0.05
-                defense = 0.05
+                soft_attack = 0.1
+                defense = 0.1
             }
 
         }
@@ -396,21 +483,24 @@ expeditionary_warfare = {
             planning_decay_rate_factor = -0.05
             special_forces_no_supply_grace = 16
             marine_commando = {
-                soft_attack = 0.05
-                defense = 0.05
+                soft_attack = 0.15
+                defense = 0.15
             }
         }
         breakout_emphasis = {
         #4
 	        naval_invasion_division_cap = 2 
-	        naval_invasion_plan_cap = 2
+	        naval_invasion_plan_cap = 5
+            category_regimental_support_artillery = {
+                soft_attack = 0.15
+            }
 
         }
         withdrawal_protocols = {
         #5
             shore_bombardment_bonus = 0.1
             naval_invasion_division_cap = 2 
-	        naval_invasion_plan_cap = 2
+	        naval_invasion_plan_cap = 3
             army_non_core_attack_factor = 0.035
             army_non_core_defence_factor = 0.035
         }
@@ -427,6 +517,7 @@ operational_command = {
     xp_type = army
 
     effect = {
+        custom_effect_tooltip = operational_command_officer_training_tt
         custom_effect_tooltip = generic_skip_one_line_tt
         if = {
             limit = {
@@ -449,11 +540,18 @@ operational_command = {
         hidden_effect = {
             if = {
                 limit = {
+                    has_country_flag = mission_type_tactics_doctrine_check
+                }
+                clr_country_flag = mission_type_tactics_doctrine_check
+            }
+            if = {
+                limit = {
                     has_country_flag = last_stand_doctrine_check
                 }
                 set_technology = { last_stand_terran = 0 popup = no }
                 clr_country_flag = last_stand_doctrine_check
             }
+            officer_training_set_half_days = yes
         }
     }
 
@@ -476,7 +574,7 @@ operational_command = {
         sustainment_staff = {
         #3
             experience_gain_army_unit_factor = 0.1
-            skill_bonus_factor = 0.1
+            army_attack_factor = 0.025
         }
 
         combat_support_sections = {
@@ -490,9 +588,23 @@ operational_command = {
 
         field_command_network = {
         #5
-            skill_bonus_factor = 0.1
+            army_leader_start_attack_level = 1
             command_abilities_cost_factor = -0.15
             max_command_power = 20
+            effect = {
+                every_army_leader = {
+                    limit = {
+                        NOT = {
+                           has_character_flag = operational_command_general 
+                        }
+                    }
+                    add_attack = 1
+                    add_planning = 1
+                    set_character_flag = operational_command_general
+                }
+                set_country_flag = operational_command_check
+                custom_effect_tooltip = operational_command_general_lost_tt
+            }
         }
     }
 }

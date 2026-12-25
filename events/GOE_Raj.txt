@@ -4,7 +4,7 @@
 
 add_namespace = GOE_RAJ
 add_namespace = GOE_RAJ_partition
-add_namespace = GOE_RAJ_famine
+add_namespace = GOE_RAJ_rice
 add_namespace = GOE_RAJ_navy
 add_namespace = GOE_RAJ_goa
 add_namespace = GOE_RAJ_generals
@@ -554,617 +554,143 @@ country_event = {
 	}
 }
 
-##########
-# FAMINE #
-##########
-
-#Brown spot disease
 country_event = {
-	id = GOE_RAJ_famine.1
-	title = GOE_RAJ_famine.1.t	
-	desc = GOE_RAJ_famine.1.desc	
-	picture = GFX_report_event_generic_sign_treaty2
-	
-	immediate = {
-		hidden_effect = {
-			country_event = { id =  GOE_RAJ_famine.2 days = 20 random_days = 10 }
-		}
-	}
-
-	trigger = {
-		AND = {
-			has_dlc = "Graveyard of Empires"
-			is_using_old_raj = no
-		}
-		has_idea = RAJ_risk_of_famine
-		original_tag = RAJ
-		any_of_scopes = {
-			array =  RAJ.owned_states_at_game_start 
-			controller = {
-				has_war_with = RAJ
-				NOT = { original_tag = RAJ }
-				NOT = {
-					is_in_array = {
-						array = RAJ.raj_releasables
-						value = THIS
-					}	
-				}
-				NOT = { is_subject_of = RAJ }
-			}
-			NOT = { has_state_flag = RAJ_time_to_retake_state_famine }
-			NOT = { state = 992 }
-		}
-
-	}
-
-	fire_only_once = yes
-
+	id = GOE_RAJ_rice.1
+	title = GOE_RAJ_rice.1.t
+	desc = GOE_RAJ_rice.1.desc
+	picture = GFX_report_event_indian_famine
 	is_triggered_only = yes
 
 	option = {
-		name = GOE_RAJ_famine.1.a
-		add_stability = -0.01
-		
-	}
-}
-
-#Cyclone strikes
-country_event = {
-	id = GOE_RAJ_famine.2
-	title = GOE_RAJ_famine.2.t	
-	desc = GOE_RAJ_famine.2.desc	
-	picture = GFX_report_event_generic_sign_treaty2
-	
-	fire_only_once = yes
-	is_triggered_only = yes
-	immediate = {
-		hidden_effect = {
-			country_event = { id =  GOE_RAJ_famine.3 days = 1 random_days = 20 }
-		}
-	}
-
-	option = {
-		name = GOE_RAJ_famine.2.a
-		var:global.famine_state = {
-			damage_building = {
-				type = industrial_complex 
-				damage = 2 # levels of damage 
-			}
-
-			damage_building = {
-				type = infrastructure 
-				damage = 2 # levels of damage 
-			}
-		}
-	}
-}
-
-#Unreliable forecasts
-country_event = {
-	id = GOE_RAJ_famine.3
-	title = GOE_RAJ_famine.3.t	
-	desc = GOE_RAJ_famine.3.desc	
-	picture = GFX_report_event_generic_sign_treaty2
-	fire_only_once = yes
-	is_triggered_only = yes
-
-	immediate = {
-		hidden_effect = {
-			country_event = { id = GOE_RAJ_famine.4 days = 1 random_days = 20 }
-		}
-	}
-
-
-	option = {
-		name = GOE_RAJ_famine.3.a
-		add_stability = -0.02
-		
-	}
-}
-
-#Provincial Trade Barriers
-country_event = {
-	id = GOE_RAJ_famine.4
-	title = GOE_RAJ_famine.4.t	
-	desc = GOE_RAJ_famine.4.desc	
-	picture = GFX_report_event_generic_sign_treaty2
-    fire_only_once = yes
-	immediate = {
-		hidden_effect = {
-			country_event = { id =  GOE_RAJ_famine.5 days = 1 random_days = 20 }
-		}
-	}
-	
-	is_triggered_only = yes
-
-
-	option = {
-		name = GOE_RAJ_famine.4.a
-		add_stability = -0.02
-		
-	}
-}
-
-# Price Chaos in [?global.famine_state.GetName]
-country_event = {
-	id = GOE_RAJ_famine.5
-	title = GOE_RAJ_famine.5.t	
-	desc = GOE_RAJ_famine.5.desc	
-	picture = GFX_report_event_generic_sign_treaty2
-	fire_only_once = yes
-	is_triggered_only = yes
-
-	immediate = {
-		hidden_effect = {
-			country_event = { id =  GOE_RAJ_famine.6 days = 10 random_days = 20 }
-		}
-	}
-	option = {
-		name = GOE_RAJ_famine.5.a
-		add_war_support = -0.02
-		
-	}
-}
-
-
-#"Prioritized Distribution in [?global.famine_state.GetName]"
-country_event = {
-	id = GOE_RAJ_famine.6
-	title = GOE_RAJ_famine.6.t	
-	desc = GOE_RAJ_famine.6.desc	
-	picture = GFX_report_event_generic_sign_treaty2
-	fire_only_once = yes
-	is_triggered_only = yes
-
-	immediate = {
-		hidden_effect = {
-			country_event = { id =  GOE_RAJ_famine.7 days = 10 random_days = 20 }
-		}
-	}
-
-	option = {
-		name = GOE_RAJ_famine.6.a
-		if = {
-			limit = {
-				var:global.famine_state = {
-					has_resistance = yes
-				}
-			}
-
-			if = {
-				limit = {
-					is_ai = yes
-				}
-				var:global.famine_state = { add_resistance = 5 }
-			}
-			else = {
-				var:global.famine_state = { add_resistance = 30 }
-			}
-			
-		}
-		
-	}
-}
-
-
-#Famine starts 
-country_event = {
-	id = GOE_RAJ_famine.7
-	title = GOE_RAJ_famine.7.t	
-	desc = GOE_RAJ_famine.7.desc	
-	picture = GFX_report_event_generic_sign_treaty2
-	
-	is_triggered_only = yes
-	#fire_only_once = yes
-	immediate = {
-		set_country_flag = RAJ_famine_has_started
-		remove_ideas = RAJ_risk_of_famine
-		set_variable = { RAJ_famine_political_power_factor = -0.1 }
-		set_variable = { RAJ_famine_stability_factor = -0.1 }
-		if = { 
-			limit = { NOT = { has_country_flag  = RAJ_famine_has_started } }
-			set_country_flag = RAJ_famine_has_started #for easier debugging
-		}
-
-		#Amount of times famine can spread
-		set_variable_to_random = { 
-			var = RAJ_famine_spread_times 
-			min = RAJ_famine_spread_times_min # optional 
-			max = RAJ_famine_spread_times_max # optional 
-			integer = yes
-		} 
-	}
-	option = {
-
-		name = GOE_RAJ_famine.7.a
-		unlock_decision_category_tooltip = RAJ_GOE_famine_cat
-		if = { #If by some chance the state is lost pre famine or cheesed away, take another one 
-			limit = {
-				var:global.famine_state = {
-					NOT = { is_controlled_by = ROOT }
-				}
-			}
-
-			random_scope_in_array = {
-				array = RAJ.owned_states_at_game_start
-				limit = { 
-					is_controlled_by = ROOT 
-					is_core_of = ROOT
-				}
-				set_variable = { global.famine_state = THIS }
-			}
-			
-		}
-
-
-		var:global.famine_state = {
-			add_dynamic_modifier = {
-				modifier = idea_RAJ_famine_state
-			}
-
-			if = {
-				limit = { is_core_of = ROOT }
-
-				set_state_flag = pre_famine_core
-				remove_core_of = ROOT
-				
-				if = {
-					limit = { has_resistance = no }
-					start_resistance = yes
-					force_enable_resistance = { 
-						clear = no
-						occupier = ROOT
-						occupied = DIP
-					}
-				}
-				
-			}
-			add_core_of = DIP
-		}
-
-		hidden_effect = {
-			calculate_famine_shield_and_risk = yes
-			calculate_famine_black_market = yes
-		}
-		subtract_from_variable = { RAJ_famine_spread_times = 1 }
-		ROOT= { add_dynamic_modifier = { modifier = idea_RAJ_famine_country } }
-		hidden_effect =  { country_event = { id =  GOE_RAJ_famine.8 days = 30 random_days = 2 } }
-		custom_effect_tooltip = GOE_RAJ_famine.7.tt
-		
-	}
-}
-
-#Famine selector 
-country_event = {
-	id = GOE_RAJ_famine.8
-	title = GOE_RAJ_famine.8.t	
-	desc = GOE_RAJ_famine.8.desc	
-	picture = GFX_report_event_generic_sign_treaty2
-	
-	hidden = yes
-	is_triggered_only = yes
-	#fire_only_once = yes
-
-	immediate = {
-		if = {
-			limit = { 
-				has_dynamic_modifier = {
-				 	modifier = idea_RAJ_famine_country
-				 }
-				 NOT = { has_country_flag = famine_is_over }
-			}
-			calculate_famine_shield_and_risk = yes
-			random_list = {
-				log = no 
-				seed = random 
-
-				var:RAJ_famine_shield = {
-					#othing happens, preventative measures stopped famine from spreading, reduces the time famine is active
-					subtract_from_variable = { RAJ_famine_spread_times = 3 }
-					add_to_variable = { RAJ_famine_reduction_from_shield = 3 } #these needs to be the same
-					add_to_variable = { RAJ_times_shield_has_blocked_spread = 1 }
-
-					subtract_from_variable = { RAJ_famine_spread_times_max = 3 }
-					subtract_from_variable = { RAJ_famine_spread_times_min = 3 }
-					
-
-				}
-				
-				var:RAJ_famine_spreads = {
-
-
-					subtract_from_variable = { RAJ_famine_spread_times = 1 }
-					subtract_from_variable = { RAJ_famine_spread_times_max = 1 }
-					subtract_from_variable = { RAJ_famine_spread_times_min = 1 }
-
-
-					random_state = {
-						limit = {
-							has_dynamic_modifier = { modifier = idea_RAJ_famine_state }
-							 any_neighbor_state = {
-							 	NOT = {  has_dynamic_modifier = { modifier = idea_RAJ_famine_state } }
-							 }
-						}
-						random_neighbor_state = {
-							limit = {
-							 	NOT = {  
-			 						has_dynamic_modifier = { modifier = idea_RAJ_famine_state }
-							 	}
-							}
-							if = {
-								limit = { is_in_array = { RAJ.owned_states_at_game_start = THIS } }
-								add_dynamic_modifier = { modifier = idea_RAJ_famine_state }
-
-								ROOT = {  
-									add_to_variable = { RAJ_famine_political_power_factor = -0.05 }
-									add_to_variable = { RAJ_famine_stability_factor = -0.05 }
-								}
-
-								if = {
-									limit = {
-										is_core_of = ROOT
-									}
-
-									set_state_flag = pre_famine_core
-									remove_core_of = ROOT
-								}
-								add_core_of = DIP
-								if = {
-									limit = {
-										has_resistance = no
-									}
-									start_resistance = yes
-									force_enable_resistance = {
-										occupier = ROOT
-										occupied = DIP
-									}
-								}
-							}
-
-						}
-					}
-
-				}
-			}
-			calculate_famine_black_market = yes
-			if = {
-				limit = {
-					check_variable = { RAJ_famine_spread_times > 0 }
-				}
-
-				hidden_effect =  { country_event = { id =  GOE_RAJ_famine.8 days = 30 random_days = 2 } }
-			}
-			else = { #end of famine
-				every_state = {
-					
-					if = {
-						limit = { has_dynamic_modifier = { modifier = idea_RAJ_famine_state } }
-						remove_dynamic_modifier = { modifier = idea_RAJ_famine_state }
-					}
-
-				}
-
-				remove_dynamic_modifier = { modifier = idea_RAJ_famine_country }
-				country_event = { id = GOE_RAJ_famine.13 hours = 1 }
-			}
-			
-		}
-	}
-}
-
-#RAJ Asks for Aid
-country_event = {
-	id = GOE_RAJ_famine.9
-	title = GOE_RAJ_famine.9.t	
-	desc = GOE_RAJ_famine.9.desc	
-	picture = GFX_report_event_generic_sign_treaty2
-	
-	is_triggered_only = yes
-	#fire_only_once = yes
-
-	#no
-	option = {
-		name = GOE_RAJ_famine.9.a
-		FROM = {
-			country_event = { id = GOE_RAJ_famine.10 hours = 5 }
-
-			add_opinion_modifier = {
-				target = PREV
-				modifier = RAJ_did_not_help_famine
-			}
-			if = {
-				limit = { 
-					FROM = { 
-						is_subject = yes
-						is_subject_of = ROOT 
-					} 
-				}
-				effect_tooltip = { 
-					FROM = { 
-						add_autonomy_ratio = {  #UPDATE GOE_RAJ_famine.10 if changing
-						 	value = 0.1 
-						 } 
-					} 
-				}
-			}
-		}
-
-		ai_chance = {
-			base = 1
-			modifier = {
-				has_country_leader = {
-					character = ENG_winston_churchill 
-				}
-
-				factor = 6
-			}
-		}
-	}
-
-	#yes
-	option = {
-		name = GOE_RAJ_famine.9.b
-		add_political_power = 150
-		add_equipment_to_stockpile = { 
-			type = convoy_1
-			amount = -75
-			producer = ROOT
-		}
-
-
+		name = GOE_RAJ_rice.1.a
+		ai_chance = { base = 3 }
+		custom_effect_tooltip = RAJ_modify_burma_rice_tt
+		add_to_variable = { RAJ_rice_relief = 0.50 tooltip = RAJ_rice_relief_tt }
+		hidden_effect = { RAJ_rice_refresh = yes }
 		add_timed_idea = {
-			idea = idea_RAJ_famine_assistance_to_raj
-			days = 365
-		}
-
-		FROM = {
-			country_event = { id = GOE_RAJ_famine.11 hours = 5 }
-			add_opinion_modifier = {
-				target = PREV
-				modifier = RAJ_did_help_famine
-			}
-		}
-
-
-		ai_chance = {
-			base = 2
-			modifier = {
-				OR = {
-					original_tag = AUS
-					original_tag = IRQ
-					is_in_faction_with = FROM
-				}
-				factor = 3
-			}
+			idea = RAJ_feeding_bengal
+			days = 180
 		}
 	}
-
-	#yes but less
 	option = {
-		name = GOE_RAJ_famine.9.c
-		add_political_power = 50
-		add_equipment_to_stockpile = { 
+		name = GOE_RAJ_rice.1.b
+		ai_chance = { base = 2 }
+		custom_effect_tooltip = RAJ_rice_rally_tt
+		hidden_effect = {
+			set_variable = { RAJ_rice_rally = 1.5 }
+			RAJ_rice_refresh = yes
+		}
+	}
+	option = {
+		name = GOE_RAJ_rice.1.c
+		ai_chance = { base = 3 }
+		trigger = {
+			country_exists = ENG
+			ENG = {
+				has_capitulated = no
+				NOT = { has_war_with = RAJ }
+			}
+		}
+		custom_effect_tooltip = GOE_RAJ_rice.1.c_tt
+		hidden_effect = { ENG = { country_event = { id = GOE_RAJ_rice.2 hours = 6 } } }
+	}
+}
+
+country_event = {
+	id = GOE_RAJ_rice.2
+	title = GOE_RAJ_rice.2.t
+	desc = GOE_RAJ_rice.2.desc
+	picture = GFX_report_event_indian_famine
+	is_triggered_only = yes
+
+	option = {
+		name = GOE_RAJ_rice.2.a
+		ai_chance = { base = 3 }
+		trigger = { has_equipment = { convoy_1 > 49 } }
+		add_equipment_to_stockpile = {
 			type = convoy_1
-			amount = -25
-			producer = ROOT
+			amount = -50
+			producer = ENG
 		}
-
-		add_timed_idea = {
-			idea = idea_RAJ_famine_assistance_to_raj
-			days = 90
-		}
-
-		FROM = {
-			country_event = { id = GOE_RAJ_famine.12 hours = 5 }
-			add_opinion_modifier = {
-				target = PREV
-				modifier = RAJ_did_help_famine
-			}
-		}
-
-
-		ai_chance = {
-			base = 3
-			modifier = {
-				is_in_faction_with = FROM
-				original_tag = CAN
-				factor = 3
-			}
-		}
-	}
-
-	#yes
-}
-
-#FROM refuses
-country_event = {
-	id = GOE_RAJ_famine.10
-	title = GOE_RAJ_famine.10.t	
-	desc = GOE_RAJ_famine.10.desc	
-	picture = GFX_report_event_generic_sign_treaty2
-	
-	is_triggered_only = yes
-	option = {
-		name = GOE_RAJ_famine.10.a
-		if = {
-			limit = {
-				is_subject = yes
-				is_subject_of = FROM
-			}
-			FROM = {  #update GOE_RAJ_famine.9 if changing
-				add_autonomy_ratio = { 
-				 	value = 0.1 
-				 } 
-			} 
-		}
-
-	}
-}
-
-#FROM delivers big aid
-country_event = {
-	id = GOE_RAJ_famine.11
-	title = GOE_RAJ_famine.11.t	
-	desc = GOE_RAJ_famine.11.desc	
-	picture = GFX_report_event_generic_sign_treaty2
-	
-	is_triggered_only = yes
-	option = {
-		name = GOE_RAJ_famine.11.a
-		add_to_variable = { RAJ_famine_shield = 4 tooltip = RAJ_famine_shield_tt  }
-		hidden_effect = { calculate_famine_shield_and_risk = yes }
-
-	}
-}
-
-#FROM delivers small aid
-country_event = {
-	id = GOE_RAJ_famine.12
-	title = GOE_RAJ_famine.12.t	
-	desc = GOE_RAJ_famine.12.desc	
-	picture = GFX_report_event_generic_sign_treaty2
-	
-	is_triggered_only = yes
-	option = {
-		name = GOE_RAJ_famine.12.a
-		add_to_variable = { RAJ_famine_shield = 2 tooltip = RAJ_famine_shield_tt  }
-		hidden_effect = { calculate_famine_shield_and_risk = yes }
-
-	}
-}
-
-##End of Famine
-country_event = {
-	id = GOE_RAJ_famine.13
-	title = GOE_RAJ_famine.13.t	
-	desc = GOE_RAJ_famine.13.desc	
-	picture = GFX_report_event_generic_sign_treaty2
-	
-	immediate = {
-		set_country_flag = famine_is_over
-	}
-
-	is_triggered_only = yes
-	option = {
-		name = GOE_RAJ_famine.13.a
-		add_stability = 0.1
-		every_state = {
-			limit = {
-				has_state_flag = pre_famine_core
-			}
-			add_core_of = ROOT
-			
+		RAJ = {
+			custom_effect_tooltip = RAJ_modify_burma_rice_tt
+			add_to_variable = { RAJ_rice_relief = 0.50 tooltip = RAJ_rice_relief_tt }
+			hidden_effect = { RAJ_rice_refresh = yes }
 			if = {
-				limit = {
-					is_core_of = DIP
-				}
-				remove_core_of = DIP
+				limit = { is_subject_of = ENG }
+				add_autonomy_ratio = { value = -0.1 }
 			}
-			
+			country_event = { id = GOE_RAJ_rice.3 hours = 6 }
+		}
+	}
+	option = {
+		name = GOE_RAJ_rice.2.b
+		ai_chance = { base = 1 }
+		RAJ = {
+			if = {
+				limit = { is_subject_of = ENG }
+				add_autonomy_ratio = { value = 0.1 }
+			}
+			country_event = { id = GOE_RAJ_rice.4 hours = 6 }
 		}
 	}
 }
 
+country_event = {
+	id = GOE_RAJ_rice.3
+	title = GOE_RAJ_rice.3.t
+	desc = GOE_RAJ_rice.3.desc
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+
+	option = {
+		name = GOE_RAJ_rice.3.a
+	}
+}
+
+country_event = {
+	id = GOE_RAJ_rice.4
+	title = GOE_RAJ_rice.4.t
+	desc = GOE_RAJ_rice.4.desc
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+
+	option = {
+		name = GOE_RAJ_rice.4.a
+		ai_chance = { base = 3 }
+		custom_effect_tooltip = RAJ_modify_burma_rice_tt
+		add_to_variable = { RAJ_rice_relief = 0.50 tooltip = RAJ_rice_relief_tt }
+		hidden_effect = { RAJ_rice_refresh = yes }
+		add_timed_idea = {
+			idea = RAJ_feeding_bengal
+			days = 180
+		}
+	}
+	option = {
+		name = GOE_RAJ_rice.4.b
+		ai_chance = { base = 2 }
+		custom_effect_tooltip = RAJ_rice_rally_tt
+		hidden_effect = {
+			set_variable = { RAJ_rice_rally = 1.5 }
+			RAJ_rice_refresh = yes
+		}
+	}
+}
+
+country_event = {
+	id = GOE_RAJ_rice.5
+	title = GOE_RAJ_rice.5.t
+	desc = GOE_RAJ_rice.5.desc
+	picture = GFX_report_event_indian_parade
+	is_triggered_only = yes
+
+	option = {
+		name = GOE_RAJ_rice.5.a
+		add_ideas = RAJ_fourteenth_army
+		add_stability = 0.05
+		try_build_mil_in_core_otherwise_build_in_controlled_2_mil = yes
+	}
+}
 
 # (RAJ) proposes naval agreement
 country_event = {

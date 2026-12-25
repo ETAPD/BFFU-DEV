@@ -12,7 +12,7 @@ focus_tree = {
 	
 	default = no
 	
-	continuous_focus_position = { x = 50 y = 1075 }
+	continuous_focus_position = { x = 2500 y = 2200 }
 
 
 	# 	available_if_capitulated = yes
@@ -186,7 +186,6 @@ focus_tree = {
 		}
 
 		completion_reward = {
-			add_political_power = 100 
 			add_stability = 0.05
 			add_power_balance_value = {
 				id = SOV_purge_bop
@@ -206,7 +205,7 @@ focus_tree = {
 		search_filters = { FOCUS_FILTER_STABILITY  FOCUS_FILTER_POLITICAL_CHARACTER  FOCUS_FILTER_POLITICAL FOCUS_FILTER_MEX_CHURCH_AUTHORITY }
 
 		relative_position_id = SOV_pol_purge4
-		cost = 3
+		cost = 2
 		ai_will_do = {
 			factor = 5
 		}
@@ -216,24 +215,16 @@ focus_tree = {
 		bypass = {
 		}
 
-		available = {
-        has_political_power > 28
-    	}
-
 		completion_reward = {
-			add_political_power = -50
+			add_stability = 0.05
+			add_war_support = 0.05
+			add_power_balance_value = {
+				id = SOV_purge_bop
+				value = -0.1
+			}
 			custom_effect_tooltip = generic_skip_one_line_tt
 			custom_effect_tooltip = available_political_advisor
 			show_ideas_tooltip = SOV_patriarch_sergy
-			custom_effect_tooltip = generic_skip_one_line_tt
-			custom_effect_tooltip = available_political_advisor
-			show_ideas_tooltip = SOV_metropolitan_anastasy
-			custom_effect_tooltip = generic_skip_one_line_tt
-			custom_effect_tooltip = available_political_advisor
-			show_ideas_tooltip = SOV_metropolitan_nikolay
-			custom_effect_tooltip = generic_skip_one_line_tt
-			custom_effect_tooltip = available_political_advisor
-			show_ideas_tooltip = SOV_metropolitan_aleksy
 		}
 	}
 
@@ -308,6 +299,10 @@ focus_tree = {
 		}
 
 		completion_reward = {
+			add_power_balance_value = {
+				id = SOV_purge_bop
+				value = 0.1
+			}
 			custom_effect_tooltip = generic_skip_one_line_tt
 			custom_effect_tooltip = {
 				localization_key = remove_character_as_tt
@@ -478,7 +473,13 @@ focus_tree = {
 			}
 
 			every_army_leader = {
-				add_unit_leader_trait = trait_SOV_cowed_by_stalin_army
+				if = {
+					limit = { PREV = { has_country_flag = SOV_purge_effects_halved } }
+					add_unit_leader_trait = trait_SOV_cowed_by_stalin_army_halved
+				}
+				else = {
+					add_unit_leader_trait = trait_SOV_cowed_by_stalin_army
+				}
 			}
 
 		}
@@ -929,9 +930,13 @@ focus_tree = {
 		search_filters = { FOCUS_FILTER_INDUSTRY }
 
 		relative_position_id = SOV_spain_small
-		cost = 1
+		cost = 5
 		ai_will_do = {
 			factor = 5
+			modifier = {
+				factor = 0
+				NOT = { check_variable = { SOV_spanish_gold_periods > 0 } }	# wait for the first payout
+			}
 		}
 		
 		continue_if_invalid = yes
@@ -939,17 +944,31 @@ focus_tree = {
 		available_if_capitulated = yes
 		
 		available = {
-			date > 1937.6.1
-			NOT = {has_global_flag = scw_over}
+			custom_trigger_tooltip = {
+				tooltip = SOV_spanish_gold_scw_ongoing_tt
+				has_global_flag = spanish_civil_war
+				NOT = { has_global_flag = scw_over }
+			}
 		}
 
 		bypass = {
 		}
 
+		# Cashes in the SOV_spanish_gold_mission (decisions, Foreign Policy): stops it and pays out its current period
 		completion_reward = {
-			add_timed_idea = {
-				days = 365
-				idea = SOV_spanish_gold
+			set_country_flag = SOV_spanish_gold_claimed
+			custom_effect_tooltip = SOV_spanish_gold_claim_tt
+			custom_effect_tooltip = SOV_spanish_gold_cg_tt
+			hidden_effect = {
+				set_variable = { SOV_spanish_gold_cg = -0.05 }
+				add_dynamic_modifier = { modifier = SOV_spanish_gold days = 365 }
+			}
+			if = {
+				limit = { check_variable = { SOV_spanish_gold_pp > 0 } }
+				add_political_power = SOV_spanish_gold_pp
+			}
+			else = {
+				custom_effect_tooltip = SOV_spanish_gold_nothing_tt
 			}
 		}
 	}
@@ -1007,7 +1026,6 @@ focus_tree = {
 		
 		available = {
 			CHI = { has_war_with = JAP}
-			has_global_flag = scw_over
 		}
 
 		available_if_capitulated = yes
@@ -1023,7 +1041,7 @@ focus_tree = {
 				idea = SOV_minor_industrial_effort
 				days = 60
 			}
-			#add_ideas = SOV_volunteers_in_china_small
+			add_ideas = SOV_volunteers_in_china_small
 			hidden_effect = {
 				set_technology = {
 					nkvd_tech_2 = 1
@@ -1050,7 +1068,6 @@ focus_tree = {
 		
 		available = {
 			CHI = { has_war_with = JAP}
-			has_global_flag = scw_over
 		}
 
 		available_if_capitulated = yes
@@ -1109,20 +1126,33 @@ focus_tree = {
 				days = 90
 			}
 			if = {
-				limit = {
-					MON = {
-						is_ai = yes
-					}
+				limit = { has_global_flag = USA_china_volunteers_first }
+				if = {
+					limit = { MON = { is_ai = yes } }
+					add_ideas = SOV_volunteers_in_china_limited
 				}
-				add_ideas = SOV_volunteers_in_china_big
+				if = {
+					limit = { MON = { is_ai = no } }
+					add_ideas = SOV_volunteers_in_china_limited_human_mon
+				}
 			}
-			if = {
-				limit = {
-					MON = {
-						is_ai = no
+			else = {
+				if = {
+					limit = {
+						MON = {
+							is_ai = yes
+						}
 					}
+					add_ideas = SOV_volunteers_in_china_big
 				}
-				add_ideas = SOV_volunteers_in_china_big_human_mon
+				if = {
+					limit = {
+						MON = {
+							is_ai = no
+						}
+					}
+					add_ideas = SOV_volunteers_in_china_big_human_mon
+				}
 			}
 			
 			hidden_effect = {
@@ -2255,33 +2285,8 @@ focus_tree = {
 
 
 		bypass = {
-			OR = {
-				AND = {
-					OR = {
-						owns_state = 78 #Bessarabia
-						78 = {
-							owner = { is_in_faction_with = ROOT }
-						}
-					}
-					OR = {
-						owns_state = 80 #Bucovina
-						80 = {
-							owner = { is_in_faction_with = ROOT }
-						}
-					}
-					OR = {
-						owns_state = 766 #Southern Bessarabia
-						766 = {
-							owner = { is_in_faction_with = ROOT }
-						}
-					}
-				}
-				any_country = {
-					owns_state = 78
-					owns_state = 80
-					owns_state = 766
-					has_war_with = ROOT
-				}
+			POL = {
+				has_capitulated = yes
 			}
 		}
 
@@ -2289,12 +2294,11 @@ focus_tree = {
 		
 		search_filters = { FOCUS_FILTER_ANNEXATION }
 		available = {
-			OR = {
-				has_completed_focus = SOV_pol_molotov_ribbentrop_pact
-				NOT = { ROM = { is_in_faction_with = GER }}
+			POL = {
+				has_capitulated = yes
 			}
 		}
-		completion_reward = { #This is now generic and will target any potential (multiple) controllers for these states.
+		bypass_effect = {
 			hidden_effect = {
 				CZE = {
 					diplomatic_relation = {
@@ -2317,49 +2321,50 @@ focus_tree = {
 				add_state_claim = 80
 			}
 			add_named_threat = { threat = 1 name = SOV_claim_on_bessarabia }
-			random_other_country = {
-				limit = { owns_state = 78 }
-				add_opinion_modifier = { target = SOV modifier = claimed_bessarabia }
-				set_country_flag = SOV_added_claimed_bessarabia
-				country_event = { id = romania.1 hours = 16 random_hours = 8 }
-			}
-			if = { #Done like this to prevent disgusting tooltip issues, but I hate it ok?
+
+			if = {
 				limit = {
-					any_other_country = {
-						owns_state = 78
-						NOT = {	owns_state = 80 }
-					}
+					ROM = { has_completed_focus = ROM_carol_rises }
 				}
-				random_other_country = {
-					limit = { 
-						owns_state = 80 
-						NOT = { has_country_flag = SOV_added_claimed_bessarabia }
+				ROM = { country_event = { id = romania.999 hours = 16 random_hours = 8 } }
+			}
+			else = {
+				ROM = { country_event = { id = romania.1 hours = 16 random_hours = 8 } }
+			}
+		}
+
+		completion_reward = {
+			hidden_effect = {
+				CZE = {
+					diplomatic_relation = {
+						country = ROM
+						relation = guarantee
+						active = no
 					}
-					add_opinion_modifier = { target = SOV modifier = claimed_bucovina }
-					country_event = { id = romania.1 hours = 16 random_hours = 8 }
 				}
 			}
 			if = {
+				limit = { 78 = { OWNER = { NOT = { is_in_faction_with = ROOT} } } }
+				add_state_claim = 78
+			}
+			if = {
+				limit = { 766 = { OWNER = { NOT = { is_in_faction_with = ROOT} } } }
+				add_state_claim = 766
+			}
+			if = {
+				limit = { 80 = { OWNER = { NOT = { is_in_faction_with = ROOT} } } }
+				add_state_claim = 80
+			}
+			add_named_threat = { threat = 1 name = SOV_claim_on_bessarabia }
+
+			if = {
 				limit = {
-					AND = {
-						any_other_country = {
-							owns_state = 78
-							NOT = {	owns_state = 766 }
-						}
-						any_other_country = {
-							owns_state = 80
-							NOT = {	owns_state = 766 }
-						}
-					}
+					ROM = { has_completed_focus = ROM_carol_rises }
 				}
-				random_other_country = {
-					limit = { 
-						owns_state = 766
-						NOT = { has_country_flag = SOV_added_claimed_bessarabia }
-					}
-					add_opinion_modifier = { target = SOV modifier = claimed_bucovina }
-					country_event = { id = romania.1 hours = 4 }
-				}
+				ROM = { country_event = { id = romania.999 hours = 16 random_hours = 8 } }
+			}
+			else = {
+				ROM = { country_event = { id = romania.1 hours = 16 random_hours = 8 } }
 			}
 		}
 	}
@@ -3018,6 +3023,10 @@ focus_tree = {
 
 		completion_reward = {
 			add_ideas = SOV_nkvd
+			custom_effect_tooltip = nkvd_tt
+			hidden_effect = {
+				set_technology = { nkvd_detachment_tech = 1 }
+			}
 		}
 	}
 
@@ -4263,15 +4272,23 @@ focus_tree = {
 			hidden_effect = {
 				every_army_leader = {
 					limit = {
-						has_trait = trait_SOV_cowed_by_stalin_army
+						OR = {
+							has_trait = trait_SOV_cowed_by_stalin_army
+							has_trait = trait_SOV_cowed_by_stalin_army_halved
+						}
 					}
 					remove_unit_leader_trait =  trait_SOV_cowed_by_stalin_army
+					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army_halved
 				}
 				every_navy_leader = {
 					limit = {
-						has_trait = trait_SOV_cowed_by_stalin_navy
+						OR = {
+							has_trait = trait_SOV_cowed_by_stalin_navy
+							has_trait = trait_SOV_cowed_by_stalin_navy_halved
+						}
 					}
 					remove_unit_leader_trait =  trait_SOV_cowed_by_stalin_navy
+					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_navy_halved
 				}
 			}
 		}
@@ -4442,6 +4459,7 @@ focus_tree = {
 		overlay = GFX_focus_sov_marshal1
 
 		available = {
+			has_character = SOV_vasily_blyukher # not moved to Mongolia by MON_become_the_far_easts_defender
 			NOT = { has_completed_focus = SOV_pol_purge12 }
 		}
 
@@ -4600,6 +4618,7 @@ focus_tree = {
 		overlay = GFX_focus_sov_marshal1
 
 		available = {
+			has_character = SOV_vasily_blyukher # not moved to Mongolia by MON_become_the_far_easts_defender
 			NOT = { has_completed_focus = SOV_pol_purge12 }
 		}
 
@@ -4989,6 +5008,7 @@ focus_tree = {
 				}
 				every_army_leader = {
 					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army
+					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army_halved
 					add_unit_leader_trait = trait_SOV_cowed_by_stalin_army_weaker
 				}
 			}
@@ -5080,6 +5100,7 @@ focus_tree = {
 			ELSE = {
 				SOV_semyon_budyonny = {
 					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army
+					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army_halved
 					add_skill_level = 1
 					add_defense = 2
 					add_logistics = 1
@@ -5148,6 +5169,7 @@ focus_tree = {
 			ELSE = {
 				SOV_grigory_kulik = {
 					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army
+					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army_halved
 					add_attack = 2
 					add_defense = 1
 					add_planning = 1
@@ -5208,6 +5230,7 @@ focus_tree = {
 			#Kuznetsov, ADVISOR
 			SOV_vasily_kuznetsov = {
 				remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army
+				remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army_halved
 			}
 			custom_effect_tooltip = generic_skip_one_line_tt
 			custom_effect_tooltip = SOV_generic_modify_red_army_tt
@@ -5268,6 +5291,7 @@ focus_tree = {
 			ELSE = {
 				SOV_aleksandr_yegorov = {
 					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army
+					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army_halved
 					add_defense = 2
 					add_logistics = 1
 					add_planning = 2
@@ -5380,6 +5404,7 @@ focus_tree = {
 			ELSE = {
 				SOV_nikolay_vatutin = {
 					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army
+					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army_halved
 					#add_attack = -2
 					add_logistics = 2
 					add_unit_leader_trait = trait_genius_staffer
@@ -5444,6 +5469,7 @@ focus_tree = {
 			ELSE = {
 				SOV_kliment_voroshilov = {
 					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army
+					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army_halved
 					add_attack = 2
 					add_logistics = 2
 					add_planning = 2
@@ -5502,6 +5528,7 @@ focus_tree = {
 			ELSE = {
 				SOV_boris_shaposhnikov = {
 					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army
+					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army_halved
 					promote_leader = yes 
 				}
 			}
@@ -5541,6 +5568,7 @@ focus_tree = {
 			custom_effect_tooltip = SOV_army_grind_tt
 			SOV_markian_popov = {
 				remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army
+				remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army_halved
 				add_attack = 1
 				add_logistics = 1
 				add_unit_leader_trait = trait_frontline_commander
@@ -5629,6 +5657,7 @@ focus_tree = {
 			ELSE = {
 				SOV_semyon_timoshenko = {
 					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army
+					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army_halved
 					add_attack = 1
 					add_logistics = 1
 					#add_unit_leader_trait = trait_head_red_army
@@ -5690,6 +5719,7 @@ focus_tree = {
 			ELSE = {
 				SOV_konstantin_rokossovsky = {
 					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army
+					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army_halved
 					add_skill_level = 1
 					hidden_effect = {
 						remove_unit_leader_trait = panzer_leader
@@ -5798,6 +5828,7 @@ focus_tree = {
 			ELSE = {
 				SOV_mikhail_tukhachevsky = {
 					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army
+					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army_halved
 					add_attack = 1
 					add_logistics = 1
 					add_planning = 1
@@ -5847,6 +5878,7 @@ focus_tree = {
 			ELSE = {
 				SOV_aleksandr_vasilevsky = {
 					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army
+					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army_halved
 					add_defense = 1
 					add_logistics = 1
 					add_planning = 2
@@ -5890,6 +5922,7 @@ focus_tree = {
 			ELSE = {
 				SOV_vasily_blyukher= {
 					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army
+					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army_halved
 				}
 				custom_effect_tooltip = generic_skip_one_line_tt
 				custom_effect_tooltip = SOV_generic_modify_red_army_tt
@@ -6823,70 +6856,67 @@ focus_tree = {
 	}
 	
 	focus = {
-		id = SOV_light_popovs_legacy
-		prerequisite = { focus = SOV_light_capitals_of_socialism }
-		icon = GFX_SOV_improve_signals
-		x = -1
-		y = 1
-
-		search_filters = { FOCUS_FILTER_RESEARCH }
-
-		relative_position_id = SOV_light_capitals_of_socialism
-		cost = 5
-		
-		completion_reward = {
-			add_tech_bonus = {
-				bonus = 0.5
-				uses = 3
-				category = electronics
-			}
-			
-			custom_effect_tooltip = generic_skip_one_line_tt
-			custom_effect_tooltip = SOV_generic_modify_command_economy_tt
-			custom_effect_tooltip = SOV_research_speed_5_tt
-			add_to_variable = { SOV_command_economy_research_speed_factor_var = 0.05 }
-		}
-	}
-	
-	focus = {
 		id = SOV_light_expand_belarusian_science_academy
 		prerequisite = { focus = SOV_light_capitals_of_socialism }
 		icon = GFX_focus_generic_socialist_science
-		x = 1
+		x = 0
 		y = 1
 
 		relative_position_id = SOV_light_capitals_of_socialism
+		search_filters = { FOCUS_FILTER_RESEARCH }
+
 		cost = 5
 		completion_reward = {
-		
+			custom_effect_tooltip = SOV_generic_modify_command_economy_tt
+			custom_effect_tooltip = SOV_research_speed_5_tt
+			add_to_variable = { SOV_command_economy_research_speed_factor_var = 0.05 }
+			custom_effect_tooltip = generic_skip_one_line_tt
+
 			custom_effect_tooltip = SOV_more_decisions_generic_tt
 			unlock_decision_tooltip = { decision = SOV_increase_research_funding show_effect_tooltip = no }
 			custom_effect_tooltip = generic_skip_one_line_tt
 
 			custom_effect_tooltip = unlock_propaganda_campaign_tt
 			unlock_decision_tooltip = { decision = SOV_propaganda_knowledge show_effect_tooltip = no }
-			custom_effect_tooltip = generic_skip_one_line_tt	
+			custom_effect_tooltip = generic_skip_one_line_tt
 
 			custom_effect_tooltip = SOV_generic_modify_belarus_level_tt
 			SOV_upgrade_region_belarus = yes
-			custom_effect_tooltip = generic_skip_one_line_tt
-			206 = {
-				add_building_construction = {
-					type = infrastructure
-					level = 3
-					instant_build = yes
-				}
+		}
+	}
+
+	focus = {
+		id = SOV_light_popovs_legacy
+		prerequisite = { focus = SOV_light_expand_belarusian_science_academy }
+		icon = GFX_SOV_improve_signals
+		x = 0
+		y = 1
+
+		search_filters = { FOCUS_FILTER_RESEARCH }
+
+		relative_position_id = SOV_light_expand_belarusian_science_academy
+		cost = 5
+		
+		completion_reward = {
+			add_tech_bonus = {
+				bonus = 1
+				uses = 1
+				category = electronics
 			}
+
+			custom_effect_tooltip = generic_skip_one_line_tt
+			custom_effect_tooltip = SOV_generic_modify_command_economy_tt
+			custom_effect_tooltip = SOV_research_speed_5_tt
+			add_to_variable = { SOV_command_economy_research_speed_factor_var = 0.05 }
 		}
 	}
 
 	focus = {
 		id = SOV_light_narrow_research_efforts
 		prerequisite = { focus = SOV_light_popovs_legacy }
-		prerequisite = { focus = SOV_light_expand_belarusian_science_academy }
 		mutually_exclusive = { focus = SOV_light_broad_research_efforts }
 		icon = GFX_focus_NOR_moscows_education_centers
-		x = 1
+		x = -1
 		y = 1
 
 		search_filters = { FOCUS_FILTER_RESEARCH }
@@ -6901,8 +6931,14 @@ focus_tree = {
 			
 			#add_research_slot = -1
 			custom_effect_tooltip = SOV_generic_modify_command_economy_tt
-			custom_effect_tooltip = SOV_research_speed_20_tt
+			custom_effect_tooltip = SOV_research_speed_30_tt
 			add_to_variable = { SOV_command_economy_research_speed_factor_var = 0.20 }
+			custom_effect_tooltip = generic_skip_one_line_tt
+
+			add_breakthrough_progress = {
+				specialization = all
+				value = 1
+			}
 			
 			custom_effect_tooltip = generic_skip_one_line_tt
 			custom_effect_tooltip = SOV_increase_5_year_plan_3_tt 
@@ -6919,7 +6955,7 @@ focus_tree = {
 	
 	focus = {
 		id = SOV_light_broad_research_efforts
-		prerequisite = { focus = SOV_light_expand_belarusian_science_academy }
+		prerequisite = { focus = SOV_light_popovs_legacy }
 		mutually_exclusive = { focus = SOV_light_narrow_research_efforts }
 		icon = GFX_focus_generic_university_3
 		x = 1
@@ -6927,7 +6963,7 @@ focus_tree = {
 
 		search_filters = { FOCUS_FILTER_RESEARCH }
 
-		relative_position_id = SOV_light_expand_belarusian_science_academy
+		relative_position_id = SOV_light_popovs_legacy
 		cost = 5
 		completion_reward = {
 			custom_effect_tooltip = SOV_more_decisions_generic_tt
@@ -6937,10 +6973,7 @@ focus_tree = {
 			custom_effect_tooltip = generic_skip_one_line_tt
 		
 			add_research_slot = 1
-			custom_effect_tooltip = SOV_generic_modify_command_economy_tt
-			custom_effect_tooltip = SOV_research_speed_-20_tt
-			add_to_variable = { SOV_command_economy_research_speed_factor_var = -0.20 }
-			
+
 			custom_effect_tooltip = generic_skip_one_line_tt
 			custom_effect_tooltip = SOV_increase_5_year_plan_3_tt 
 			add_to_variable = { var_SOV_second_5_year_plan_progress_bar_counter = 3 }
@@ -6956,14 +6989,14 @@ focus_tree = {
 	
 	focus = {
 		id = SOV_soviet_atomic_bomb_project
-		prerequisite = { focus = SOV_light_capitals_of_socialism }
+		prerequisite = { focus = SOV_light_expand_belarusian_science_academy }
 		icon = GFX_SOV_rework46
-		x = 3
+		x = 2
 		y = 1
 
 		search_filters = { FOCUS_FILTER_RESEARCH }
 
-		relative_position_id = SOV_light_capitals_of_socialism
+		relative_position_id = SOV_light_expand_belarusian_science_academy
 		cost = 4
 
 		available = {
@@ -6982,8 +7015,8 @@ focus_tree = {
 				}
 				add_tech_bonus = {
 					name = SOV_soviet_atomic_bomb_project_tech_bonus_name
-					bonus = 0.25
-					uses = 1
+					bonus = 1
+					uses = 2
 					#ahead_reduction = 1
 					category = nuclear
 				}
@@ -7003,7 +7036,6 @@ focus_tree = {
 			
 			custom_effect_tooltip = SOV_generic_modify_command_economy_tt
 			custom_effect_tooltip = SOV_construction_speed_nuclear_facility_50_tt
-			add_to_variable = { SOV_command_economy_production_speed_nuclear_facility_factor_var = 0.5 }
 			custom_effect_tooltip = generic_skip_one_line_tt
 			
 			custom_effect_tooltip = SOV_soviet_atomic_bomb_project_tt
@@ -7951,46 +7983,20 @@ focus_tree = {
 
 		y = 1
 		
-		available = {
-			has_country_flag = SOV_third_5_year_plan_started
-		}
 		
 		relative_position_id = SOV_heavy_industrial_expansion
 		cost = 5
 		completion_reward = {
 			custom_effect_tooltip = SOV_generic_modify_command_economy_tt
-
-			custom_effect_tooltip = SOV_construction_speed_civ_-5_tt
-			add_to_variable = { SOV_command_economy_production_speed_industrial_complex_factor_var = -0.05 }
-			custom_effect_tooltip = SOV_construction_speed_mil_5_tt
-			add_to_variable = { SOV_command_economy_production_speed_arms_factory_factor_var = 0.05 }
-			
-			custom_effect_tooltip = SOV_efficiency_growth_5_tt
-			add_to_variable = { SOV_command_economy_production_factory_efficiency_gain_factor_var = 0.05 }
-			custom_effect_tooltip = SOV_efficiency_base_5_tt
-			add_to_variable = { SOV_command_economy_production_factory_start_efficiency_factor_var = 0.05 }
-			custom_effect_tooltip = SOV_efficiency_retention_5_tt
-			add_to_variable = { SOV_command_economy_line_change_production_efficiency_factor_var = 0.05 }
-			
-			custom_effect_tooltip = SOV_civ_to_mil_conversion_25_tt
-			add_to_variable = { SOV_command_economy_conversion_cost_civ_to_mil_factor_var = -0.25 }
-		            custom_effect_tooltip = generic_skip_one_line_tt
-			every_core_state = {
-				limit = {
-					is_fully_controlled_by = ROOT
-					free_building_slots = {
-						building = arms_factory
-						size > 0
-						include_locked = yes
-					}
-				}
-				random_select_amount = 5
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = arms_factory
-					level = 1
-					instant_build = yes
-				}
+			add_to_variable = {
+				var = SOV_command_economy_production_speed_arms_factory_factor_var
+				value = 0.15
+				tooltip = production_speed_arms_factory_factor_tt
+			}
+			add_to_variable = {
+				var = SOV_command_economy_industrial_capacity_factory_var
+				value = 0.05
+				tooltip = industrial_capacity_factory_tt
 			}
 		}
 	}
@@ -8009,43 +8015,28 @@ focus_tree = {
 		relative_position_id = SOV_heavy_industrial_expansion
 		cost = 5
 		completion_reward = {
-
-			custom_effect_tooltip = SOV_generic_modify_command_economy_tt
-			custom_effect_tooltip = SOV_stability_5_tt
-			add_to_variable = { SOV_command_economy_stability_factor_var = 0.05 }
-			
-			custom_effect_tooltip = SOV_construction_speed_5_tt
-			add_to_variable = { SOV_command_economy_production_speed_buildings_factor_var = 0.05 }
-			custom_effect_tooltip = SOV_construction_speed_civ_10_tt
-			add_to_variable = { SOV_command_economy_production_speed_industrial_complex_factor_var = 0.10 }
-			custom_effect_tooltip = SOV_dockyard_output_075_tt
-			add_to_variable = { SOV_command_economy_industrial_capacity_dockyard_var = 0.075 }
-			add_to_variable = { 
-           	 	SOV_command_economy_production_factory_max_efficiency_factor_var = 0.015
-            	tooltip = production_factory_max_efficiency_factor_tt
-            }
+			add_tech_bonus = { name = SOV_heavy_balanced_industrial_approach bonus = 1 uses = 1 category = construction_tech }
 			custom_effect_tooltip = generic_skip_one_line_tt
-			add_days_mission_timeout = {
-                mission = SOV_second_5_year_plan_deadline
-                days = 260
-            }
-            custom_effect_tooltip = generic_skip_one_line_tt
-			every_core_state = {
-				limit = {
-					is_fully_controlled_by = ROOT
-					free_building_slots = {
-						building = industrial_complex
-						size > 0
-						include_locked = yes
-					}
-				}
-				random_select_amount = 5
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
-				}
+			custom_effect_tooltip = SOV_generic_modify_command_economy_tt
+			add_to_variable = {
+				var = SOV_command_economy_production_speed_buildings_factor_var
+				value = 0.10
+				tooltip = production_speed_buildings_factor_tt
+			}
+			add_to_variable = {
+				var = SOV_command_economy_production_speed_arms_factory_factor_var
+				value = 0.05
+				tooltip = production_speed_arms_factory_factor_tt
+			}
+			add_to_variable = {
+				var = SOV_command_economy_local_resources_factor_var
+				value = 0.10
+				tooltip = local_resources_factor_tt
+			}
+			add_to_variable = {
+				var = SOV_command_economy_global_building_slots_var
+				value = 1
+				tooltip = global_building_slots_tt
 			}
 		}
 	}
@@ -8113,28 +8104,6 @@ focus_tree = {
 	# 		custom_effect_tooltip = SOV_increase_5_year_plan_2_tt 
 			
 			
-	focus = {
-		id = SOV_heavy_standardize_factory_blueprints
-		prerequisite = { focus = SOV_heavy_shift_to_armaments_production focus = SOV_heavy_balanced_industrial_approach }
-		mutually_exclusive = { focus = SOV_heavy_increase_production_targets }
-		icon = GFX_SOV_rework33
-		x = 0
-		y = 1
-
-		search_filters = {FOCUS_FILTER_INDUSTRY}
-
-		relative_position_id = SOV_heavy_balanced_industrial_approach
-		cost = 5
-		completion_reward = {
-			custom_effect_tooltip = SOV_generic_modify_command_economy_tt
-			custom_effect_tooltip = SOV_efficiency_base_5_tt
-			add_to_variable = { SOV_command_economy_production_factory_start_efficiency_factor_var = 0.05 }
-				custom_effect_tooltip = SOV_efficiency_growth_5_tt
-			add_to_variable = { SOV_command_economy_production_factory_efficiency_gain_factor_var = 0.05 }
-			custom_effect_tooltip = SOV_efficiency_retention_10_tt
-			add_to_variable = { SOV_command_economy_line_change_production_efficiency_factor_var = 0.1 }
-		}
-	}
 	
 	focus = {
 
@@ -8228,28 +8197,38 @@ focus_tree = {
 	
 	focus = {
 		id = SOV_heavy_increase_production_targets
-		mutually_exclusive = { focus = SOV_heavy_standardize_factory_blueprints }
-		prerequisite = { focus = SOV_heavy_shift_to_armaments_production focus = SOV_heavy_balanced_industrial_approach }
-		#prerequisite = { focus = SOV_heavy_productive_forces }
+		prerequisite = { focus = SOV_heavy_balanced_industrial_approach focus = SOV_heavy_shift_to_armaments_production }
+		mutually_exclusive = { focus = SOV_heavy_mastery_of_production }
 		icon = GFX_SOV_rework264
 		x = 0
 		y = 1
 
 		search_filters = {FOCUS_FILTER_INDUSTRY}
 
-		relative_position_id = SOV_heavy_shift_to_armaments_production
+		relative_position_id = SOV_heavy_balanced_industrial_approach
 		cost = 5
 
 		completion_reward = {
 			custom_effect_tooltip = SOV_generic_modify_command_economy_tt
-			add_to_variable = { 
-           	 	SOV_command_economy_production_factory_max_efficiency_factor_var = 0.05
-            	tooltip = production_factory_max_efficiency_factor_tt
-            }
-			custom_effect_tooltip = SOV_efficiency_base_-5_tt
-			add_to_variable = { SOV_command_economy_production_factory_start_efficiency_factor_var = -0.05 }
-			custom_effect_tooltip = SOV_efficiency_retention_-5_tt
-			add_to_variable = { SOV_command_economy_line_change_production_efficiency_factor_var = -0.05 }
+			add_to_variable = {
+				var = SOV_command_economy_industrial_capacity_factory_var
+				value = 0.10
+				tooltip = industrial_capacity_factory_tt
+			}
+			add_to_variable = {
+				var = SOV_command_economy_production_factory_max_efficiency_factor_var
+				value = 0.05
+				tooltip = production_factory_max_efficiency_factor_tt
+			}
+			custom_effect_tooltip = generic_skip_one_line_tt
+			custom_effect_tooltip = SOV_increase_5_year_plan_10_tt
+			add_to_variable = { var_SOV_second_5_year_plan_progress_bar_counter = 10 }
+			clamp_variable = {
+				var = var_SOV_second_5_year_plan_progress_bar_counter
+				max = 105
+			}
+			add_to_variable = { SOV_gosplan_gui_dirty_var = 1 }
+			SOV_check_plan_completion = yes
 		}
 	}
 	
@@ -8389,39 +8368,38 @@ focus_tree = {
 	
 	focus = {
 		id = SOV_heavy_mastery_of_production
-		prerequisite = { focus = SOV_heavy_standardize_factory_blueprints focus = SOV_heavy_increase_production_targets }
+		prerequisite = { focus = SOV_heavy_balanced_industrial_approach focus = SOV_heavy_shift_to_armaments_production }
+		mutually_exclusive = { focus = SOV_heavy_increase_production_targets }
 		icon = GFX_SOV_rework129
-		x = 1
+		x = 0
 		y = 1
 
 		search_filters = {FOCUS_FILTER_INDUSTRY FOCUS_FILTER_RESEARCH }
 
 		
-		available = {
-        	has_tech = advanced_machine_tools
-		}
 		
-		relative_position_id = SOV_heavy_standardize_factory_blueprints
+		relative_position_id = SOV_heavy_shift_to_armaments_production
 		cost = 5
 		completion_reward = {
 			custom_effect_tooltip = SOV_generic_modify_command_economy_tt
-			custom_effect_tooltip = SOV_efficiency_growth_5_tt
-			add_to_variable = { SOV_command_economy_production_factory_efficiency_gain_factor_var = 0.05 }
-			custom_effect_tooltip = SOV_efficiency_base_5_tt
-			add_to_variable = { SOV_command_economy_production_factory_start_efficiency_factor_var = 0.05 }
-			custom_effect_tooltip = SOV_efficiency_retention_5_tt
-			add_to_variable = { SOV_command_economy_line_change_production_efficiency_factor_var = 0.05 }
-			
+			add_to_variable = {
+				var = SOV_command_economy_production_factory_max_efficiency_factor_var
+				value = 0.075
+				tooltip = production_factory_max_efficiency_factor_tt
+			}
+			add_to_variable = {
+				var = SOV_command_economy_production_factory_start_efficiency_factor_var
+				value = 0.10
+				tooltip = production_factory_start_efficiency_factor_tt
+			}
 			custom_effect_tooltip = generic_skip_one_line_tt
-			custom_effect_tooltip = SOV_increase_5_year_plan_10_tt 
-			
+			custom_effect_tooltip = SOV_increase_5_year_plan_10_tt
 			add_to_variable = { var_SOV_second_5_year_plan_progress_bar_counter = 10 }
 			clamp_variable = {
 				var = var_SOV_second_5_year_plan_progress_bar_counter
 				max = 105
 			}
-			add_to_variable = { SOV_gosplan_gui_dirty_var = 1 }	
-			
+			add_to_variable = { SOV_gosplan_gui_dirty_var = 1 }
 			SOV_check_plan_completion = yes
 		}
 	}
@@ -8429,11 +8407,11 @@ focus_tree = {
 	focus = {
 		id = SOV_heavy_architects_of_communism
 		prerequisite = { focus = SOV_heavy_transformation_of_nature }
-		prerequisite = { focus = SOV_heavy_mastery_of_production }
+		prerequisite = { focus = SOV_heavy_mastery_of_production focus = SOV_heavy_increase_production_targets }
 		prerequisite = { focus = SOV_heavy_industrial_powerhouses }
 		icon = GFX_SOV_rework59
-		x = 0
-		y = 1
+		x = 2
+		y = 4
 
 		search_filters = { FOCUS_FILTER_STABILITY FOCUS_FILTER_INDUSTRY}
 
@@ -8453,7 +8431,7 @@ focus_tree = {
 		}
 		continue_if_invalid = yes
 		
-		relative_position_id = SOV_heavy_mastery_of_production
+		relative_position_id = SOV_heavy_industrial_expansion
 		
 		cost = 10
 		
@@ -8552,7 +8530,7 @@ focus_tree = {
 	
 	focus = {
 		id = SOV_heavy_special_industrial_directorate
-		prerequisite = { focus = SOV_heavy_increase_production_targets focus = SOV_heavy_productive_forces }
+		prerequisite = { focus = SOV_heavy_increase_production_targets focus = SOV_heavy_mastery_of_production focus = SOV_heavy_productive_forces }
 		icon = GFX_SOV_rework54
 		x = -1
 		y = 1
@@ -10614,7 +10592,6 @@ focus_tree = {
 			}
 			else = {
 				set_variable = { SOV_red_fleet_naval_invasion_capacity = 10 }
-				set_variable = { SOV_red_fleet_invasion_preparation = -0.1 }
 				set_variable = { SOV_red_fleet_special_forces_cap = 0.1 }
 				custom_effect_tooltip = SOV_naval_infantry_ns_tt
 				
@@ -11252,9 +11229,8 @@ focus_tree = {
 
 
 		completion_reward = {
-			swap_ideas = {
-				remove_idea = SOV_kulik_arty1
-				add_idea = SOV_kulik_arty3
+			mio:SOV_grabin_design_bureau_organization = {
+				complete_mio_trait = grabin_trait_kulik_heavy_guns
 			}
 		}
 	}
@@ -11954,13 +11930,13 @@ focus_tree = {
 			}
 			add_tech_bonus = {
 				name = katy_bonus_sov
-				bonus = 0.5
+				bonus = 0.75
 				uses = 1
 				technology = heavy_antitank
 			}
 			add_tech_bonus = {
 				name = fighter_bonus
-				bonus = 0.5
+				bonus = 0.75
 				uses = 2
 				category = cat_heavy_armor
 			}
@@ -12797,6 +12773,9 @@ focus_tree = {
 			custom_effect_tooltip = SOV_expected_consumer_goods_-5_tt
 			add_to_variable = { SOV_command_economy_consumer_goods_expected_value_var = -0.05 }
 
+			custom_effect_tooltip = SOV_war_mobilisation_commanders_tt
+			hidden_effect = { add_ideas = SOV_war_mobilisation_commanders }
+
 			hidden_effect = {
 				SOV_check_equipment_stockpile = yes
 				USA = {
@@ -12842,7 +12821,7 @@ focus_tree = {
 						SOV_light_limited_foreign_concessions SOV_light_reduce_foreign_reliance SOV_light_state_trade_monopoly SOV_light_perfecting_trade_apparatus SOV_light_crush_black_market SOV_light_new_soviet_man SOV_light_spirit_of_communism SOV_light_stakhanovite_movement
 						SOV_light_socialist_realism SOV_light_capitals_of_socialism SOV_light_popovs_legacy SOV_light_expand_belarusian_science_academy SOV_light_broad_research_efforts SOV_light_narrow_research_efforts SOV_soviet_atomic_bomb_project SOV_light_uranium_mines SOV_heavy1 SOV_heavy_wealth_of_the_motherland
 						SOV_heavy_expand_baku_oil SOV_heavy_build_aluminium_mills SOV_heavy_new_mines_urals SOV_heavy_breadbasket_of_the_union SOV_heavy_develop_northern_ports SOV_heavy_new_mines_caucasus SOV_heavy_industrial_build_up SOV_heavy_industrial_expansion SOV_heavy_tractor_factories SOV_heavy_western_industrial_expansion
-						SOV_heavy_urbanization_of_society SOV_heavy_new_construction_sites SOV_heavy_shift_to_armaments_production SOV_heavy_balanced_industrial_approach SOV_heavy_national_specialists SOV_heavy_PC_mechanical_engineering SOV_heavy_standardize_factory_blueprints SOV_heavy_electrification_drive SOV_heavy_productive_forces
+						SOV_heavy_urbanization_of_society SOV_heavy_new_construction_sites SOV_heavy_shift_to_armaments_production SOV_heavy_balanced_industrial_approach SOV_heavy_national_specialists SOV_heavy_PC_mechanical_engineering SOV_heavy_electrification_drive SOV_heavy_productive_forces
 						SOV_heavy_increase_production_targets SOV_heavy_transformation_of_nature SOV_heavy_mastery_of_production SOV_heavy_architects_of_communism SOV_heavy_special_industrial_directorate SOV_heavy_expand_closed_cities SOV_heavy_build_norilsk SOV_heavy_special_settlements SOV_heavy_siberian_colonization SOV_heavy_enlargen_industrial_cities
 						SOV_heavy_steel_powerhouse SOV_heavy_construct_chelyabinsk_factories SOV_heavy_model_cities SOV_heavy_tankograd SOV_heavy_mining_combines SOV_heavy_industrial_powerhouses
 					}
@@ -13151,6 +13130,31 @@ focus_tree = {
 
 		completion_reward = {
 			add_research_slot = 1
+		}
+	}
+
+	focus = {
+		id = SOV_expand_baku
+		icon = GFX_SOV_rework255
+		prerequisite = { focus = SOV_found_state_defense_committee }
+		x = -3
+		y = 1
+		relative_position_id = SOV_found_state_defense_committee
+		cost = 5
+
+
+		completion_reward = {
+ 			add_resource = {
+				type = oil
+				amount = 200
+				state = 229
+			}
+	 		add_resource = {
+				type = rubber
+				amount = 200
+				state = 229
+			}
+
 		}
 	}
 
@@ -13497,92 +13501,11 @@ focus_tree = {
 		}
 		
 		completion_reward = {
-			custom_effect_tooltip = SOV_lend_lease_port_mechanic_tt
-			custom_effect_tooltip = generic_skip_one_line_tt
-			if = {
-				limit = {
-					214 = {
-						naval_base < 2
-					}
-				}
-				add_equipment_to_stockpile = { type = mechanized_equipment amount = 100 producer = ENG }
-				add_equipment_to_stockpile = { type = motorized_equipment amount = 200 producer = ENG }
-				add_equipment_to_stockpile = { type = support_equipment amount = 200 producer = ENG }
-				add_equipment_to_stockpile = { type = radio_equipment amount = 200 producer = ENG }
-				add_equipment_to_stockpile = { type = anti_tank_equipment amount = 200 producer = ENG }
-			} else_if = {
-				limit = {
-					214 = {
-						naval_base < 4
-					}
-				}
-				add_equipment_to_stockpile = { type = mechanized_equipment amount = 200 producer = ENG }
-				add_equipment_to_stockpile = { type = motorized_equipment amount = 275 producer = ENG }
-				add_equipment_to_stockpile = { type = support_equipment amount = 275 producer = ENG }
-				add_equipment_to_stockpile = { type = radio_equipment amount = 275 producer = ENG }
-				add_equipment_to_stockpile = { type = anti_tank_equipment amount = 275 producer = ENG }
-			} else_if = {
-				limit = {
-					214 = {
-						naval_base < 6
-					}
-				}
-				add_equipment_to_stockpile = { type = mechanized_equipment amount = 300 producer = ENG }
-				add_equipment_to_stockpile = { type = motorized_equipment amount = 350 producer = ENG }
-				add_equipment_to_stockpile = { type = support_equipment amount = 350 producer = ENG }
-				add_equipment_to_stockpile = { type = radio_equipment amount = 350 producer = ENG }
-				add_equipment_to_stockpile = { type = anti_tank_equipment amount = 350 producer = ENG }
-			} else_if = {
-				limit = {
-					214 = {
-						naval_base < 8
-					}
-				}
-				add_equipment_to_stockpile = { type = mechanized_equipment amount = 400 producer = ENG }
-				add_equipment_to_stockpile = { type = motorized_equipment amount = 425 producer = ENG }
-				add_equipment_to_stockpile = { type = support_equipment amount = 425 producer = ENG }
-				add_equipment_to_stockpile = { type = radio_equipment amount = 425 producer = ENG }
-				add_equipment_to_stockpile = { type = anti_tank_equipment amount = 425 producer = ENG }
-			} else_if = {
-				limit = {
-					214 = {
-						naval_base > 8
-					}
-				}
-				add_equipment_to_stockpile = { type = mechanized_equipment amount = 500 producer = ENG }
-				add_equipment_to_stockpile = { type = motorized_equipment amount = 500 producer = ENG }
-				add_equipment_to_stockpile = { type = support_equipment amount = 500 producer = ENG }
-				add_equipment_to_stockpile = { type = radio_equipment amount = 500 producer = ENG }
-				add_equipment_to_stockpile = { type = anti_tank_equipment amount = 500 producer = ENG }
-			}
+			custom_effect_tooltip = SOV_murmansk_convoys_tt
 		}
 	}
 
 
-	focus = {
-		id = SOV_expand_baku
-		icon = GFX_SOV_rework255
-		prerequisite = { focus = SOV_found_state_defense_committee }
-		x = -3
-		y = 1
-		relative_position_id = SOV_found_state_defense_committee
-		cost = 5
-
-
-		completion_reward = {
- 			add_resource = {
-				type = oil
-				amount = 200
-				state = 229
-			}
-	 		add_resource = {
-				type = rubber
-				amount = 200
-				state = 229
-			}
-
-		}
-	}
 	
 	focus = {
 		id = SOV_caucasus_mines
@@ -13674,13 +13597,18 @@ focus_tree = {
 			hidden_effect = {
 				every_army_leader = {
 					remove_unit_leader_trait =  trait_SOV_cowed_by_stalin_army
+					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_army_halved
 					remove_unit_leader_trait =  trait_SOV_cowed_by_stalin_army_weaker
 				}
 				every_navy_leader = {
 					limit = {
-						has_trait = trait_SOV_cowed_by_stalin_navy
+						OR = {
+							has_trait = trait_SOV_cowed_by_stalin_navy
+							has_trait = trait_SOV_cowed_by_stalin_navy_halved
+						}
 					}
 					remove_unit_leader_trait =  trait_SOV_cowed_by_stalin_navy
+					remove_unit_leader_trait = trait_SOV_cowed_by_stalin_navy_halved
 				}
 				SOV = { country_event = soviet.2223 }
 			}
@@ -14037,6 +13965,12 @@ focus_tree = {
 					}
 				}
 				set_capital =  { state = 249 }
+				
+				249 = {
+					add_dynamic_modifier = {
+						modifier = republican_capital
+					}
+				}
 			}
 			build_railway = {
 				level = 5
@@ -14296,78 +14230,19 @@ focus_tree = {
 						localization_key = SOV_focus_in_progress_tt
 						FLAG_DAYS = [?SOV_spawn_nkvd_units_in_progress_flag:days]
 					}
-					always = no 
+					always = no
 				}
 			}
-			else = { #NOT BEEN WORKED ON (Just Explain)
-				custom_override_tooltip = {
-					tooltip = {
-						localization_key = SOV_focus_will_auto_start_on_approach_tt
-						STATE1 = [?202.GetName]
-						STATE2 = [?207.GetName]
-						STATE3 = [?241.GetName]
-						STATE4 = [?226.GetName]
-						STATECORE = [?224.GetName]
-					}
+			else = { #Starts on its own 20 days after SOV_found_state_defense_committee completes (on_daily_SOV in 99_bffu_on_actions.txt)
+				custom_trigger_tooltip = {
+					tooltip = SOV_nkvd_units_auto_start_tt
 					always = no
 				}
 			}
 		}
 
 		completion_reward = {
-			hidden_effect = {
-				division_template = {
-					name = "NKVD Diviziya"
-					priority = 0
-					regiments = {
-						garrison = { x = 0 y = 0 }
-						garrison = { x = 0 y = 1 }
-						garrison = { x = 0 y = 2 }
-						garrison = { x = 0 y = 3 }
-
-						garrison = { x = 1 y = 0 }
-						garrison = { x = 1 y = 1 }
-						garrison = { x = 1 y = 2 }
-						garrison = { x = 1 y = 3 }
-
-						garrison = { x = 2 y = 0 }	
-
-						artillery_brigade = { x = 3 y = 0}
-						anti_tank_brigade = { x = 3 y = 1}
-					}
-					support = {
-						signal_company = { x = 0 y = 0 } 
-						engineer = { x = 0 y = 1 }   
-						anti_air = { x = 0 y = 2 }
-						military_police = { x = 0 y = 3 }
-						logistics_company  = { x = 1 y = 0 }
-					}
-				}
-				195 = {
-					# 20 Spawn ins
-					create_unit = { division = "division_template = \"NKVD Diviziya\" start_experience_factor = 0.20 start_manpower_factor = 0.60 force_equipment_variants = { infantry_equipment_1 = { owner = \"SOV\" } } force_equipment_variants = { squad_equipment_0 = { owner = \"SOV\" } }" owner = SOV }
-					create_unit = { division = "division_template = \"NKVD Diviziya\" start_experience_factor = 0.20 start_manpower_factor = 0.60 force_equipment_variants = { infantry_equipment_1 = { owner = \"SOV\" } } force_equipment_variants = { squad_equipment_0 = { owner = \"SOV\" } }" owner = SOV }
-					create_unit = { division = "division_template = \"NKVD Diviziya\" start_experience_factor = 0.20 start_manpower_factor = 0.60 force_equipment_variants = { infantry_equipment_1 = { owner = \"SOV\" } } force_equipment_variants = { squad_equipment_0 = { owner = \"SOV\" } }" owner = SOV }
-					create_unit = { division = "division_template = \"NKVD Diviziya\" start_experience_factor = 0.20 start_manpower_factor = 0.60 force_equipment_variants = { infantry_equipment_1 = { owner = \"SOV\" } } force_equipment_variants = { squad_equipment_0 = { owner = \"SOV\" } }" owner = SOV }
-					create_unit = { division = "division_template = \"NKVD Diviziya\" start_experience_factor = 0.20 start_manpower_factor = 0.60 force_equipment_variants = { infantry_equipment_1 = { owner = \"SOV\" } } force_equipment_variants = { squad_equipment_0 = { owner = \"SOV\" } }" owner = SOV }
-					create_unit = { division = "division_template = \"NKVD Diviziya\" start_experience_factor = 0.20 start_manpower_factor = 0.60 force_equipment_variants = { infantry_equipment_1 = { owner = \"SOV\" } } force_equipment_variants = { squad_equipment_0 = { owner = \"SOV\" } }" owner = SOV }
-					create_unit = { division = "division_template = \"NKVD Diviziya\" start_experience_factor = 0.20 start_manpower_factor = 0.60 force_equipment_variants = { infantry_equipment_1 = { owner = \"SOV\" } } force_equipment_variants = { squad_equipment_0 = { owner = \"SOV\" } }" owner = SOV }
-					create_unit = { division = "division_template = \"NKVD Diviziya\" start_experience_factor = 0.20 start_manpower_factor = 0.60 force_equipment_variants = { infantry_equipment_1 = { owner = \"SOV\" } } force_equipment_variants = { squad_equipment_0 = { owner = \"SOV\" } }" owner = SOV }
-					create_unit = { division = "division_template = \"NKVD Diviziya\" start_experience_factor = 0.20 start_manpower_factor = 0.60 force_equipment_variants = { infantry_equipment_1 = { owner = \"SOV\" } } force_equipment_variants = { squad_equipment_0 = { owner = \"SOV\" } }" owner = SOV }
-					create_unit = { division = "division_template = \"NKVD Diviziya\" start_experience_factor = 0.20 start_manpower_factor = 0.60 force_equipment_variants = { infantry_equipment_1 = { owner = \"SOV\" } } force_equipment_variants = { squad_equipment_0 = { owner = \"SOV\" } }" owner = SOV }
-					create_unit = { division = "division_template = \"NKVD Diviziya\" start_experience_factor = 0.20 start_manpower_factor = 0.60 force_equipment_variants = { infantry_equipment_1 = { owner = \"SOV\" } } force_equipment_variants = { squad_equipment_0 = { owner = \"SOV\" } }" owner = SOV }
-					create_unit = { division = "division_template = \"NKVD Diviziya\" start_experience_factor = 0.20 start_manpower_factor = 0.60 force_equipment_variants = { infantry_equipment_1 = { owner = \"SOV\" } } force_equipment_variants = { squad_equipment_0 = { owner = \"SOV\" } }" owner = SOV }
-					create_unit = { division = "division_template = \"NKVD Diviziya\" start_experience_factor = 0.20 start_manpower_factor = 0.60 force_equipment_variants = { infantry_equipment_1 = { owner = \"SOV\" } } force_equipment_variants = { squad_equipment_0 = { owner = \"SOV\" } }" owner = SOV }
-					create_unit = { division = "division_template = \"NKVD Diviziya\" start_experience_factor = 0.20 start_manpower_factor = 0.60 force_equipment_variants = { infantry_equipment_1 = { owner = \"SOV\" } } force_equipment_variants = { squad_equipment_0 = { owner = \"SOV\" } }" owner = SOV }
-					create_unit = { division = "division_template = \"NKVD Diviziya\" start_experience_factor = 0.20 start_manpower_factor = 0.60 force_equipment_variants = { infantry_equipment_1 = { owner = \"SOV\" } } force_equipment_variants = { squad_equipment_0 = { owner = \"SOV\" } }" owner = SOV }
-					create_unit = { division = "division_template = \"NKVD Diviziya\" start_experience_factor = 0.20 start_manpower_factor = 0.60 force_equipment_variants = { infantry_equipment_1 = { owner = \"SOV\" } } force_equipment_variants = { squad_equipment_0 = { owner = \"SOV\" } }" owner = SOV }
-					create_unit = { division = "division_template = \"NKVD Diviziya\" start_experience_factor = 0.20 start_manpower_factor = 0.60 force_equipment_variants = { infantry_equipment_1 = { owner = \"SOV\" } } force_equipment_variants = { squad_equipment_0 = { owner = \"SOV\" } }" owner = SOV }
-					create_unit = { division = "division_template = \"NKVD Diviziya\" start_experience_factor = 0.20 start_manpower_factor = 0.60 force_equipment_variants = { infantry_equipment_1 = { owner = \"SOV\" } } force_equipment_variants = { squad_equipment_0 = { owner = \"SOV\" } }" owner = SOV }
-					create_unit = { division = "division_template = \"NKVD Diviziya\" start_experience_factor = 0.20 start_manpower_factor = 0.60 force_equipment_variants = { infantry_equipment_1 = { owner = \"SOV\" } } force_equipment_variants = { squad_equipment_0 = { owner = \"SOV\" } }" owner = SOV }
-					create_unit = { division = "division_template = \"NKVD Diviziya\" start_experience_factor = 0.20 start_manpower_factor = 0.60 force_equipment_variants = { infantry_equipment_1 = { owner = \"SOV\" } } force_equipment_variants = { squad_equipment_0 = { owner = \"SOV\" } }" owner = SOV }
-				}
-			}
-			custom_effect_tooltip = SOV_defend_leningrad_tt
+			custom_effect_tooltip = SOV_nkvd_reserve_mobilisation_tt
 		}
 	}
 
@@ -14638,9 +14513,8 @@ focus_tree = {
 			else = { #NOT BEEN WORKED ON (Just Explain)
 				custom_override_tooltip = {
 					tooltip = {
-						localization_key = SOV_focus_will_auto_start_at_surrender_level_or_date_tt
-						PROGRESS = "5% Surrender Progress"
-						DATE = "1:00, 1 Jan, 1942"
+						localization_key = SOV_focus_will_auto_start_at_cities_or_date_tt
+						DATE = "1:00, 1 Mar, 1942"
 					}
 					always = no
 				}
@@ -14743,62 +14617,122 @@ focus_tree = {
 	focus = {
 		id = SOV_guards
 		icon = GFX_goal_soviet_guards
-		prerequisite = { focus = SOV_reorganize_red_army }
-		x = -2
-		y = 1
+		prerequisite = { focus = SOV_standardize_tank_doctrine }
+		x = -3
+		y = 3
 		relative_position_id = SOV_reorganize_red_army
-		cost = 2
-
+		cost = 5
 
 		completion_reward = {
-			custom_effect_tooltip = SOV_generic_modify_red_army_tt
-
-			custom_effect_tooltip = SOV_red_army_experience_loss_factor_-15_tt
-			add_to_variable = { SOV_red_army_experience_loss_factor_var = -0.15 }
+			custom_effect_tooltip = SOV_guards_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_template = "Red Guard Tank Division" } }
+					division_template = {
+						name = "Red Guard Tank Division"
+						division_names_group = SOV_GTC_01
+						priority = 2
+						template_counter = 140
+						is_locked = yes
+						force_allow_recruiting = yes
+						division_cap = 12
+						regiments = {
+							guards_medium = { x = 0 y = 0 }
+							guards_medium = { x = 0 y = 1 }
+							guards_medium = { x = 0 y = 2 }
+							guards_medium = { x = 0 y = 3 }
+							guards_medium = { x = 1 y = 0 }
+							guards_medium = { x = 1 y = 1 }
+							guards_medium = { x = 1 y = 2 }
+							guards_medium = { x = 1 y = 3 }
+							guards_mech = { x = 2 y = 0 }
+							guards_mech = { x = 2 y = 1 }
+							guards_mech = { x = 2 y = 2 }
+							guards_mech = { x = 3 y = 0 }
+							guards_mech = { x = 3 y = 1 }
+							guards_mech = { x = 3 y = 2 }
+							guards_mech = { x = 3 y = 3 }
+						}
+						support = {
+							pioneer_support = { x = 0 y = 0 }
+							rangers_support = { x = 0 y = 1 }
+							armored_signal = { x = 0 y = 2 }
+							mot_anti_air_brigade = { x = 0 y = 3 }
+							logistics_company_mot = { x = 0 y = 4 }
+							armored_maintenance = { x = 0 y = 5 }
+						}
+					}
+				}
+				division_template = {
+					name = "Red Guard Heavy Tank Division"
+					division_names_group = SOV_GTC_01
+					priority = 2
+					template_counter = 141
+					is_locked = yes
+					force_allow_recruiting = yes
+					division_cap = 12
+					regiments = {
+						guards_heavy = { x = 0 y = 0 }
+						guards_heavy = { x = 0 y = 1 }
+						guards_heavy = { x = 0 y = 2 }
+						guards_heavy = { x = 0 y = 3 }
+						guards_heavy = { x = 1 y = 0 }
+						guards_heavy = { x = 1 y = 1 }
+						guards_heavy = { x = 1 y = 2 }
+						guards_heavy = { x = 1 y = 3 }
+						guards_mech = { x = 2 y = 0 }
+						guards_mech = { x = 2 y = 1 }
+						guards_mech = { x = 2 y = 2 }
+						guards_mech = { x = 3 y = 0 }
+						guards_mech = { x = 3 y = 1 }
+						guards_mech = { x = 3 y = 2 }
+						guards_mech = { x = 3 y = 3 }
+					}
+					support = {
+						pioneer_support = { x = 0 y = 0 }
+						rangers_support = { x = 0 y = 1 }
+						armored_signal = { x = 0 y = 2 }
+						mot_anti_air_brigade = { x = 0 y = 3 }
+						logistics_company_mot = { x = 0 y = 4 }
+						armored_maintenance = { x = 0 y = 5 }
+					}
+				}
+				if = {
+					limit = {
+						has_tech = sov_medium_tank_1
+						has_tech = sov_heavy_tank_2
+					}
+					SOV_spawn_red_guards_both = yes
+				}
+				else_if = {
+					limit = { has_tech = sov_heavy_tank_2 }
+					SOV_spawn_red_guards_heavy = yes
+				}
+				else = {
+					SOV_spawn_red_guards_medium = yes
+				}
+			}
 		}
 	}
 
 	focus = {
 		id = SOV_enforced_fanaticism
 		icon = GFX_SOV_rework128
-		prerequisite = { focus = SOV_reorganize_red_army }
-		x = -2
+		prerequisite = { focus = SOV_learn_from_losses_2 }
+		x = 3
 		y = 0
 		relative_position_id = SOV_guards
-		cost = 2
-		overlay = GFX_focus_fast_overlay_generic_clock
+		cost = 5
 
 		available = {
-			if = { #ADVISOR WORKING ON THE FOCUS (Show progress)
-				limit = {
-					has_country_flag = SOV_enforced_fanaticism_in_progress_flag
-				}
-				set_temp_variable = { temp_focus_days = 3 } #For tooltip purposes
-				multiply_temp_variable = { temp_focus_days = 7 } #The constant uses focus cost which is in weeks, so convert to days
-				custom_override_tooltip = {
-					tooltip = {
-						localization_key = SOV_focus_in_progress_tt
-						FLAG_DAYS = [?SOV_enforced_fanaticism_in_progress_flag:days]
-					}
-					always = no 
-				}
-			}
-			else = { #NOT BEEN WORKED ON (Just Explain)
-				custom_override_tooltip = {
-					tooltip = {
-						localization_key = SOV_focus_will_auto_start_at_surrender_level_tt
-						PROGRESS = "40% Surrender Progress"
-					}
-					always = no
-				}
-			}
+			date > 1943.1.1
 		}
 
 		completion_reward = {
-			custom_effect_tooltip = SOV_generic_modify_red_army_tt
-
-			custom_effect_tooltip = SOV_red_army_army_core_defence_factor_075_tt
-			add_to_variable = { SOV_red_army_army_core_defence_factor_var = 0.075 }
+			every_army_leader = {
+				add_attack = 1
+				add_defense = 1
+			}
 		}
 	}
 
@@ -14806,163 +14740,65 @@ focus_tree = {
 		id = SOV_new_doctrine
 		icon = GFX_SOV_rework135
 		prerequisite = { focus = SOV_reorganize_red_army }
-		x = 2
+		x = -1
 		y = 1
 		relative_position_id = SOV_reorganize_red_army
-		cost = 3
-		overlay = GFX_focus_fast_overlay_generic_clock
-
-		available = {
-			if = { #ADVISOR WORKING ON THE FOCUS (Show progress)
-				limit = {
-					has_country_flag = SOV_new_doctrine_in_progress_flag
-				}
-				set_temp_variable = { temp_focus_days = 3 } #For tooltip purposes
-				multiply_temp_variable = { temp_focus_days = 7 } #The constant uses focus cost which is in weeks, so convert to days
-				custom_override_tooltip = {
-					tooltip = {
-						localization_key = SOV_focus_in_progress_tt
-						FLAG_DAYS = [?SOV_new_doctrine_in_progress_flag:days]
-					}
-					always = no 
-				}
-			}
-			else = { #NOT BEEN WORKED ON (Just Explain)
-				custom_override_tooltip = {
-					tooltip = {
-						localization_key = SOV_focus_will_auto_start_at_surrender_level_tt
-						PROGRESS = "10% Surrender Progress"
-					}
-					always = no
-				}
-			}
-		}
+		cost = 5
+		mutually_exclusive = { focus = SOV_learn_from_our_losses }
 
 		completion_reward = {
 			custom_effect_tooltip = SOV_generic_modify_red_army_tt
 
-			# custom_effect_tooltip = SOV_red_army_land_doctrine_cost_factor_-10_tt
-			# add_to_variable = { SOV_red_army_land_doctrine_cost_factor_var = -0.1 }
-			add_mastery_bonus = {
-				name = SOV_new_doctrine
-				bonus = 0.2
-				days = 360
-				folder = land
-			}
-			add_mastery = {
-				amount = 100
-				folder = land
-			}
+			custom_effect_tooltip = SOV_red_army_max_planning_10_pct_tt
+			add_to_variable = { SOV_red_army_max_planning_var = 0.1 }
+
+			custom_effect_tooltip = SOV_red_army_planning_speed_15_tt
+			add_to_variable = { SOV_red_army_planning_speed_var = 0.15 }
+
+			custom_effect_tooltip = SOV_red_army_army_morale_factor_5_tt
+			add_to_variable = { SOV_red_army_army_morale_factor_var = 0.05 }
 		}
 	}
 
 	focus = {
 		id = SOV_learn_from_our_losses
 		icon = GFX_SOV_rework78
-		prerequisite = { focus = SOV_new_doctrine }
-		x = 0
-		y = 1
+		prerequisite = { focus = SOV_reorganize_red_army }
+		x = 2
+		y = 0
 		relative_position_id = SOV_new_doctrine
-		cost = 3
-		overlay = GFX_focus_fast_overlay_generic_clock
-
-		available = {
-			if = { #ADVISOR WORKING ON THE FOCUS (Show progress)
-				limit = {
-					has_country_flag = SOV_learn_from_our_losses_in_progress_flag
-				}
-				set_temp_variable = { temp_focus_days = 3 } #For tooltip purposes
-				multiply_temp_variable = { temp_focus_days = 7 } #The constant uses focus cost which is in weeks, so convert to days
-				custom_override_tooltip = {
-					tooltip = {
-						localization_key = SOV_focus_in_progress_tt
-						FLAG_DAYS = [?SOV_learn_from_our_losses_in_progress_flag:days]
-					}
-					always = no 
-				}
-			}
-			else = { #NOT BEEN WORKED ON (Just Explain)
-				custom_override_tooltip = {
-					tooltip = {
-						localization_key = SOV_focus_will_auto_start_at_surrender_level_tt
-						PROGRESS = "20% Surrender Progress"
-					}
-					always = no
-				}
-			}
-		}
+		cost = 5
+		mutually_exclusive = { focus = SOV_new_doctrine }
 
 		completion_reward = {
 			custom_effect_tooltip = SOV_generic_modify_red_army_tt
 
-			custom_effect_tooltip = SOV_red_army_land_doctrine_cost_factor_-5_tt
-			add_to_variable = { SOV_red_army_land_doctrine_cost_factor_var = -0.05 }
+			custom_effect_tooltip = SOV_red_army_army_strength_factor_10_tt
+			add_to_variable = { SOV_red_army_army_strength_factor_var = 0.05 }
 
-			add_mastery_bonus = {
-				name = SOV_learn_from_our_losses
-				bonus = 0.4
-				days = 360
-				folder = land
-			}
-			add_mastery = {
-				amount = 200
-				folder = land
-			}
+			custom_effect_tooltip = SOV_red_army_supply_consumption_factor_-10_tt
+			add_to_variable = { SOV_red_army_supply_consumption_factor_var = -0.1 }
+
+			custom_effect_tooltip = SOV_red_army_army_core_defence_factor_5_tt
+			add_to_variable = { SOV_red_army_army_core_defence_factor_var = 0.05 }
 		}
 	}
 
 	focus = {
 		id = SOV_learn_from_losses_2
 		icon = GFX_SOV_rework127
-		prerequisite = { focus = SOV_learn_from_our_losses }
-		x = 0
+		prerequisite = { focus = SOV_new_doctrine focus = SOV_learn_from_our_losses }
+		x = -1
 		y = 1
 		relative_position_id = SOV_learn_from_our_losses
-		cost = 3
-		overlay = GFX_focus_fast_overlay_generic_clock
-
-		available = {
-			if = { #ADVISOR WORKING ON THE FOCUS (Show progress)
-				limit = {
-					has_country_flag = SOV_learn_from_losses_2_in_progress_flag
-				}
-				set_temp_variable = { temp_focus_days = 3 } #For tooltip purposes
-				multiply_temp_variable = { temp_focus_days = 7 } #The constant uses focus cost which is in weeks, so convert to days
-				custom_override_tooltip = {
-					tooltip = {
-						localization_key = SOV_focus_in_progress_tt
-						FLAG_DAYS = [?SOV_learn_from_losses_2_in_progress_flag:days]
-					}
-					always = no 
-				}
-			}
-			else = { #NOT BEEN WORKED ON (Just Explain)
-				custom_override_tooltip = {
-					tooltip = {
-						localization_key = SOV_focus_will_auto_start_at_surrender_level_tt
-						PROGRESS = "40% Surrender Progress"
-					}
-					always = no
-				}
-			}
-		}
+		cost = 5
 
 		completion_reward = {
-			custom_effect_tooltip = SOV_generic_modify_red_army_tt
-
-			# custom_effect_tooltip = SOV_red_army_land_doctrine_cost_factor_-10_tt
-			# add_to_variable = { SOV_red_army_land_doctrine_cost_factor_var = -0.1 }
-
-			add_mastery_bonus = {
-				name = SOV_learn_from_losses_2
-				bonus = 0.6
-				days = 360
-				folder = land
-			}
-			add_mastery = {
-				amount = 300
-				folder = land
-			}
+			unlock_tactic = tactic_breakthrough
+			unlock_tactic = tactic_planned_attack
+			show_unit_leaders_tooltip = SOV_yakov_kreizer
+			show_unit_leaders_tooltip = SOV_ivan_chernyakhovsky
+			show_unit_leaders_tooltip = SOV_dmitry_lelyushenko
 		}
 	}
 
@@ -14970,10 +14806,10 @@ focus_tree = {
 		id = SOV_new_leadership
 		icon = GFX_SOV_rework26
 		prerequisite = { focus = SOV_reorganize_red_army }
-		x = 0
+		x = -3
 		y = 1
 		relative_position_id = SOV_reorganize_red_army
-		cost = 3
+		cost = 5
 
 
 		completion_reward = {
@@ -15007,7 +14843,7 @@ focus_tree = {
 		x = 0
 		y = 1
 		relative_position_id = SOV_new_leadership
-		cost = 3
+		cost = 5
 		
 		available = {
 		}
@@ -15263,7 +15099,7 @@ focus_tree = {
 		id = SOV_fix_airforce
 		icon = GFX_SOV_rework232
 		prerequisite = { focus = SOV_reorganize_red_army }
-		x = 4
+		x = 3
 		y = 1
 		relative_position_id = SOV_reorganize_red_army
 		cost = 5

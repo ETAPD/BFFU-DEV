@@ -24,7 +24,7 @@ focus_tree = {
 		prerequisite = {}
 		mutually_exclusive = { }
 		
-		cost = 5
+		cost = 3
 		ai_will_do = {
 			factor = 1
 		}
@@ -74,7 +74,7 @@ focus_tree = {
 		}
 		relative_position_id = FRA_appeal_to_the_french_nation
 		
-		cost = 5
+		cost = 3
 		ai_will_do = {
 			factor = 1
 		}
@@ -162,7 +162,7 @@ focus_tree = {
 		}
 		relative_position_id = FRA_appeal_to_overseas_territories
 		
-		cost = 5
+		cost = 1
 		ai_will_do = {
 			factor = 1
 		}
@@ -198,7 +198,7 @@ focus_tree = {
 		}
 		relative_position_id = FRA_appeal_to_overseas_territories
 		
-		cost = 5
+		cost = 1
 		ai_will_do = {
 			factor = 1
 		}
@@ -289,7 +289,7 @@ focus_tree = {
 		}
 		relative_position_id = FRA_appeal_to_overseas_territories
 		
-		cost = 5
+		cost = 1
 		ai_will_do = {
 			factor = 1
 		}
@@ -324,7 +324,7 @@ focus_tree = {
 		}
 		relative_position_id = FRA_appeal_to_overseas_territories
 		
-		cost = 5
+		cost = 1
 		ai_will_do = {
 			factor = 1
 		}
@@ -447,7 +447,7 @@ focus_tree = {
 		}
 		relative_position_id = FRA_appeal_to_the_french_nation
 		
-		cost = 5
+		cost = 3
 		ai_will_do = {
 			factor = 1
 		}
@@ -501,28 +501,6 @@ focus_tree = {
 				logistics_skill = 5
 			}
 			add_command_power = 30
-
-			hidden_effect = {
-				delete_unit_template_and_units = {
-                    division_template = "POST CAP CONVERT"
-                    disband = yes 
-                }
-				load_oob = "FRA_convert" 
-			}
-            random_controlled_state = {
-                limit = {
-                    is_fully_controlled_by = ROOT
-                }
-                prioritize = { 295 }
-                custom_effect_tooltip = FRA_converts_tt
-                hidden_effect = {
-                    create_unit = {
-                        division = "division_template = \"POST CAP CONVERT\" start_experience_factor = 0.8 start_equipment_factor = 1"
-                        owner = ROOT
-                        count = 10
-                    }
-                }
-            }
 		}
 	}
 	focus = {
@@ -729,7 +707,7 @@ focus_tree = {
 		prerequisite = { focus = FRA_continue_the_fight }
 		x = -1
 		y = 1
-		cost = 5
+		cost = 3
 
 		relative_position_id = FRA_continue_the_fight
 		cancel_if_invalid = yes
@@ -762,7 +740,7 @@ focus_tree = {
 
 		x = 1
 		y = 1
-		cost = 5
+		cost = 3
 
 		cancel_if_invalid = yes
 		continue_if_invalid = no
@@ -1384,7 +1362,7 @@ focus_tree = {
 			
 		}
 		
-		cost = 5
+		cost = 3
 		ai_will_do = {
 			factor = 1
 		}
@@ -1398,6 +1376,17 @@ focus_tree = {
 		continue_if_invalid = no
 		available_if_capitulated = yes
 		completion_reward = {
+			hidden_effect = {
+				set_technology = {
+					heavy_artillery2 = 1 popup = no
+				}
+				set_technology = {
+					pack_artillery_2 = 1 popup = no
+				}
+				set_technology = {
+					dp_artillery = 1 popup = no
+				}
+			}
 			add_timed_idea = {
 				idea = FRA_postcap_retool 
 				days = 365 
@@ -1424,6 +1413,192 @@ focus_tree = {
 			}
 		}
 	}
+
+	focus = {
+		id = FRA_pack_arty_divs
+		icon = GFX_SOV_artillery_development
+		x = -2
+		y = 1
+		relative_position_id = FRA_refus_absurde
+		offset = {
+			x = 0
+			y = 0
+		}
+		prerequisite = { 
+			focus = FRA_refus_absurde
+		}
+
+		mutually_exclusive = {
+			focus = FRA_dp_arty_divs focus = FRA_heavy_arty_divs
+		}
+		
+		cost = 0
+		ai_will_do = {
+			factor = 1
+		}
+		available = {
+			OR = {
+				1068 = {
+					NOT = { is_controlled_by = ENG }
+				}
+				date > 1940.6.1
+			}
+		}
+		
+		bypass = {
+
+		}
+		cancel_if_invalid = yes
+		continue_if_invalid = no
+		available_if_capitulated = yes
+		completion_reward = {
+			hidden_effect = {
+				delete_unit_template_and_units = {
+                    division_template = "POST CAP CONVERT - PACK ARTY"
+                    disband = yes 
+                }
+				load_oob = "FRA_convert" 
+			}
+			random_controlled_state = {
+                limit = {
+                    is_fully_controlled_by = ROOT
+                }
+                prioritize = { 295 }
+                custom_effect_tooltip = FRA_converts_pack_tt
+                hidden_effect = {
+                    create_unit = {
+                        division = "division_template = \"POST CAP CONVERT - PACK ARTY\" start_experience_factor = 0.8 start_equipment_factor = 1"
+                        owner = ROOT
+                        count = 7
+                    }
+                }
+            }
+		}
+	}
+
+	focus = {
+		id = FRA_dp_arty_divs
+		icon = GFX_focus_CONGO_copper_cartridges
+		x = 0
+		y = 1
+		offset = {
+			x = 0
+			y = 0
+		}
+		relative_position_id = FRA_refus_absurde
+		prerequisite = { 
+			focus = FRA_refus_absurde
+		}
+
+		mutually_exclusive = {
+			focus = FRA_pack_arty_divs focus = FRA_heavy_arty_divs
+		}
+		
+		cost = 0
+		ai_will_do = {
+			factor = 1
+		}
+		available = {
+			OR = {
+				1068 = {
+					NOT = { is_controlled_by = ENG }
+				}
+				date > 1940.6.1
+			}
+		}
+		
+		bypass = {
+
+		}
+		cancel_if_invalid = yes
+		continue_if_invalid = no
+		available_if_capitulated = yes
+		completion_reward = {
+			hidden_effect = {
+				delete_unit_template_and_units = {
+                    division_template = "POST CAP CONVERT - DP ARTY"
+                    disband = yes 
+                }
+				load_oob = "FRA_convert" 
+			}
+			random_controlled_state = {
+                limit = {
+                    is_fully_controlled_by = ROOT
+                }
+                prioritize = { 295 }
+                custom_effect_tooltip = FRA_converts_dp_tt
+                hidden_effect = {
+                    create_unit = {
+                        division = "division_template = \"POST CAP CONVERT - DP ARTY\" start_experience_factor = 0.8 start_equipment_factor = 1"
+                        owner = ROOT
+                        count = 10
+                    }
+                }
+            }
+		}
+	}
+
+	focus = {
+		id = FRA_heavy_arty_divs
+		icon = GFX_focus_PER_construct_air_defenses
+		x = 2
+		y = 1
+		offset = {
+			x = 0
+			y = 0
+		}
+		relative_position_id = FRA_refus_absurde
+		prerequisite = { 
+			focus = FRA_refus_absurde
+		}
+
+		mutually_exclusive = {
+			focus = FRA_dp_arty_divs focus = FRA_pack_arty_divs
+		}
+		
+		cost = 0
+		ai_will_do = {
+			factor = 1
+		}
+		available = {
+			OR = {
+				1068 = {
+					NOT = { is_controlled_by = ENG }
+				}
+				date > 1940.6.1
+			}
+		}
+		
+		bypass = {
+
+		}
+		cancel_if_invalid = yes
+		continue_if_invalid = no
+		available_if_capitulated = yes
+		completion_reward = {
+			hidden_effect = {
+				delete_unit_template_and_units = {
+                    division_template = "POST CAP CONVERT - HEAVY ARTY"
+                    disband = yes 
+                }
+				load_oob = "FRA_convert" 
+			}
+			random_controlled_state = {
+                limit = {
+                    is_fully_controlled_by = ROOT
+                }
+                prioritize = { 295 }
+                custom_effect_tooltip = FRA_converts_heavy_tt
+                hidden_effect = {
+                    create_unit = {
+                        division = "division_template = \"POST CAP CONVERT - HEAVY ARTY\" start_experience_factor = 0.8 start_equipment_factor = 1"
+                        owner = ROOT
+                        count = 7
+                    }
+                }
+            }
+		}
+	}
 		
 			
 	# 	}
@@ -1436,7 +1611,7 @@ focus_tree = {
 		x = -2
 		y = 2
 	 	prerequisite = { 
-			focus = FRA_refus_absurde
+			focus = FRA_pack_arty_divs focus = FRA_dp_arty_divs focus = FRA_heavy_arty_divs
 	 	}
 	 	relative_position_id = FRA_refus_absurde
 		
@@ -1587,8 +1762,8 @@ focus_tree = {
 			y = 0
 		}
 		prerequisite = { 
-			focus = FRA_refus_absurde
-		}
+			focus = FRA_pack_arty_divs focus = FRA_dp_arty_divs focus = FRA_heavy_arty_divs
+	 	}
 		relative_position_id = FRA_refus_absurde
 		
 		cost = 5
@@ -1701,8 +1876,8 @@ focus_tree = {
 			y = 0
 		}
 		prerequisite = { 
-			focus = FRA_refus_absurde
-		}
+			focus = FRA_pack_arty_divs focus = FRA_dp_arty_divs focus = FRA_heavy_arty_divs
+	 	}
 		relative_position_id = FRA_refus_absurde
 		
 		cost = 5

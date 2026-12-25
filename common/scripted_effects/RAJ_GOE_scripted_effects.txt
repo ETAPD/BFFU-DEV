@@ -223,42 +223,66 @@ try_build_mil_in_core_otherwise_build_in_controlled_2_mil = {
 }
 
 
-calculate_famine_shield_and_risk = {     
-    set_variable = { RAJ_famine_spreads = 100 }
-    subtract_from_variable = { RAJ_famine_spreads = RAJ_famine_shield } 
+RAJ_rice_refresh = {
+    set_variable = { RAJ_rice_lost = 0 }
+    if = { limit = { 995 = { CONTROLLER = { has_war_with = RAJ } } } add_to_variable = { RAJ_rice_lost = 1 } }
+    if = { limit = { 996 = { CONTROLLER = { has_war_with = RAJ } } } add_to_variable = { RAJ_rice_lost = 1 } }
+    if = { limit = { 640 = { CONTROLLER = { has_war_with = RAJ } } } add_to_variable = { RAJ_rice_lost = 1 } }
+    clamp_variable = { var = RAJ_rice_relief min = 0 max = 1 }
+    set_temp_variable = { raj_rice_hunger = 1 }
+    subtract_from_temp_variable = { raj_rice_hunger = RAJ_rice_relief }
+    set_variable = { RAJ_rice_stability = RAJ_rice_lost }
+    multiply_variable = { RAJ_rice_stability = -0.04 }
+    multiply_variable = { RAJ_rice_stability = raj_rice_hunger }
+    set_variable = { RAJ_rice_cg = RAJ_rice_lost }
+    multiply_variable = { RAJ_rice_cg = 0.01 }
+    multiply_variable = { RAJ_rice_cg = raj_rice_hunger }
+    set_variable = { RAJ_rice_conscription = RAJ_rice_lost }
+    multiply_variable = { RAJ_rice_conscription = 0.04 }
+    multiply_variable = { RAJ_rice_conscription = RAJ_rice_rally }
+    set_variable = { RAJ_rice_arms = RAJ_rice_lost }
+    multiply_variable = { RAJ_rice_arms = 0.05 }
+    multiply_variable = { RAJ_rice_arms = RAJ_rice_rally }
+    set_variable = { RAJ_rice_defence = RAJ_rice_lost }
+    multiply_variable = { RAJ_rice_defence = 0.02 }
+    multiply_variable = { RAJ_rice_defence = RAJ_rice_rally }
+    if = {
+        limit = { check_variable = { RAJ_rice_lost > 2 } }
+        set_country_flag = RAJ_rice_all_lost
+    }
+    force_update_dynamic_modifier = yes
 }
 
-calculate_famine_black_market ={
-
-        set_variable = { amount_of_states_with_famine = 0 }
-        set_variable = { amount_of_states_with_crushed_black_markets = 0 }
-        subtract_from_variable = { RAJ_famine_shield = RAJ_black_market_shield  }
-
-        set_variable = { RAJ_black_market_shield = 20 } #total amount of possible shield gain from crushing all markets , update custom_effect_tooltip = RAJ_black_markets_tt if changed!
-
-        
-        every_state = {
-            limit = {
-                has_dynamic_modifier = { modifier = idea_RAJ_famine_state }
-            }
-            add_to_variable = { PREV.amount_of_states_with_famine = 1 }
-
-            if = {
-                limit = { has_state_flag = RAJ_has_crushed_black_market }
-                add_to_variable = { PREV.amount_of_states_with_crushed_black_markets = 1 }
-            }
+RAJ_rice_monthly = {
+    if = {
+        limit = { NOT = { has_dynamic_modifier = { modifier = RAJ_burma_rice } } }
+        set_variable = { RAJ_rice_rally = 1 }
+        add_dynamic_modifier = { modifier = RAJ_burma_rice }
+    }
+    RAJ_rice_refresh = yes
+    if = {
+        limit = {
+            check_variable = { RAJ_rice_lost > 0 }
+            has_capitulated = no
+            NOT = { has_country_flag = RAJ_rice_crisis }
         }
-
-
-        divide_variable = { amount_of_states_with_crushed_black_markets = amount_of_states_with_famine }
-        multiply_variable = { RAJ_black_market_shield  = amount_of_states_with_crushed_black_markets }
-        add_to_variable = { RAJ_famine_shield = RAJ_black_market_shield }
-
-
-        calculate_famine_shield_and_risk = yes  
-        clear_variable = amount_of_states_with_famine
-        clear_variable = amount_of_states_with_crushed_black_markets
+        set_country_flag = RAJ_rice_crisis
+        country_event = { id = GOE_RAJ_rice.1 }
+    }
+    else_if = {
+        limit = {
+            has_country_flag = RAJ_rice_all_lost
+            has_capitulated = no
+            NOT = { has_country_flag = RAJ_rice_retaken }
+            995 = { CONTROLLER = { OR = { tag = RAJ is_in_faction_with = RAJ is_subject_of = RAJ } } }
+            996 = { CONTROLLER = { OR = { tag = RAJ is_in_faction_with = RAJ is_subject_of = RAJ } } }
+            640 = { CONTROLLER = { OR = { tag = RAJ is_in_faction_with = RAJ is_subject_of = RAJ } } }
+        }
+        set_country_flag = RAJ_rice_retaken
+        country_event = { id = GOE_RAJ_rice.5 }
+    }
 }
+
 
 
 recalc_projected_time_local_recruitment_offices = {
@@ -303,94 +327,19 @@ controlled_civilian_factories_excluding_trade = {
 
 indian_railways_increase_bonus = {
     ROOT = {
-        add_to_variable = { RAJ_railway_focuses = 1 }
-        if = {
-            limit = {
-                NOT = {
-                    has_dynamic_modifier = {
-                         modifier = idea_RAJ_indian_railways
-                     }
-                }
-            }
-
-            add_dynamic_modifier = {
-                modifier = idea_RAJ_indian_railways
-            }
-
-        }
-        if = {
-            limit = {
-                NOT = { has_variable = RAJ_indian_railway_production_speed_rail_way_factor }
-            }
-
-            set_variable = { RAJ_indian_railway_production_speed_rail_way_factor = 0 }
-        }
-
-        if = {
-            limit = {
-                NOT = { has_variable = RAJ_indian_railway_production_speed_supply_node_factor }
-            }
-
-            set_variable = { RAJ_indian_railway_production_speed_supply_node_factor = 0 }
-        }
-
-        if = {
-            limit = {
-                NOT = { has_variable = RAJ_indian_railway_production_speed_infrastructure_factor }
-            }
-
-            set_variable = { RAJ_indian_railway_production_speed_infrastructure_factor = 0 }
-        }
-
-        if = {
-            limit = {
-
-            }
-             custom_effect_tooltip = RAJ_modify_indian_railways_tt
+        hidden_effect = {
             if = {
-                limit = { check_variable = { RAJ_railway_focuses = 1 } }
-
-                set_variable = { RAJ_indian_railway_production_speed_infrastructure_factor = 0.05 tooltip = production_speed_rail_way_factor_tt }
-                set_variable = { RAJ_indian_railway_production_speed_supply_node_factor = 0.05  tooltip = production_speed_supply_node_factor_tt }
-                set_variable = { RAJ_indian_railway_production_speed_rail_way_factor = 0.05 tooltip = production_speed_infrastructure_factor_tt }
-            }
-            else_if = {
-                limit = { check_variable = { RAJ_railway_focuses = 2 } }
-
-                set_variable = { RAJ_indian_railway_production_speed_infrastructure_factor = 0.1 tooltip = production_speed_rail_way_factor_tt }
-                set_variable = { RAJ_indian_railway_production_speed_supply_node_factor = 0.1  tooltip = production_speed_supply_node_factor_tt }
-                set_variable = { RAJ_indian_railway_production_speed_rail_way_factor = 0.1 tooltip = production_speed_infrastructure_factor_tt }
-            }
-            else_if = {
-                limit = { check_variable = { RAJ_railway_focuses = 3 } }
-
-                set_variable = { RAJ_indian_railway_production_speed_infrastructure_factor = 0.15 tooltip = production_speed_rail_way_factor_tt }
-                set_variable = { RAJ_indian_railway_production_speed_supply_node_factor = 0.15  tooltip = production_speed_supply_node_factor_tt }
-                set_variable = { RAJ_indian_railway_production_speed_rail_way_factor = 0.15 tooltip = production_speed_infrastructure_factor_tt }
-            }
-            else_if = {
-                limit = { check_variable = { RAJ_railway_focuses = 4 } }
-
-                set_variable = { RAJ_indian_railway_production_speed_infrastructure_factor = 0.2 tooltip = production_speed_rail_way_factor_tt }
-                set_variable = { RAJ_indian_railway_production_speed_supply_node_factor = 0.2  tooltip = production_speed_supply_node_factor_tt }
-                set_variable = { RAJ_indian_railway_production_speed_rail_way_factor = 0.2 tooltip = production_speed_infrastructure_factor_tt }
-            }
-            else_if = {
-                limit = { check_variable = { RAJ_railway_focuses = 5 } }
-
-                set_variable = { RAJ_indian_railway_production_speed_infrastructure_factor = 0.25 tooltip = production_speed_rail_way_factor_tt }
-                set_variable = { RAJ_indian_railway_production_speed_supply_node_factor = 0.25  tooltip = production_speed_supply_node_factor_tt }
-                set_variable = { RAJ_indian_railway_production_speed_rail_way_factor = 0.25 tooltip = production_speed_infrastructure_factor_tt }
+                limit = {
+                    NOT = { has_dynamic_modifier = { modifier = idea_RAJ_indian_railways } }
+                }
+                add_dynamic_modifier = { modifier = idea_RAJ_indian_railways }
             }
         }
-        else = {
-            custom_effect_tooltip = RAJ_modify_indian_railways_tt
-            add_to_variable = { RAJ_indian_railway_production_speed_rail_way_factor = 0.05  tooltip = production_speed_rail_way_factor_tt }
-            add_to_variable = { RAJ_indian_railway_production_speed_supply_node_factor = 0.05  tooltip = production_speed_supply_node_factor_tt }
-            add_to_variable = { RAJ_indian_railway_production_speed_infrastructure_factor = 0.05  tooltip = production_speed_infrastructure_factor_tt } 
-            set_variable = { RAJ_indian_railway_industrial_capacity_factory = 0 }
-            set_variable = { RAJ_indian_railway_stability_factor= 0 }
-        }
+        custom_effect_tooltip = RAJ_modify_indian_railways_tt
+        add_to_variable = { RAJ_indian_railway_production_speed_rail_way_factor = 0.05 tooltip = production_speed_rail_way_factor_tt }
+        add_to_variable = { RAJ_indian_railway_production_speed_supply_node_factor = 0.05 tooltip = production_speed_supply_node_factor_tt }
+        add_to_variable = { RAJ_indian_railway_production_speed_infrastructure_factor = 0.05 tooltip = production_speed_infrastructure_factor_tt }
+        hidden_effect = { force_update_dynamic_modifier = yes }
     }
 }
 
