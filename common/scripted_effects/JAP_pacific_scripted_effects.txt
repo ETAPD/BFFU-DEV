@@ -81,7 +81,7 @@ JAP_pacific_recompute = {
 	if = { limit = { country_exists = RAJ RAJ = { has_capitulated = yes } } add_to_temp_variable = { caps = 1 } }
 	if = { limit = { 327 = { is_controlled_by = JAP } } add_to_temp_variable = { caps = 1 } } # Philippines
 	if = { limit = { country_exists = AST AST = { has_capitulated = yes } } add_to_temp_variable = { caps = 1 } }
-	if = { limit = { 335 = { is_controlled_by = JAP } 672 = { is_controlled_by = JAP } 334 = { is_controlled_by = JAP } 1022 = { is_controlled_by = JAP } } add_to_temp_variable = { caps = 1 } } # Dutch East Indies
+	if = { limit = { 335 = { is_controlled_by = JAP } 672 = { is_controlled_by = JAP } 334 = { is_controlled_by = JAP } } add_to_temp_variable = { caps = 1 } } # Dutch East Indies
 	set_variable = { JAP_pac_caps = caps }
 
 	# --- Tora Tora ---
@@ -118,7 +118,52 @@ JAP_festung_state = {
 	}
 }
 
+JAP_operation_strike = {
+	raid_damage_critical_success_all_provinces_in_target_state = yes
+	if = { limit = { air_base > 0 } damage_building = { type = air_base damage = 5 } }
+	if = { limit = { anti_air_building > 0 } damage_building = { type = anti_air_building damage = 3 } }
+	if = { limit = { radar_station > 0 } damage_building = { type = radar_station damage = 3 } }
+	add_dynamic_modifier = { modifier = JAP_operation_zone days = 120 }
+}
+
+USA_hawaii_lost = {
+	set_country_flag = USA_hawaii_lost_flag
+	custom_effect_tooltip = USA_economy_changed_tt
+	add_to_variable = { var = USA_we_output value = -0.05 tooltip = industrial_capacity_factory_tt }
+	add_to_variable = { var = USA_we_pp_gain value = -0.25 tooltip = political_power_gain_tt }
+	add_to_variable = { var = USA_we_stab_factor value = -0.05 tooltip = stability_factor_tt }
+	hidden_effect = { force_update_dynamic_modifier = yes }
+}
+
+USA_hawaii_regained = {
+	clr_country_flag = USA_hawaii_lost_flag
+	add_to_variable = { var = USA_we_output value = 0.05 }
+	add_to_variable = { var = USA_we_pp_gain value = 0.25 }
+	add_to_variable = { var = USA_we_stab_factor value = 0.05 }
+	force_update_dynamic_modifier = yes
+}
+
 JAP_war_autocomplete_check = {
+	if = {
+		limit = {
+			has_completed_focus = JAP_war_fall_of_hawaii
+			country_exists = USA
+		}
+		if = {
+			limit = {
+				USA = { has_country_flag = USA_hawaii_lost_flag }
+				629 = { NOT = { JAP_soa_held_1 = yes } }
+			}
+			USA = { USA_hawaii_regained = yes }
+		}
+		else_if = {
+			limit = {
+				USA = { NOT = { has_country_flag = USA_hawaii_lost_flag } }
+				629 = { JAP_soa_held_1 = yes }
+			}
+			USA = { USA_hawaii_lost = yes }
+		}
+	}
 	if = {
 		limit = {
 			has_completed_focus = JAP_war_china_incident
@@ -177,7 +222,7 @@ JAP_war_autocomplete_check = {
 		limit = {
 			has_country_flag = JAP_pacific_war_active
 			NOT = { has_completed_focus = JAP_war_fall_of_singapore }
-			controls_state = 1021
+			1021 = { JAP_soa_held_1 = yes }
 		}
 		complete_national_focus = JAP_war_fall_of_singapore
 	}
@@ -185,10 +230,50 @@ JAP_war_autocomplete_check = {
 		limit = {
 			has_country_flag = JAP_pacific_war_active
 			NOT = { has_completed_focus = JAP_war_fall_of_philippines }
-			controls_state = 1075
-			controls_state = 327
+			1075 = { JAP_soa_held_1 = yes }
+			327 = { JAP_soa_held_1 = yes }
 		}
 		complete_national_focus = JAP_war_fall_of_philippines
+	}
+	if = {
+		limit = {
+			has_country_flag = JAP_pacific_war_active
+			NOT = { has_completed_focus = JAP_Secured_Autarky }
+			335 = { JAP_soa_held_1 = yes }
+			672 = { JAP_soa_held_1 = yes }
+			334 = { JAP_soa_held_1 = yes }
+		}
+		complete_national_focus = JAP_Secured_Autarky
+	}
+	if = {
+		limit = {
+			has_country_flag = JAP_pacific_war_active
+			NOT = { has_completed_focus = JAP_war_fall_of_australia }
+			OR = {
+				AND = {
+					285 = { JAP_soa_held_1 = yes }
+					517 = { JAP_soa_held_1 = yes }
+				}
+				AST = { has_capitulated = yes }
+			}
+		}
+		complete_national_focus = JAP_war_fall_of_australia
+	}
+	if = {
+		limit = {
+			has_country_flag = JAP_pacific_war_active
+			NOT = { has_completed_focus = JAP_war_fall_of_hawaii }
+			629 = { JAP_soa_held_1 = yes }
+		}
+		complete_national_focus = JAP_war_fall_of_hawaii
+	}
+	if = {
+		limit = {
+			has_country_flag = JAP_pacific_war_active
+			NOT = { has_completed_focus = JAP_war_fall_of_delhi }
+			439 = { JAP_soa_held_1 = yes }
+		}
+		complete_national_focus = JAP_war_fall_of_delhi
 	}
 	if = {
 		limit = {

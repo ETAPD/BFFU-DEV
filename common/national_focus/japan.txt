@@ -3021,12 +3021,15 @@ focus_tree = {
 	focus = {
 		id = JAP_war_initiative
 		icon = GFX_focus_JAP_war_initiative
-		x = 31
+		x = 34
 		y = 10
 		cost = 0
 		prerequisite = { focus = JAP_Srike_The_West }
 		available = {
-			always = no # completes automatically, see JAP_war_autocomplete_check
+			custom_trigger_tooltip = {
+				tooltip = JAP_initiative_auto_tt
+				always = no
+			}
 		}
 		search_filters = { FOCUS_FILTER_POLITICAL }
 		completion_reward = {
@@ -3038,7 +3041,7 @@ focus_tree = {
 	focus = {
 		id = JAP_war_tide_turns
 		icon = GFX_focus_JAP_war_tide_turns
-		x = 41
+		x = 43
 		y = 10
 		cost = 0
 		prerequisite = { focus = JAP_Srike_The_West }
@@ -3104,56 +3107,165 @@ focus_tree = {
 	}
 
 	focus = {
-		id = JAP_Secured_Autarky
-		icon = GFX_focus_JAP_Secured_Autarky
+		id = JAP_war_malaya_operation
+		icon = GFX_focus_JAP_war_malaya_operation
 		x = 26
-		y = 11
-		cost = 5
+		y = 10
+		cost = 1
+		prerequisite = { focus = JAP_Srike_The_West }
 		available = {
-			335 = { is_controlled_by = JAP } # Java
-			672 = { is_controlled_by = JAP } # Sumatra
-			334 = { is_controlled_by = JAP } # Dutch Borneo
-			1022 = { is_controlled_by = JAP } # Kalimantan
+			custom_trigger_tooltip = {
+				tooltip = JAP_op_malaya_av
+				any_state = { OR = { state = 336 state = 1021 state = 333 } controller = { has_war_with = JAP } }
+			}
 		}
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
 		completion_reward = {
-			custom_effect_tooltip = JAP_eco_spirit_changed_tt
-			add_to_variable = { var = JAP_eco_local_resources_factor value = 0.15 tooltip = JAP_autarky_resources_tt }
-			add_to_variable = { var = JAP_eco_industrial_capacity_factory value = 0.075 tooltip = JAP_autarky_output_tt }
+			custom_effect_tooltip = JAP_op_malaya_tt
+			hidden_effect = {
+				every_state = {
+					limit = {
+						OR = { state = 336 state = 1021 state = 333 }
+						controller = { has_war_with = JAP }
+					}
+					JAP_operation_strike = yes
+				}
+			}
 		}
-		search_filters = { FOCUS_FILTER_POLITICAL }
-		prerequisite = { focus = JAP_war_initiative }
+	}
+
+	focus = {
+		id = JAP_war_philippines_operation
+		icon = GFX_focus_JAP_war_philippines_operation
+		x = 28
+		y = 10
+		cost = 1
+		prerequisite = { focus = JAP_Srike_The_West }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_op_philippines_av
+				any_state = { OR = { state = 327 state = 1075 state = 627 state = 628 state = 638 state = 632 } controller = { has_war_with = JAP } }
+			}
+		}
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		completion_reward = {
+			custom_effect_tooltip = JAP_op_philippines_tt
+			hidden_effect = {
+				every_state = {
+					limit = {
+						OR = { state = 327 state = 1075 state = 627 state = 628 state = 638 state = 632 }
+						controller = { has_war_with = JAP }
+					}
+					JAP_operation_strike = yes
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = JAP_war_indies_operation
+		icon = GFX_focus_JAP_war_indies_operation
+		x = 30
+		y = 10
+		cost = 2
+		prerequisite = { focus = JAP_Srike_The_West }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_op_indies_av
+				any_state = { OR = { state = 335 state = 1051 state = 672 state = 1049 state = 334 state = 673 state = 1056 state = 668 } controller = { has_war_with = JAP } }
+			}
+		}
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		completion_reward = {
+			custom_effect_tooltip = JAP_op_indies_tt
+			hidden_effect = {
+				every_state = {
+					limit = {
+						OR = { state = 335 state = 1051 state = 672 state = 1049 state = 334 state = 673 state = 1056 state = 668 }
+						controller = { has_war_with = JAP }
+					}
+					JAP_operation_strike = yes
+				}
+			}
+		}
 	}
 
 	focus = {
 		id = JAP_war_fall_of_singapore
 		icon = GFX_focus_JAP_war_fall_of_singapore
-		x = 28
+		x = 26
 		y = 11
 		cost = 0
-		prerequisite = { focus = JAP_war_initiative }
+		prerequisite = { focus = JAP_war_malaya_operation }
 		available = {
-			always = no # completes automatically, see JAP_war_autocomplete_check
+			custom_trigger_tooltip = {
+				tooltip = JAP_prize_singapore_av
+				always = no
+			}
 		}
+		ai_will_do = { factor = 1 }
 		search_filters = { FOCUS_FILTER_POLITICAL }
 		completion_reward = {
 			add_political_power = 50
-			army_experience = 20
 			add_war_support = 0.03
+			add_equipment_to_stockpile = { type = infantry_equipment_1 amount = 10000 producer = ENG }
+			add_equipment_to_stockpile = { type = artillery_equipment_1 amount = 500 producer = ENG }
+			add_equipment_to_stockpile = { type = motorized_equipment_1 amount = 1000 producer = ENG }
+			custom_effect_tooltip = JAP_navy_spirit_changed_tt
+			add_to_variable = { var = JAP_navy_repair_speed_factor value = 0.1 tooltip = JAP_prize_repair_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
 		}
 	}
 
 	focus = {
-		id = JAP_war_hawaii_campaign
-		icon = GFX_focus_JAP_war_hawaii_campaign
-		x = 30
+		id = JAP_war_fall_of_philippines
+		icon = GFX_focus_JAP_war_fall_of_philippines
+		x = 28
 		y = 11
-		cost = 8
-		prerequisite = { focus = JAP_war_initiative }
+		cost = 0
+		prerequisite = { focus = JAP_war_philippines_operation }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_prize_philippines_av
+				always = no
+			}
+		}
+		ai_will_do = { factor = 1 }
 		search_filters = { FOCUS_FILTER_POLITICAL }
 		completion_reward = {
-			army_experience = 20
-			navy_experience = 30
-			air_experience = 30
+			army_experience = 50
+			add_war_support = 0.03
+			custom_effect_tooltip = JAP_navy_spirit_changed_tt
+			add_to_variable = { var = JAP_navy_navy_max_range_factor value = 0.1 tooltip = JAP_prize_range_tt }
+			add_to_variable = { var = JAP_navy_convoy_escort_efficiency value = 0.1 tooltip = convoy_escort_efficiency_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
+		}
+	}
+
+	focus = {
+		id = JAP_Secured_Autarky
+		icon = GFX_focus_JAP_Secured_Autarky
+		x = 30
+		y = 11
+		cost = 0
+		prerequisite = { focus = JAP_war_indies_operation }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_prize_indies_av
+				always = no
+			}
+		}
+		ai_will_do = { factor = 1 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			custom_effect_tooltip = JAP_eco_spirit_changed_tt
+			add_to_variable = { var = JAP_eco_local_resources_factor value = 0.15 tooltip = JAP_autarky_resources_tt }
+			add_to_variable = { var = JAP_eco_industrial_capacity_factory value = 0.075 tooltip = JAP_autarky_output_tt }
+			add_to_variable = { var = JAP_eco_fuel_gain_factor value = 0.1 tooltip = JAP_last_fuel_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
 		}
 	}
 
@@ -3162,55 +3274,194 @@ focus_tree = {
 		icon = GFX_focus_JAP_Strike_Darwin
 		x = 32
 		y = 11
-		cost = 5
+		cost = 3
+		prerequisite = { focus = JAP_war_initiative }
 		available = {
-			has_country_flag = JAP_pacific_war_active
-			NOT = { has_idea = JAP_tora_tora_tora_idea } # Tora Tora has run its course
-			523 = { is_controlled_by = JAP } # Papua
+			NOT = { has_idea = JAP_tora_tora_tora_idea }
+			523 = { is_controlled_by = JAP }
+			custom_trigger_tooltip = {
+				tooltip = JAP_op_australia_av
+				any_state = { OR = { state = 520 state = 521 state = 872 state = 517 state = 285 } controller = { has_war_with = JAP } }
+			}
 		}
+		ai_will_do = { factor = 8 }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
 		completion_reward = {
+			custom_effect_tooltip = JAP_op_australia_tt
+			hidden_effect = {
+				every_state = {
+					limit = {
+						OR = { state = 520 state = 521 state = 872 state = 517 state = 285 }
+						controller = { has_war_with = JAP }
+					}
+					JAP_operation_strike = yes
+				}
+			}
 			add_ideas = JAP_operation_an
 		}
-		search_filters = { FOCUS_FILTER_POLITICAL }
+	}
+
+	focus = {
+		id = JAP_war_hawaii_campaign
+		icon = GFX_focus_JAP_war_hawaii_campaign
+		x = 34
+		y = 11
+		cost = 3
 		prerequisite = { focus = JAP_war_initiative }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_op_hawaii_av
+				any_state = { OR = { state = 629 state = 631 } controller = { has_war_with = JAP } }
+			}
+		}
+		ai_will_do = { factor = 8 }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		completion_reward = {
+			custom_effect_tooltip = JAP_op_hawaii_tt
+			hidden_effect = {
+				every_state = {
+					limit = {
+						OR = { state = 629 state = 631 }
+						controller = { has_war_with = JAP }
+					}
+					JAP_operation_strike = yes
+				}
+			}
+			hidden_effect = {
+				629 = {
+					if = {
+						limit = { controller = { has_war_with = JAP } }
+						damage_building = { type = naval_base damage = 5 province = 4180 }
+					}
+				}
+			}
+			navy_experience = 50
+			air_experience = 30
+		}
 	}
 
 	focus = {
 		id = JAP_war_raj_offensive
 		icon = GFX_focus_JAP_war_raj_offensive
-		x = 34
+		x = 36
 		y = 11
-		cost = 8
+		cost = 3
 		prerequisite = { focus = JAP_war_initiative }
-		search_filters = { FOCUS_FILTER_POLITICAL }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_op_raj_rangoon_av
+				995 = { JAP_soa_held_1 = yes }
+			}
+			custom_trigger_tooltip = {
+				tooltip = JAP_op_raj_av
+				any_state = { OR = { state = 990 state = 432 state = 430 state = 431 state = 1061 } controller = { has_war_with = JAP } }
+			}
+		}
+		ai_will_do = { factor = 8 }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
 		completion_reward = {
-			army_experience = 30
-			add_manpower = 25000
+			custom_effect_tooltip = JAP_op_raj_tt
+			hidden_effect = {
+				every_state = {
+					limit = {
+						OR = { state = 990 state = 432 state = 430 state = 431 state = 1061 }
+						controller = { has_war_with = JAP }
+					}
+					JAP_operation_strike = yes
+				}
+			}
+			army_experience = 50
+			RAJ = { add_stability = -0.05 }
 		}
 	}
 
 	focus = {
-		id = JAP_war_fall_of_philippines
-		icon = GFX_focus_JAP_war_fall_of_philippines
-		x = 36
-		y = 11
+		id = JAP_war_fall_of_australia
+		icon = GFX_focus_JAP_war_fall_of_australia
+		x = 32
+		y = 12
 		cost = 0
-		prerequisite = { focus = JAP_war_initiative }
+		prerequisite = { focus = JAP_Strike_Darwin }
 		available = {
-			always = no # completes automatically, see JAP_war_autocomplete_check
+			custom_trigger_tooltip = {
+				tooltip = JAP_prize_australia_av
+				always = no
+			}
 		}
+		ai_will_do = { factor = 1 }
 		search_filters = { FOCUS_FILTER_POLITICAL }
 		completion_reward = {
-			navy_experience = 20
-			air_experience = 20
-			add_war_support = 0.02
+			add_war_support = 0.05
+			custom_effect_tooltip = JAP_army_spirit_changed_tt
+			add_to_variable = { var = JAP_army_army_attack_factor value = 0.05 tooltip = army_attack_factor_tt }
+			add_to_variable = { var = JAP_army_supply_consumption_factor value = -0.05 tooltip = supply_consumption_factor_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
+			ENG = { add_war_support = -0.05 }
+		}
+	}
+
+	focus = {
+		id = JAP_war_fall_of_hawaii
+		icon = GFX_focus_JAP_war_fall_of_hawaii
+		x = 34
+		y = 12
+		cost = 0
+		prerequisite = { focus = JAP_war_hawaii_campaign }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_prize_hawaii_av
+				always = no
+			}
+		}
+		ai_will_do = { factor = 1 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_war_support = 0.05
+			custom_effect_tooltip = JAP_eco_spirit_changed_tt
+			add_to_variable = { var = JAP_eco_industrial_capacity_dockyard value = 0.1 tooltip = industrial_capacity_dockyard_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
+			USA = {
+				add_war_support = -0.10
+				USA_hawaii_lost = yes
+			}
+		}
+	}
+
+	focus = {
+		id = JAP_war_fall_of_delhi
+		icon = GFX_focus_JAP_war_fall_of_delhi
+		x = 36
+		y = 12
+		cost = 0
+		prerequisite = { focus = JAP_war_raj_offensive }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_prize_delhi_av
+				always = no
+			}
+		}
+		ai_will_do = { factor = 1 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_manpower = 250000
+			custom_effect_tooltip = JAP_prize_delhi_tt
+			hidden_effect = {
+				every_state = {
+					limit = { is_core_of = RAJ is_controlled_by = JAP }
+					add_compliance = 15
+				}
+			}
+			custom_effect_tooltip = JAP_eco_spirit_changed_tt
+			add_to_variable = { var = JAP_eco_industrial_capacity_factory value = 0.1 tooltip = industrial_capacity_factory_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
+			ENG = { add_stability = -0.10 }
 		}
 	}
 
 	focus = {
 		id = JAP_war_defence_in_depth
 		icon = GFX_focus_JAP_war_defence_in_depth
-		x = 38
+		x = 40
 		y = 11
 		cost = 4
 		prerequisite = { focus = JAP_war_tide_turns }
@@ -3229,7 +3480,7 @@ focus_tree = {
 	focus = {
 		id = JAP_war_absolute_defence_zone
 		icon = GFX_focus_JAP_war_absolute_defence_zone
-		x = 41
+		x = 43
 		y = 11
 		cost = 4
 		prerequisite = { focus = JAP_war_tide_turns }
@@ -3252,7 +3503,7 @@ focus_tree = {
 	focus = {
 		id = JAP_war_pine_root_oil
 		icon = GFX_focus_JAP_war_pine_root_oil
-		x = 44
+		x = 46
 		y = 11
 		cost = 4
 		prerequisite = { focus = JAP_war_tide_turns }
@@ -3270,7 +3521,7 @@ focus_tree = {
 	focus = {
 		id = JAP_war_island_fortresses
 		icon = GFX_focus_JAP_war_island_fortresses
-		x = 37
+		x = 39
 		y = 12
 		cost = 5
 		prerequisite = { focus = JAP_war_defence_in_depth }
@@ -3304,7 +3555,7 @@ focus_tree = {
 	focus = {
 		id = JAP_war_nakano_saboteurs
 		icon = GFX_focus_JAP_war_nakano_saboteurs
-		x = 39
+		x = 41
 		y = 12
 		cost = 4
 		prerequisite = { focus = JAP_war_defence_in_depth }
@@ -3341,7 +3592,7 @@ focus_tree = {
 	focus = {
 		id = JAP_war_operation_sho_go
 		icon = GFX_focus_JAP_war_operation_sho_go
-		x = 41
+		x = 43
 		y = 12
 		cost = 4
 		prerequisite = { focus = JAP_war_absolute_defence_zone }
@@ -3362,7 +3613,7 @@ focus_tree = {
 	focus = {
 		id = JAP_war_mobilise_homeland
 		icon = GFX_focus_JAP_war_mobilise_homeland
-		x = 43
+		x = 45
 		y = 12
 		cost = 5
 		prerequisite = { focus = JAP_war_pine_root_oil }
@@ -3381,7 +3632,7 @@ focus_tree = {
 	focus = {
 		id = JAP_war_homeland_skies
 		icon = GFX_focus_JAP_war_homeland_skies
-		x = 45
+		x = 47
 		y = 12
 		cost = 5
 		prerequisite = { focus = JAP_war_pine_root_oil }
@@ -3411,7 +3662,7 @@ focus_tree = {
 	focus = {
 		id = JAP_war_special_attack_corps
 		icon = GFX_focus_JAP_war_special_attack_corps
-		x = 40
+		x = 42
 		y = 13
 		cost = 4
 		prerequisite = { focus = JAP_war_operation_sho_go }
@@ -3432,7 +3683,7 @@ focus_tree = {
 	focus = {
 		id = JAP_war_ketsu_go
 		icon = GFX_focus_JAP_war_ketsu_go
-		x = 42
+		x = 44
 		y = 13
 		cost = 4
 		prerequisite = { focus = JAP_war_operation_sho_go }
@@ -3480,7 +3731,7 @@ focus_tree = {
 	focus = {
 		id = JAP_war_hundred_million
 		icon = GFX_focus_JAP_war_hundred_million
-		x = 42
+		x = 44
 		y = 14
 		cost = 0
 		prerequisite = { focus = JAP_war_ketsu_go }
@@ -3547,12 +3798,12 @@ focus_tree = {
 	focus = {
 		id = JAP_war_strike_north
 		icon = GFX_focus_JAP_war_strike_north
-		x = 32
-		y = 12
+		x = 34
+		y = 13
 		cost = 8
-		prerequisite = { focus = JAP_war_hawaii_campaign }
-		prerequisite = { focus = JAP_Strike_Darwin }
-		prerequisite = { focus = JAP_war_raj_offensive }
+		prerequisite = { focus = JAP_war_fall_of_hawaii }
+		prerequisite = { focus = JAP_war_fall_of_australia }
+		prerequisite = { focus = JAP_war_fall_of_delhi }
 		available = {
 			has_war = yes
 			has_country_flag = JAP_nap_with_SOV
