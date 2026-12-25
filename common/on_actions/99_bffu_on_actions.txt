@@ -2342,3 +2342,57 @@ on_actions = {
 		}
 	}
 }
+
+# >>> AST impressed
+on_actions = {
+	# Australia rework: the 'Battle for Australia' branch and its problems open the first time Japan and Australia go to war
+	on_war_relation_added = {
+		effect = {
+			if = {
+				limit = {
+					OR = {
+						AND = { original_tag = AST FROM = { original_tag = JAP } }
+						AND = { original_tag = JAP FROM = { original_tag = AST } }
+					}
+				}
+				if = {
+					limit = { original_tag = AST NOT = { has_country_flag = AST_pacific_war } }
+					country_event = { id = AST.300 }
+				}
+				else_if = {
+					limit = { FROM = { original_tag = AST NOT = { has_country_flag = AST_pacific_war } } }
+					FROM = { country_event = { id = AST.300 } }
+				}
+			}
+			if = {
+				limit = { original_tag = AST }
+				AST_cargo_refresh = yes
+			}
+			# any war ends the peacetime bonuses of the arsenal (the red lines in the focus tooltips)
+			if = {
+				limit = { original_tag = AST has_country_flag = AST_peacetime_bonus }
+				AST_end_peacetime_bonuses = yes
+			}
+		}
+	}
+	on_monthly_AST = {
+		effect = {
+			AST_monthly = yes
+			AST_doa_update = yes
+		}
+	}
+	# Australia rework: The Defence of Australia counts Papua (and Singapore or Batavia if chosen)
+	on_state_control_changed = {
+		effect = {
+			if = {
+				limit = { country_exists = AST FROM.FROM = { OR = { state = 523 state = 979 state = 1021 state = 335 } } }
+				AST = { AST_doa_update = yes }
+			}
+			if = {
+				limit = { tag = AST FROM.FROM = { has_state_flag = AST_territory } }
+				FROM.FROM = { set_compliance = 100 }
+			}
+		}
+	}
+}
+# <<< AST impressed
