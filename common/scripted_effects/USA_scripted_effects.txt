@@ -132,8 +132,8 @@ USA_end_great_depression = {
 USA_ease_depression = {
 	if = {
 		limit = { check_variable = { var = USA_depression_level value = 3.5 compare = greater_than_or_equals } } # Full Crisis -> Severe
-		add_to_variable = { var = USA_we_cg_expected          value = -0.05  tooltip = consumer_goods_expected_value_tt }
-		hidden_effect = { add_to_variable = { var = USA_depression_cg value = -0.05 } }
+		add_to_variable = { var = USA_we_cg_expected          value = -0.02  tooltip = consumer_goods_expected_value_tt }
+		hidden_effect = { add_to_variable = { var = USA_depression_cg value = -0.02 } }
 		add_to_variable = { var = USA_we_resources            value = 0.10   tooltip = local_resources_factor_tt }
 		hidden_effect = { add_to_variable = { var = USA_depression_resources value = 0.10 } }
 		add_to_variable = { var = USA_depression_conscription value = 0.005  tooltip = conscription_tt }
@@ -144,8 +144,8 @@ USA_ease_depression = {
 	}
 	else_if = {
 		limit = { check_variable = { var = USA_depression_level value = 2.5 compare = greater_than_or_equals } } # Severe -> Moderate
-		add_to_variable = { var = USA_we_cg_expected          value = -0.05  tooltip = consumer_goods_expected_value_tt }
-		hidden_effect = { add_to_variable = { var = USA_depression_cg value = -0.05 } }
+		add_to_variable = { var = USA_we_cg_expected          value = -0.03  tooltip = consumer_goods_expected_value_tt }
+		hidden_effect = { add_to_variable = { var = USA_depression_cg value = -0.03 } }
 		add_to_variable = { var = USA_we_resources            value = 0.10   tooltip = local_resources_factor_tt }
 		hidden_effect = { add_to_variable = { var = USA_depression_resources value = 0.10 } }
 		add_to_variable = { var = USA_depression_conscription value = 0.003  tooltip = conscription_tt }
@@ -168,8 +168,15 @@ USA_ease_depression = {
 	}
 	else_if = {
 		limit = { check_variable = { var = USA_depression_level value = 0.5 compare = greater_than_or_equals } } # Mild -> Recovered
-		add_to_variable = { var = USA_we_cg_expected          value = -0.05  tooltip = consumer_goods_expected_value_tt }
-		hidden_effect = { add_to_variable = { var = USA_depression_cg value = -0.05 } }
+		add_to_variable = { var = USA_we_cg_expected          value = -0.10  tooltip = consumer_goods_expected_value_tt }
+		hidden_effect = { add_to_variable = { var = USA_depression_cg value = -0.10 } }
+		hidden_effect = {
+			if = {
+				limit = { check_variable = { USA_depression_cg < 0 } }
+				subtract_from_variable = { var = USA_we_cg_expected value = USA_depression_cg }
+				set_variable = { USA_depression_cg = 0 }
+			}
+		}
 		add_to_variable = { var = USA_we_resources            value = 0.10   tooltip = local_resources_factor_tt }
 		hidden_effect = { add_to_variable = { var = USA_depression_resources value = 0.10 } }
 		add_to_variable = { var = USA_depression_conscription value = 0.003  tooltip = conscription_tt }
@@ -3552,7 +3559,7 @@ USA_war_debt_monthly = {
 	}
 	if = {
 		limit = { has_country_flag = USA_war_debt_called }
-		add_to_temp_variable = { usa_wd_change = -2 }
+		add_to_temp_variable = { usa_wd_change = -1 }
 	}
 	USA_war_debt_change = yes
 }
@@ -3567,11 +3574,11 @@ USA_war_debt_refresh = {
 	set_variable = { USA_wd_cg = USA_war_debt }
 	multiply_variable = { USA_wd_cg = 0.0005 }
 	set_variable = { USA_wd_arms = USA_war_debt }
-	multiply_variable = { USA_wd_arms = -0.008 }
+	multiply_variable = { USA_wd_arms = -0.012 }
 	set_variable = { USA_wd_dock = USA_war_debt }
-	multiply_variable = { USA_wd_dock = -0.006 }
+	multiply_variable = { USA_wd_dock = -0.009 }
 	set_variable = { USA_wd_output = USA_war_debt }
-	multiply_variable = { USA_wd_output = -0.002 }
+	multiply_variable = { USA_wd_output = -0.005 }
 	if = {
 		limit = { has_country_flag = USA_war_debt_called }
 		set_variable = { USA_wd_islands = 0 }
@@ -3767,10 +3774,78 @@ USA_crisis_help = {
 		custom_effect_tooltip = USA_crisis_help_build_tt
 		hidden_effect = { add_to_variable = { USA_crisis_goal = -2 } }
 	}
+	hidden_effect = {
+		if = {
+			limit = { check_variable = { USA_crisis_side < 0 } }
+			add_to_variable = { USA_crisis_used_left = 1 }
+		}
+		else = { add_to_variable = { USA_crisis_used_right = 1 } }
+	}
+}
+
+USA_crisis_count_ready = {
+	set_variable = { USA_crisis_ready_left = 0 }
+	if = { limit = { has_completed_focus = USA_dismantle_the_corrupt_wpa } add_to_variable = { USA_crisis_ready_left = 1 } }
+	if = { limit = { has_completed_focus = USA_rush_the_flood_control_acts } add_to_variable = { USA_crisis_ready_left = 1 } }
+	if = { limit = { has_completed_focus = USA_the_agricultural_recovery_and_land_stewardship_act } add_to_variable = { USA_crisis_ready_left = 1 } }
+	if = { limit = { has_completed_focus = USA_new_cheque_for_a_new_deal } add_to_variable = { USA_crisis_ready_left = 1 } }
+	if = { limit = { has_completed_focus = USA_form_the_alphabet_agencies } add_to_variable = { USA_crisis_ready_left = 1 } }
+	if = { limit = { has_completed_focus = USA_civil_construction_corps } add_to_variable = { USA_crisis_ready_left = 1 } }
+	subtract_from_variable = { USA_crisis_ready_left = USA_crisis_used_left }
+	clamp_variable = { var = USA_crisis_ready_left min = 0 max = 16 }
+	set_variable = { USA_crisis_ready_right = 0 }
+	if = { limit = { has_completed_focus = USA_propose_the_the_responsible_waters_management_act } add_to_variable = { USA_crisis_ready_right = 1 } }
+	if = { limit = { has_completed_focus = USA_the_rise_of_evil } add_to_variable = { USA_crisis_ready_right = 1 } }
+	if = { limit = { has_completed_focus = USA_issue_the_quarentine_speech } add_to_variable = { USA_crisis_ready_right = 1 } }
+	if = { limit = { has_completed_focus = USA_vinsontrammell_act } add_to_variable = { USA_crisis_ready_right = 1 } }
+	if = { limit = { has_completed_focus = USA_push_forward_the_naval_act } add_to_variable = { USA_crisis_ready_right = 1 } }
+	if = { limit = { has_completed_focus = USA_look_towards_jp_morgan } add_to_variable = { USA_crisis_ready_right = 1 } }
+	if = { limit = { has_completed_focus = USA_cancel_deficit_spending } add_to_variable = { USA_crisis_ready_right = 1 } }
+	if = { limit = { has_completed_focus = USA_sell_off_government_control_of_the_tva } add_to_variable = { USA_crisis_ready_right = 1 } }
+	if = { limit = { has_completed_focus = USA_stopthepwasspending } add_to_variable = { USA_crisis_ready_right = 1 } }
+	if = { limit = { has_completed_focus = USA_reconcile_with_domestic_corporations } add_to_variable = { USA_crisis_ready_right = 1 } }
+	subtract_from_variable = { USA_crisis_ready_right = USA_crisis_used_right }
+	clamp_variable = { var = USA_crisis_ready_right min = 0 max = 16 }
+}
+
+USA_crisis_credit = {
+	if = {
+		limit = { NOT = { has_country_flag = USA_crisis_counted } }
+		set_country_flag = USA_crisis_counted
+		USA_crisis_count_ready = yes
+		set_temp_variable = { usa_crisis_credit = USA_crisis_ready_left }
+		if = {
+			limit = { check_variable = { USA_crisis_side > 0 } }
+			set_temp_variable = { usa_crisis_credit = USA_crisis_ready_right }
+		}
+		if = {
+			limit = { check_variable = { USA_crisis_type = 1 } }
+			set_temp_variable = { usa_crisis_room = USA_crisis_goal }
+			subtract_from_temp_variable = { usa_crisis_room = USA_crisis_paid }
+			subtract_from_temp_variable = { usa_crisis_room = 1 }
+			if = {
+				limit = { check_variable = { usa_crisis_credit > usa_crisis_room } }
+				set_temp_variable = { usa_crisis_credit = usa_crisis_room }
+			}
+			clamp_temp_variable = { var = usa_crisis_credit min = 0 max = 16 }
+			add_to_variable = { USA_crisis_paid = usa_crisis_credit }
+		}
+		else = {
+			clamp_temp_variable = { var = usa_crisis_credit min = 0 max = 2 }
+			subtract_from_variable = { USA_crisis_goal = usa_crisis_credit }
+			subtract_from_variable = { USA_crisis_goal = usa_crisis_credit }
+		}
+		if = {
+			limit = { check_variable = { USA_crisis_side < 0 } }
+			add_to_variable = { USA_crisis_used_left = usa_crisis_credit }
+		}
+		else = { add_to_variable = { USA_crisis_used_right = usa_crisis_credit } }
+	}
 }
 
 USA_crisis_end = {
 	clr_country_flag = USA_crisis_active
+	clr_country_flag = USA_crisis_counted
 	set_variable = { USA_crisis_side = 0 }
 	set_variable = { USA_crisis_type = 0 }
 	set_variable = { USA_crisis_paid = 0 }
@@ -3819,6 +3894,21 @@ USA_grow_mil_construction = {
 	add_to_variable = { USA_pb_arms_gained = usa_pb_step }
 	add_to_variable = { USA_we_arms_speed = usa_pb_step }
 	force_update_dynamic_modifier = yes
+}
+
+USA_pb_payout_refresh = {
+	set_variable = { USA_pb_pay_arms = USA_pb_left_months }
+	multiply_variable = { USA_pb_pay_arms = 0.01 }
+	clamp_variable = { var = USA_pb_pay_arms min = 0 max = 0.30 }
+	set_variable = { USA_pb_pay_dock = USA_pb_left_months }
+	multiply_variable = { USA_pb_pay_dock = 0.0075 }
+	clamp_variable = { var = USA_pb_pay_dock min = 0 max = 0.20 }
+	set_variable = { USA_pb_pay_cost = USA_pb_right_months }
+	multiply_variable = { USA_pb_pay_cost = -0.005 }
+	clamp_variable = { var = USA_pb_pay_cost min = -0.15 max = 0 }
+	set_variable = { USA_pb_pay_eff = USA_pb_right_months }
+	multiply_variable = { USA_pb_pay_eff = 0.005 }
+	clamp_variable = { var = USA_pb_pay_eff min = 0 max = 0.15 }
 }
 
 USA_grow_cheap_civs = {
