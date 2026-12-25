@@ -4431,17 +4431,6 @@ AST_marketing_boards_cat = {
 		}
 		ai_will_do = { factor = 0 }
 	}
-	AST_mb_ship_gold = {
-		icon = GFX_decision_category_GER_seize_gold_reserves
-		available = { controls_state = 871 custom_trigger_tooltip = { tooltip = AST_mb_need_pounds_10_tt NOT = { check_variable = { AST_export_receipts < 10 } } } }
-		cost = 0
-		days_re_enable = 90
-		complete_effect = {
-			add_to_variable = { AST_export_receipts = -10 tooltip = AST_receipts_tt }
-			add_to_variable = { AST_dollars = 6 tooltip = AST_dollars_tt }
-		}
-		ai_will_do = { factor = 0 }
-	}
 	AST_mb_japan_embargo = {
 		icon = GFX_decision_cat_naval_blockade
 		visible = { date > 1937.7.1 NOT = { has_country_flag = AST_mb_japan_embargo } country_exists = JAP NOT = { has_war_with = JAP } }
@@ -4461,9 +4450,9 @@ AST_marketing_boards_cat = {
 		icon = GFX_decision_USA_cnc_money
 		visible = { has_completed_focus = AST_sound_finance NOT = { has_country_flag = AST_mb_loan } }
 		available = { country_exists = ENG NOT = { has_war_with = ENG } }
-		cost = 10
+		cost = 0
 		complete_effect = {
-			add_to_variable = { AST_export_receipts = 60 tooltip = AST_receipts_tt }
+			add_political_power = 100
 			set_country_flag = AST_mb_loan
 			custom_effect_tooltip = AST_mb_loan_terms_tt
 			custom_effect_tooltip = AST_modify_pe_tt
@@ -4475,10 +4464,8 @@ AST_marketing_boards_cat = {
 	AST_mb_repay_loan = {
 		icon = GFX_decision_USA_cnc_money
 		visible = { has_completed_focus = AST_sound_finance has_country_flag = AST_mb_loan }
-		available = { custom_trigger_tooltip = { tooltip = AST_mb_need_pounds_75_tt NOT = { check_variable = { AST_export_receipts < 75 } } } }
-		cost = 0
+		cost = 125
 		complete_effect = {
-			add_to_variable = { AST_export_receipts = -75 tooltip = AST_receipts_tt }
 			clr_country_flag = AST_mb_loan
 			custom_effect_tooltip = AST_modify_pe_tt
 			add_to_variable = { AST_pe_pp = 0.05 tooltip = AST_dmtt_pe_pp_g }
@@ -4489,18 +4476,12 @@ AST_marketing_boards_cat = {
 	AST_mb_civilian_plant = {
 		icon = GFX_decision_generic_factory
 		visible = { NOT = { has_completed_focus = AST_arsenal_of_the_south } check_variable = { AST_mb_n_civ < 4 } }
-		available = { has_completed_focus = AST_national_development_programme custom_trigger_tooltip = { tooltip = AST_mb_need_pounds_AST_mb_p_civ_tt NOT = { check_variable = { AST_export_receipts < AST_mb_p_civ } } }  }
-		cost = 50
+		available = { has_completed_focus = AST_national_development_programme  }
+		cost = var:AST_mb_p_civ
 		days_remove = 90
 		days_re_enable = 30
 		complete_effect = {
-			custom_effect_tooltip = AST_mb_cost_civ_tt
 			custom_effect_tooltip = AST_mb_rise_civ_tt
-			hidden_effect = {
-				subtract_from_variable = { AST_export_receipts = AST_mb_p_civ }
-				add_to_variable = { AST_mb_p_civ = 15 }
-				add_to_variable = { AST_mb_n_civ = 1 }
-			}
 		}
 		remove_effect = {
 			random_owned_controlled_state = {
@@ -4509,24 +4490,22 @@ AST_marketing_boards_cat = {
 				add_extra_state_shared_building_slots = 1
 				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
 			}
+			hidden_effect = {
+				add_to_variable = { AST_mb_p_civ = 15 }
+				add_to_variable = { AST_mb_n_civ = 1 }
+			}
 		}
 		ai_will_do = { factor = 2 }
 	}
 	AST_mb_munitions_plant = {
 		icon = GFX_decision_generic_industry
 		visible = { check_variable = { AST_mb_n_mil < 4 } }
-		available = { OR = { has_completed_focus = AST_arsenal_of_the_south has_completed_focus = AST_three_year_defence_programme } custom_trigger_tooltip = { tooltip = AST_mb_need_pounds_AST_mb_p_mil_tt NOT = { check_variable = { AST_export_receipts < AST_mb_p_mil } } } country_exists = ENG NOT = { has_war_with = ENG } }
-		cost = 50
+		available = { OR = { has_completed_focus = AST_arsenal_of_the_south has_completed_focus = AST_three_year_defence_programme } country_exists = ENG NOT = { has_war_with = ENG } }
+		cost = var:AST_mb_p_mil
 		days_remove = 90
 		days_re_enable = 30
 		complete_effect = {
-			custom_effect_tooltip = AST_mb_cost_mil_tt
 			custom_effect_tooltip = AST_mb_rise_mil_tt
-			hidden_effect = {
-				subtract_from_variable = { AST_export_receipts = AST_mb_p_mil }
-				add_to_variable = { AST_mb_p_mil = 15 }
-				add_to_variable = { AST_mb_n_mil = 1 }
-			}
 		}
 		remove_effect = {
 			random_owned_controlled_state = {
@@ -4535,107 +4514,98 @@ AST_marketing_boards_cat = {
 				add_extra_state_shared_building_slots = 1
 				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
 			}
+			hidden_effect = {
+				add_to_variable = { AST_mb_p_mil = 15 }
+				add_to_variable = { AST_mb_n_mil = 1 }
+			}
 		}
 		ai_will_do = { factor = 2 }
 	}
 	AST_mb_construction_machinery = {
 		icon = GFX_decision_generic_merge_plant_tank
 		visible = { NOT = { has_completed_focus = AST_arsenal_of_the_south } check_variable = { AST_mb_n_cranes < 3 } }
-		available = { has_completed_focus = AST_national_development_programme custom_trigger_tooltip = { tooltip = AST_mb_need_dollars_AST_mb_p_cranes_tt NOT = { check_variable = { AST_dollars < AST_mb_p_cranes } } }  }
-		cost = 25
+		available = { has_completed_focus = AST_national_development_programme  }
+		cost = var:AST_mb_p_cranes
 		days_remove = 60
 		days_re_enable = 30
 		complete_effect = {
-			custom_effect_tooltip = AST_mb_cost_cranes_tt
 			custom_effect_tooltip = AST_mb_rise_cranes_tt
-			hidden_effect = {
-				subtract_from_variable = { AST_dollars = AST_mb_p_cranes }
-				add_to_variable = { AST_mb_p_cranes = 4 }
-				add_to_variable = { AST_mb_n_cranes = 1 }
-			}
 		}
 		remove_effect = {
 			custom_effect_tooltip = AST_modify_pe_tt
 			add_to_variable = { AST_pe_civ_speed = 0.05 tooltip = AST_dmtt_pe_civ_speed_g }
 			add_to_variable = { AST_pe_build = 0.02 tooltip = AST_dmtt_pe_build_g }
+			hidden_effect = {
+				add_to_variable = { AST_mb_p_cranes = 10 }
+				add_to_variable = { AST_mb_n_cranes = 1 }
+			}
 		}
 		ai_will_do = { factor = 1 }
 	}
 	AST_mb_earthmoving_equipment = {
 		icon = GFX_decision_generic_civil_support
 		visible = { NOT = { has_completed_focus = AST_arsenal_of_the_south } check_variable = { AST_mb_n_earth < 2 } }
-		available = { has_completed_focus = AST_national_development_programme custom_trigger_tooltip = { tooltip = AST_mb_need_dollars_AST_mb_p_earth_tt NOT = { check_variable = { AST_dollars < AST_mb_p_earth } } }  }
-		cost = 20
+		available = { has_completed_focus = AST_national_development_programme  }
+		cost = var:AST_mb_p_earth
 		days_remove = 45
 		days_re_enable = 30
 		complete_effect = {
-			custom_effect_tooltip = AST_mb_cost_earth_tt
 			custom_effect_tooltip = AST_mb_rise_earth_tt
-			hidden_effect = {
-				subtract_from_variable = { AST_dollars = AST_mb_p_earth }
-				add_to_variable = { AST_mb_p_earth = 4 }
-				add_to_variable = { AST_mb_n_earth = 1 }
-			}
 		}
 		remove_effect = {
 			custom_effect_tooltip = AST_modify_pe_tt
 			add_to_variable = { AST_pe_build = 0.05 tooltip = AST_dmtt_pe_build_g }
+			hidden_effect = {
+				add_to_variable = { AST_mb_p_earth = 10 }
+				add_to_variable = { AST_mb_n_earth = 1 }
+			}
 		}
 		ai_will_do = { factor = 1 }
 	}
 	AST_mb_machine_tools = {
 		icon = GFX_decision_generic_factory
 		visible = { NOT = { has_completed_focus = AST_national_development_programme } check_variable = { AST_mb_n_tools < 2 } }
-		available = { has_completed_focus = AST_arsenal_of_the_south custom_trigger_tooltip = { tooltip = AST_mb_need_dollars_AST_mb_p_tools_tt NOT = { check_variable = { AST_dollars < AST_mb_p_tools } } }  }
-		cost = 25
+		available = { has_completed_focus = AST_arsenal_of_the_south  }
+		cost = var:AST_mb_p_tools
 		days_remove = 60
 		days_re_enable = 30
 		complete_effect = {
-			custom_effect_tooltip = AST_mb_cost_tools_tt
 			custom_effect_tooltip = AST_mb_rise_tools_tt
-			hidden_effect = {
-				subtract_from_variable = { AST_dollars = AST_mb_p_tools }
-				add_to_variable = { AST_mb_p_tools = 10 }
-				add_to_variable = { AST_mb_n_tools = 1 }
-			}
 		}
 		remove_effect = {
 			custom_effect_tooltip = AST_modify_pe_tt
 			add_to_variable = { AST_pe_eff_gain = 0.1 tooltip = AST_dmtt_pe_eff_gain_g }
+			hidden_effect = {
+				add_to_variable = { AST_mb_p_tools = 20 }
+				add_to_variable = { AST_mb_n_tools = 1 }
+			}
 		}
 		ai_will_do = { factor = 2 }
 	}
 	AST_mb_overseas_scholarships = {
 		icon = GFX_decision_generic_research
 		visible = { has_completed_focus = AST_csir_expansion check_variable = { AST_mb_n_school < 2 } }
-		available = { custom_trigger_tooltip = { tooltip = AST_mb_need_pounds_AST_mb_p_school_tt NOT = { check_variable = { AST_export_receipts < AST_mb_p_school } } }  }
-		cost = 30
+		cost = var:AST_mb_p_school
 		days_remove = 90
 		days_re_enable = 30
 		complete_effect = {
-			custom_effect_tooltip = AST_mb_cost_school_tt
 			custom_effect_tooltip = AST_mb_rise_school_tt
-			hidden_effect = {
-				subtract_from_variable = { AST_export_receipts = AST_mb_p_school }
-				add_to_variable = { AST_mb_p_school = 10 }
-				add_to_variable = { AST_mb_n_school = 1 }
-			}
 		}
 		remove_effect = {
 			custom_effect_tooltip = AST_modify_pe_tt
 			add_to_variable = { AST_pe_research = 0.1 tooltip = AST_dmtt_pe_research_g }
+			hidden_effect = {
+				add_to_variable = { AST_mb_p_school = 25 }
+				add_to_variable = { AST_mb_n_school = 1 }
+			}
 		}
 		ai_will_do = { factor = 1 }
 	}
 	AST_mb_consumer_imports = {
 		icon = GFX_decision_generic_civil_support
 		visible = { has_completed_focus = AST_national_insurance_bill NOT = { has_country_flag = AST_mb_cg_imports } }
-		available = { custom_trigger_tooltip = { tooltip = AST_mb_need_pounds_40_tt NOT = { check_variable = { AST_export_receipts < 40 } } } }
-		cost = 30
+		cost = 40
 		days_remove = 30
-		complete_effect = {
-			add_to_variable = { AST_export_receipts = -40 tooltip = AST_receipts_tt }
-		}
 		remove_effect = {
 			set_country_flag = AST_mb_cg_imports
 			custom_effect_tooltip = AST_mb_for_180_tt
@@ -4649,23 +4619,20 @@ AST_marketing_boards_cat = {
 	AST_mb_shipping_charter = {
 		icon = GFX_decision_generic_naval
 		visible = { has_completed_focus = AST_the_navy_board check_variable = { AST_mb_n_charter < 2 } }
-		available = { custom_trigger_tooltip = { tooltip = AST_mb_need_pounds_AST_mb_p_charter_tt NOT = { check_variable = { AST_export_receipts < AST_mb_p_charter } } }  }
-		cost = 20
+		cost = var:AST_mb_p_charter
 		days_remove = 45
 		days_re_enable = 30
 		complete_effect = {
-			custom_effect_tooltip = AST_mb_cost_charter_tt
 			custom_effect_tooltip = AST_mb_rise_charter_tt
-			hidden_effect = {
-				subtract_from_variable = { AST_export_receipts = AST_mb_p_charter }
-				add_to_variable = { AST_mb_p_charter = 20 }
-				add_to_variable = { AST_mb_n_charter = 1 }
-			}
 		}
 		remove_effect = {
 			add_to_variable = { AST_cg_total = 1 tooltip = AST_cargo_cap_tt }
 			hidden_effect = { AST_cargo_refresh = yes }
 			add_equipment_to_stockpile = { type = convoy_1 amount = 15 producer = AST }
+			hidden_effect = {
+				add_to_variable = { AST_mb_p_charter = 15 }
+				add_to_variable = { AST_mb_n_charter = 1 }
+			}
 		}
 		ai_will_do = { factor = 2 }
 	}
@@ -4673,12 +4640,8 @@ AST_marketing_boards_cat = {
 		icon = GFX_decision_oil
 		days_re_enable = 90
 		visible = { has_completed_focus = AST_glen_davis_oil_shale country_exists = HOL NOT = { has_war_with = HOL } }
-		available = { custom_trigger_tooltip = { tooltip = AST_mb_need_pounds_20_tt NOT = { check_variable = { AST_export_receipts < 20 } } } }
-		cost = 15
+		cost = 25
 		days_remove = 30
-		complete_effect = {
-			add_to_variable = { AST_export_receipts = -20 tooltip = AST_receipts_tt }
-		}
 		remove_effect = {
 			add_fuel = 10000
 		}
@@ -4688,12 +4651,9 @@ AST_marketing_boards_cat = {
 		icon = GFX_decision_generic_army_support
 		days_re_enable = 120
 		visible = { NOT = { has_completed_focus = AST_national_development_programme } country_exists = ENG NOT = { has_war_with = ENG } }
-		available = { has_completed_focus = AST_arsenal_of_the_south custom_trigger_tooltip = { tooltip = AST_mb_need_pounds_20_tt NOT = { check_variable = { AST_export_receipts < 20 } } } }
-		cost = 20
+		available = { has_completed_focus = AST_arsenal_of_the_south }
+		cost = 30
 		days_remove = 60
-		complete_effect = {
-			add_to_variable = { AST_export_receipts = -20 tooltip = AST_receipts_tt }
-		}
 		remove_effect = {
 			add_equipment_to_stockpile = { type = infantry_equipment amount = 1000 producer = ENG }
 		}
@@ -4703,12 +4663,8 @@ AST_marketing_boards_cat = {
 		visible = { has_completed_focus = AST_an_australian_car }
 		icon = GFX_decision_generic_merge_plant_tank
 		days_re_enable = 120
-		available = { custom_trigger_tooltip = { tooltip = AST_mb_need_dollars_10_tt NOT = { check_variable = { AST_dollars < 10 } } } }
-		cost = 20
+		cost = 30
 		days_remove = 60
-		complete_effect = {
-			add_to_variable = { AST_dollars = -10 tooltip = AST_dollars_tt }
-		}
 		remove_effect = {
 			add_equipment_to_stockpile = { type = motorized_equipment_1 amount = 250 producer = USA }
 		}
@@ -4717,12 +4673,8 @@ AST_marketing_boards_cat = {
 	AST_mb_lockheed_hudsons = {
 		icon = GFX_decision_generic_air
 		visible = { has_completed_focus = AST_air_power_first NOT = { has_country_flag = AST_mb_hudsons_bought } }
-		available = { custom_trigger_tooltip = { tooltip = AST_mb_need_dollars_18_tt NOT = { check_variable = { AST_dollars < 18 } } } }
-		cost = 35
+		cost = 50
 		days_remove = 90
-		complete_effect = {
-			add_to_variable = { AST_dollars = -18 tooltip = AST_dollars_tt }
-		}
 		remove_effect = {
 			set_country_flag = AST_mb_hudsons_bought
 			add_tech_bonus = { name = AST_mb_lockheed_hudsons bonus = 0.75 uses = 1 category = naval_bomber }
@@ -4735,12 +4687,8 @@ AST_marketing_boards_cat = {
 	AST_mb_british_destroyers = {
 		icon = GFX_decision_generic_naval
 		visible = { has_completed_focus = AST_destroyer_command NOT = { has_country_flag = AST_mb_destroyers_bought } }
-		available = { custom_trigger_tooltip = { tooltip = AST_mb_need_pounds_50_tt NOT = { check_variable = { AST_export_receipts < 50 } } } }
-		cost = 50
+		cost = 60
 		days_remove = 90
-		complete_effect = {
-			add_to_variable = { AST_export_receipts = -50 tooltip = AST_receipts_tt }
-		}
 		remove_effect = {
 			set_country_flag = AST_mb_destroyers_bought
 			add_tech_bonus = { name = AST_mb_british_destroyers bonus = 0.75 uses = 1 category = dd_tech }
@@ -4754,15 +4702,10 @@ AST_marketing_boards_cat = {
 		visible = { has_completed_focus = AST_faddens_budget }
 		icon = GFX_decision_generic_political_address
 		days_re_enable = 90
-		available = { custom_trigger_tooltip = { tooltip = AST_mb_need_pounds_20_tt NOT = { check_variable = { AST_export_receipts < 20 } } } }
-		cost = 15
+		cost = 40
 		days_remove = 30
-		complete_effect = {
-			add_to_variable = { AST_export_receipts = -20 tooltip = AST_receipts_tt }
-		}
 		remove_effect = {
-			add_political_power = 60
-			add_stability = 0.02
+			add_stability = 0.03
 		}
 		ai_will_do = { factor = 1 }
 	}
@@ -4770,12 +4713,8 @@ AST_marketing_boards_cat = {
 		icon = GFX_decision_USA_cnc_money
 		days_re_enable = 90
 		visible = { has_completed_focus = AST_defence_loans has_war = yes check_variable = { AST_mb_loans_bought < 3 } }
-		available = { custom_trigger_tooltip = { tooltip = AST_mb_need_pounds_35_tt NOT = { check_variable = { AST_export_receipts < 35 } } } }
-		cost = 25
+		cost = 40
 		days_remove = 60
-		complete_effect = {
-			add_to_variable = { AST_export_receipts = -35 tooltip = AST_receipts_tt }
-		}
 		remove_effect = {
 			add_to_variable = { AST_mb_loans_bought = 1 }
 			custom_effect_tooltip = AST_modify_pe_tt
