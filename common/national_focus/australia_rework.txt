@@ -19,13 +19,1766 @@ focus_tree = {
 	# hand edits will be overwritten the next time it runs.
 
 	###########################################################
+	# THE WAR WITH JAPAN (the forward defence, the home front and three campaigns, laid out west to east)
+	###########################################################
+
+	focus = {
+		id = AST_forward_defence
+		icon = GFX_goal_SAF_the_coastal_garrison_scheme
+		x = 2
+		y = 0
+		cost = 5
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		available = {
+			NOT = { has_war_with = JAP }
+		}
+		cancel_if_invalid = no
+		continue_if_invalid = yes
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_doa_explained_tt
+			army_experience = 25
+		}
+	}
+
+	focus = {
+		id = AST_the_singapore_naval_base
+		icon = GFX_AST_singapore
+		x = -2
+		y = 1
+		relative_position_id = AST_forward_defence
+		cost = 5
+		prerequisite = { focus = AST_forward_defence }
+		mutually_exclusive = { focus = AST_an_understanding_with_batavia focus = AST_fortress_port_moresby }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		available = {
+			NOT = { has_war_with = JAP }
+			custom_trigger_tooltip = {
+				tooltip = AST_free_1021_tt
+				NOT = { 1021 = { controller = { NOT = { tag = ROOT } NOT = { is_in_faction_with = ROOT } OR = { has_war_with = ROOT original_tag = JAP is_in_faction_with = JAP } } } }
+			}
+		}
+		cancel_if_invalid = no
+		continue_if_invalid = yes
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_doa_singapore_tt
+			custom_effect_tooltip = AST_doa_singapore_pays_tt
+			hidden_effect = {
+				set_country_flag = AST_doa_singapore
+				set_variable = { AST_doa_w_papua = 1.5 }
+				set_variable = { AST_doa_w_singapore = 1.5 }
+				AST_doa_update = yes
+			}
+		}
+	}
+
+	focus = {
+		id = AST_the_king_george_dock
+		icon = GFX_r56_goal_generic_naval_base
+		x = 0
+		y = 1
+		relative_position_id = AST_the_singapore_naval_base
+		cost = 5
+		prerequisite = { focus = AST_the_singapore_naval_base }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = AST_free_1021_tt
+				NOT = { 1021 = { controller = { NOT = { tag = ROOT } NOT = { is_in_faction_with = ROOT } OR = { has_war_with = ROOT original_tag = JAP is_in_faction_with = JAP } } } }
+			}
+		}
+		cancel_if_invalid = no
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_doa_singapore_more_tt
+			hidden_effect = {
+				set_country_flag = AST_doa_singapore_2
+				AST_doa_update = yes
+			}
+			1021 = {
+				add_building_construction = { type = anti_air_building level = 3 instant_build = yes }
+			}
+			1021 = {
+				add_building_construction = { type = coastal_bunker level = 2 province = { all_provinces = yes limit_to_naval_base = yes } instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = AST_eighth_division_to_malaya
+		icon = GFX_focus_generic_singapore_2
+		x = 0
+		y = 1
+		relative_position_id = AST_the_king_george_dock
+		cost = 5
+		prerequisite = { focus = AST_the_king_george_dock }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = AST_free_336_tt
+				NOT = { 336 = { controller = { NOT = { tag = ROOT } NOT = { is_in_faction_with = ROOT } OR = { has_war_with = ROOT original_tag = JAP is_in_faction_with = JAP } } } }
+			}
+		}
+		cancel_if_invalid = no
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_eighth_division_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_template = "AIF Division" } }
+					division_template = {
+						name = "AIF Division"
+						regiments = {
+							infantry = { x = 0 y = 0 }
+							infantry = { x = 0 y = 1 }
+							infantry = { x = 0 y = 2 }
+							infantry = { x = 0 y = 3 }
+							infantry = { x = 1 y = 0 }
+							infantry = { x = 1 y = 1 }
+							infantry = { x = 1 y = 2 }
+							infantry = { x = 1 y = 3 }
+							infantry = { x = 2 y = 0 }
+							infantry = { x = 2 y = 1 }
+							infantry = { x = 2 y = 2 }
+							artillery_brigade = { x = 3 y = 0 }
+							artillery_brigade = { x = 3 y = 1 }
+							artillery_brigade = { x = 3 y = 2 }
+							artillery_brigade = { x = 3 y = 3 }
+							artillery_brigade = { x = 4 y = 0 }
+							artillery_brigade = { x = 4 y = 1 }
+							artillery_brigade = { x = 4 y = 2 }
+							artillery_brigade = { x = 4 y = 3 }
+						}
+						support = {
+							engineer = { x = 0 y = 0 }
+							logistics_company = { x = 0 y = 1 }
+							field_hospital = { x = 0 y = 2 }
+							maintenance_company = { x = 0 y = 3 }
+							signal_company = { x = 0 y = 4 }
+						}
+					}
+				}
+				random_owned_controlled_state = {
+					prioritize = { 522 520 }
+					limit = { is_core_of = ROOT }
+					create_unit = {
+						division = "name = \"8th Australian Division\" division_template = \"AIF Division\" start_experience_factor = 0.4 start_equipment_factor = 1"
+						owner = ROOT
+					}
+				}
+			}
+			336 = {
+				add_building_construction = { type = bunker level = 2 province = { all_provinces = yes limit_to_victory_point > 0 } instant_build = yes }
+			}
+			AST_frank_berryman = {
+				add_skill_level = 1
+				add_defense = 1
+			}
+		}
+	}
+
+	focus = {
+		id = AST_an_understanding_with_batavia
+		icon = GFX_focus_hol_continue_the_war_in_batavia
+		x = 0
+		y = 1
+		relative_position_id = AST_forward_defence
+		cost = 5
+		prerequisite = { focus = AST_forward_defence }
+		mutually_exclusive = { focus = AST_the_singapore_naval_base focus = AST_fortress_port_moresby }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		available = {
+			NOT = { has_war_with = JAP }
+			custom_trigger_tooltip = {
+				tooltip = AST_free_335_tt
+				NOT = { 335 = { controller = { NOT = { tag = ROOT } NOT = { is_in_faction_with = ROOT } OR = { has_war_with = ROOT original_tag = JAP is_in_faction_with = JAP } } } }
+			}
+		}
+		cancel_if_invalid = no
+		continue_if_invalid = yes
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_doa_batavia_tt
+			custom_effect_tooltip = AST_doa_batavia_pays_tt
+			hidden_effect = {
+				set_country_flag = AST_doa_batavia
+				set_variable = { AST_doa_w_papua = 1.5 }
+				set_variable = { AST_doa_w_batavia = 1.5 }
+				AST_doa_update = yes
+			}
+		}
+	}
+
+	focus = {
+		id = AST_the_shell_contracts
+		icon = GFX_focus_generic_stockpile_fuel
+		x = 0
+		y = 1
+		relative_position_id = AST_an_understanding_with_batavia
+		cost = 5
+		prerequisite = { focus = AST_an_understanding_with_batavia }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = AST_free_335_tt
+				NOT = { 335 = { controller = { NOT = { tag = ROOT } NOT = { is_in_faction_with = ROOT } OR = { has_war_with = ROOT original_tag = JAP is_in_faction_with = JAP } } } }
+			}
+		}
+		cancel_if_invalid = no
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_doa_batavia_more_tt
+			hidden_effect = {
+				set_country_flag = AST_doa_batavia_2
+				AST_doa_update = yes
+			}
+			520 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = fuel_silo level = 2 instant_build = yes }
+			}
+			522 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = fuel_silo level = 2 instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = AST_the_bird_forces
+		icon = GFX_focus_INS_dutch_east_indies
+		x = 0
+		y = 1
+		relative_position_id = AST_the_shell_contracts
+		cost = 5
+		prerequisite = { focus = AST_the_shell_contracts }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = AST_free_335_tt
+				NOT = { 335 = { controller = { NOT = { tag = ROOT } NOT = { is_in_faction_with = ROOT } OR = { has_war_with = ROOT original_tag = JAP is_in_faction_with = JAP } } } }
+			}
+		}
+		cancel_if_invalid = no
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_bird_forces_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_template = "AIF Division" } }
+					division_template = {
+						name = "AIF Division"
+						regiments = {
+							infantry = { x = 0 y = 0 }
+							infantry = { x = 0 y = 1 }
+							infantry = { x = 0 y = 2 }
+							infantry = { x = 0 y = 3 }
+							infantry = { x = 1 y = 0 }
+							infantry = { x = 1 y = 1 }
+							infantry = { x = 1 y = 2 }
+							infantry = { x = 1 y = 3 }
+							infantry = { x = 2 y = 0 }
+							infantry = { x = 2 y = 1 }
+							infantry = { x = 2 y = 2 }
+							artillery_brigade = { x = 3 y = 0 }
+							artillery_brigade = { x = 3 y = 1 }
+							artillery_brigade = { x = 3 y = 2 }
+							artillery_brigade = { x = 3 y = 3 }
+							artillery_brigade = { x = 4 y = 0 }
+							artillery_brigade = { x = 4 y = 1 }
+							artillery_brigade = { x = 4 y = 2 }
+							artillery_brigade = { x = 4 y = 3 }
+						}
+						support = {
+							engineer = { x = 0 y = 0 }
+							logistics_company = { x = 0 y = 1 }
+							field_hospital = { x = 0 y = 2 }
+							maintenance_company = { x = 0 y = 3 }
+							signal_company = { x = 0 y = 4 }
+						}
+					}
+				}
+				random_owned_controlled_state = {
+					prioritize = { 520 522 }
+					limit = { is_core_of = ROOT }
+					create_unit = {
+						division = "name = \"Java Force\" division_template = \"AIF Division\" start_experience_factor = 0.4 start_equipment_factor = 1"
+						owner = ROOT
+					}
+				}
+			}
+			335 = {
+				add_building_construction = { type = bunker level = 2 province = { all_provinces = yes limit_to_victory_point > 0 } instant_build = yes }
+			}
+			335 = {
+				add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
+			}
+			AST_arthur_allen = {
+				add_skill_level = 1
+				add_defense = 1
+			}
+		}
+	}
+
+	focus = {
+		id = AST_fortress_port_moresby
+		icon = GFX_USA_battle_for_papua
+		x = 2
+		y = 1
+		relative_position_id = AST_forward_defence
+		cost = 5
+		prerequisite = { focus = AST_forward_defence }
+		mutually_exclusive = { focus = AST_the_singapore_naval_base focus = AST_an_understanding_with_batavia }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		available = {
+			NOT = { has_war_with = JAP }
+			custom_trigger_tooltip = {
+				tooltip = AST_free_523_tt
+				NOT = { 523 = { controller = { NOT = { tag = ROOT } NOT = { is_in_faction_with = ROOT } OR = { has_war_with = ROOT original_tag = JAP is_in_faction_with = JAP } } } }
+			}
+		}
+		cancel_if_invalid = no
+		continue_if_invalid = yes
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_doa_fortress_tt
+			custom_effect_tooltip = AST_doa_fortress_pays_tt
+			hidden_effect = {
+				set_country_flag = AST_doa_fortress
+				set_variable = { AST_doa_w_papua = 2 }
+				AST_doa_update = yes
+			}
+			523 = {
+				add_building_construction = { type = bunker level = 2 province = { all_provinces = yes limit_to_victory_point > 0 } instant_build = yes }
+			}
+			523 = {
+				add_building_construction = { type = coastal_bunker level = 1 province = { all_provinces = yes limit_to_naval_base = yes } instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = AST_airstrips_in_the_kunai
+		icon = GFX_focus_generic_air_bases
+		x = 0
+		y = 1
+		relative_position_id = AST_fortress_port_moresby
+		cost = 5
+		prerequisite = { focus = AST_fortress_port_moresby }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = AST_free_523_979_tt
+				NOT = { 523 = { controller = { NOT = { tag = ROOT } NOT = { is_in_faction_with = ROOT } OR = { has_war_with = ROOT original_tag = JAP is_in_faction_with = JAP } } } }
+				NOT = { 979 = { controller = { NOT = { tag = ROOT } NOT = { is_in_faction_with = ROOT } OR = { has_war_with = ROOT original_tag = JAP is_in_faction_with = JAP } } } }
+			}
+		}
+		cancel_if_invalid = no
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_doa_fortress_more_tt
+			hidden_effect = {
+				set_country_flag = AST_doa_fortress_2
+				AST_doa_update = yes
+			}
+			523 = {
+				add_building_construction = { type = air_base level = 2 instant_build = yes }
+			}
+			523 = {
+				add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
+			}
+			979 = {
+				add_building_construction = { type = air_base level = 3 instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = AST_new_guinea_volunteer_rifles
+		icon = GFX_AST_secure_papua
+		x = 0
+		y = 1
+		relative_position_id = AST_airstrips_in_the_kunai
+		cost = 5
+		prerequisite = { focus = AST_airstrips_in_the_kunai }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = AST_free_523_tt
+				NOT = { 523 = { controller = { NOT = { tag = ROOT } NOT = { is_in_faction_with = ROOT } OR = { has_war_with = ROOT original_tag = JAP is_in_faction_with = JAP } } } }
+			}
+		}
+		cancel_if_invalid = no
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_new_guinea_force_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_template = "AIF Division" } }
+					division_template = {
+						name = "AIF Division"
+						regiments = {
+							infantry = { x = 0 y = 0 }
+							infantry = { x = 0 y = 1 }
+							infantry = { x = 0 y = 2 }
+							infantry = { x = 0 y = 3 }
+							infantry = { x = 1 y = 0 }
+							infantry = { x = 1 y = 1 }
+							infantry = { x = 1 y = 2 }
+							infantry = { x = 1 y = 3 }
+							infantry = { x = 2 y = 0 }
+							infantry = { x = 2 y = 1 }
+							infantry = { x = 2 y = 2 }
+							artillery_brigade = { x = 3 y = 0 }
+							artillery_brigade = { x = 3 y = 1 }
+							artillery_brigade = { x = 3 y = 2 }
+							artillery_brigade = { x = 3 y = 3 }
+							artillery_brigade = { x = 4 y = 0 }
+							artillery_brigade = { x = 4 y = 1 }
+							artillery_brigade = { x = 4 y = 2 }
+							artillery_brigade = { x = 4 y = 3 }
+						}
+						support = {
+							engineer = { x = 0 y = 0 }
+							logistics_company = { x = 0 y = 1 }
+							field_hospital = { x = 0 y = 2 }
+							maintenance_company = { x = 0 y = 3 }
+							signal_company = { x = 0 y = 4 }
+						}
+					}
+				}
+				random_owned_controlled_state = {
+					prioritize = { 872 521 }
+					limit = { is_core_of = ROOT }
+					create_unit = {
+						division = "name = \"New Guinea Force\" division_template = \"AIF Division\" start_experience_factor = 0.4 start_equipment_factor = 1"
+						owner = ROOT
+					}
+				}
+			}
+			523 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+			AST_edmund_herring = {
+				add_skill_level = 1
+				add_defense = 1
+			}
+		}
+	}
+
+	focus = {
+		id = AST_the_battle_for_australia
+		icon = GFX_focus_AST_war_japan
+		x = 10
+		y = 0
+		cost = 5
+		search_filters = { FOCUS_FILTER_WAR_SUPPORT }
+		available = {
+			OR = {
+				has_war_with = JAP
+				has_country_flag = AST_pacific_war
+			}
+		}
+		cancel_if_invalid = no
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			add_ideas = AST_war_in_the_pacific_1
+			custom_effect_tooltip = AST_modify_pe_tt
+			add_to_variable = { AST_pe_war_support = 0.1 tooltip = AST_dmtt_pe_war_support_g }
+			add_command_power = 25
+		}
+	}
+
+	focus = {
+		id = AST_australia_looks_to_america
+		icon = GFX_AST_us_aid
+		x = -3
+		y = 1
+		relative_position_id = AST_the_battle_for_australia
+		cost = 5
+		prerequisite = { focus = AST_the_battle_for_australia }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_modify_pe_tt
+			add_to_variable = { AST_pe_stability = 0.05 tooltip = AST_dmtt_pe_stability_g }
+			add_to_variable = { AST_pe_pp = 0.1 tooltip = AST_dmtt_pe_pp_g }
+			hidden_effect = {
+				add_to_variable = { AST_pf_singapore_shock = 1 }
+				if = { limit = { check_variable = { AST_pf_singapore_shock > 0.5 } } clr_country_flag = AST_prob_singapore_shock }
+			}
+			if = { limit = { country_exists = USA }
+				USA = { add_opinion_modifier = { target = ROOT modifier = AST_looks_to_america } }
+				add_opinion_modifier = { target = USA modifier = AST_looks_to_america }
+			}
+		}
+	}
+
+	focus = {
+		id = AST_ghq_south_west_pacific
+		icon = GFX_focus_PHI_war_for_the_oceans
+		x = -1
+		y = 1
+		relative_position_id = AST_australia_looks_to_america
+		cost = 5
+		prerequisite = { focus = AST_australia_looks_to_america }
+		search_filters = { FOCUS_FILTER_MILITARY_CHARACTER }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_planning = 0.1 tooltip = AST_dmtt_da_planning_g }
+			add_command_power = 50
+			custom_effect_tooltip = AST_available_high_command_tt
+show_ideas_tooltip = AST_thomas_blamey_cinc
+		}
+	}
+
+	focus = {
+		id = AST_reverse_lend_lease
+		icon = GFX_focus_USA_uncle_sam
+		x = 0
+		y = 1
+		relative_position_id = AST_ghq_south_west_pacific
+		cost = 5
+		prerequisite = { focus = AST_ghq_south_west_pacific }
+		search_filters = { FOCUS_FILTER_INTERNATIONAL_TRADE }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_modify_pe_tt
+			add_to_variable = { AST_pe_stability = 0.03 tooltip = AST_dmtt_pe_stability_g }
+			add_to_variable = { AST_pe_shortage = -0.1 tooltip = AST_dmtt_pe_shortage_g }
+			add_to_variable = { AST_export_receipts = 30 tooltip = AST_receipts_tt }
+		}
+	}
+
+	focus = {
+		id = AST_austerity_campaign
+		icon = GFX_AST_rationing
+		x = 1
+		y = 1
+		relative_position_id = AST_australia_looks_to_america
+		cost = 5
+		prerequisite = { focus = AST_australia_looks_to_america }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_modify_pe_tt
+			add_to_variable = { AST_pe_cg = -0.05 tooltip = AST_dmtt_pe_cg_g }
+			add_to_variable = { AST_pe_stability = -0.03 tooltip = AST_dmtt_pe_stability_b }
+			add_to_variable = { AST_pe_output = 0.03 tooltip = AST_dmtt_pe_output_g }
+			custom_effect_tooltip = available_political_advisor
+show_ideas_tooltip = AST_john_dedman
+		}
+	}
+
+	focus = {
+		id = AST_national_registration
+		icon = GFX_focus_generic_manpower
+		x = 0
+		y = 1
+		relative_position_id = AST_austerity_campaign
+		cost = 5
+		prerequisite = { focus = AST_austerity_campaign }
+		search_filters = { FOCUS_FILTER_MANPOWER }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			set_country_flag = AST_manpower_directorate
+			custom_effect_tooltip = AST_unlock_manpower_tt
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_conscription = 0.03 tooltip = AST_dmtt_da_conscription_g }
+		}
+	}
+
+	focus = {
+		id = AST_brisbane_line_plan
+		icon = GFX_AST_fort
+		x = 0
+		y = 1
+		relative_position_id = AST_the_battle_for_australia
+		cost = 5
+		prerequisite = { focus = AST_the_battle_for_australia }
+		mutually_exclusive = { focus = AST_hold_the_north }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_air_def = 0.1 tooltip = AST_dmtt_da_air_def_g }
+			add_to_variable = { AST_da_dig = 0.1 tooltip = AST_dmtt_da_dig_g }
+			custom_effect_tooltip = AST_modify_pe_tt
+			add_to_variable = { AST_pe_stability = 0.05 tooltip = AST_dmtt_pe_stability_g }
+			hidden_effect = {
+				add_to_variable = { AST_pf_northern_approaches = 1 }
+				if = { limit = { check_variable = { AST_pf_northern_approaches > 0.5 } } clr_country_flag = AST_prob_northern_approaches }
+			}
+			521 = {
+				add_building_construction = { type = bunker level = 2 province = { all_provinces = yes limit_to_victory_point > 0 } instant_build = yes }
+			}
+			285 = {
+				add_building_construction = { type = coastal_bunker level = 2 province = { all_provinces = yes limit_to_naval_base = yes } instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = AST_hold_the_north
+		icon = GFX_goal_AST_R56_new_guard
+		x = 2
+		y = 1
+		relative_position_id = AST_the_battle_for_australia
+		cost = 5
+		prerequisite = { focus = AST_the_battle_for_australia }
+		mutually_exclusive = { focus = AST_brisbane_line_plan }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_air_def = 0.1 tooltip = AST_dmtt_da_air_def_g }
+			add_to_variable = { AST_da_supply = -0.05 tooltip = AST_dmtt_da_supply_g }
+			custom_effect_tooltip = AST_modify_pe_tt
+			add_to_variable = { AST_pe_stability = 0.05 tooltip = AST_dmtt_pe_stability_g }
+			hidden_effect = {
+				add_to_variable = { AST_pf_northern_approaches = 1 }
+				if = { limit = { check_variable = { AST_pf_northern_approaches > 0.5 } } clr_country_flag = AST_prob_northern_approaches }
+			}
+			520 = {
+				add_building_construction = { type = bunker level = 1 province = { all_provinces = yes limit_to_victory_point > 0 } instant_build = yes }
+			}
+			872 = {
+				add_building_construction = { type = air_base level = 2 instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = AST_darwin_will_not_fall
+		icon = GFX_focus_attack_australia
+		x = 1
+		y = 1
+		relative_position_id = AST_brisbane_line_plan
+		cost = 5
+		prerequisite = { focus = AST_brisbane_line_plan focus = AST_hold_the_north }
+		search_filters = { FOCUS_FILTER_AIR_XP }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			520 = {
+				add_building_construction = { type = anti_air_building level = 3 instant_build = yes }
+			}
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_air_def = 0.05 tooltip = AST_dmtt_da_air_def_g }
+			add_to_variable = { AST_da_air_detect = 0.05 tooltip = AST_dmtt_da_air_detect_g }
+		}
+	}
+
+	focus = {
+		id = AST_the_allied_works_council
+		icon = GFX_AST_allied_works
+		x = 5
+		y = 1
+		relative_position_id = AST_the_battle_for_australia
+		cost = 5
+		prerequisite = { focus = AST_the_battle_for_australia }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_supply = -0.1 tooltip = AST_dmtt_da_supply_g }
+			hidden_effect = {
+				add_to_variable = { AST_pf_stretched = 1 }
+				if = { limit = { check_variable = { AST_pf_stretched > 1.5 } } clr_country_flag = AST_prob_stretched }
+			}
+			custom_effect_tooltip = AST_modify_pe_tt
+			add_to_variable = { AST_pe_infra = 0.1 tooltip = AST_dmtt_pe_infra_g }
+			add_to_variable = { AST_pe_build = 0.05 tooltip = AST_dmtt_pe_build_g }
+			hidden_effect = {
+				add_to_variable = { AST_pf_distance = 1 }
+				if = { limit = { check_variable = { AST_pf_distance > 1.5 } } clr_country_flag = AST_prob_distance }
+			}
+			custom_effect_tooltip = available_political_advisor
+show_ideas_tooltip = AST_ted_theodore
+		}
+	}
+
+	focus = {
+		id = AST_civil_constructional_corps
+		icon = GFX_AST_civil_construction
+		x = -1
+		y = 1
+		relative_position_id = AST_the_allied_works_council
+		cost = 5
+		prerequisite = { focus = AST_the_allied_works_council }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_modify_pe_tt
+			add_to_variable = { AST_pe_infra = 0.1 tooltip = AST_dmtt_pe_infra_g }
+			add_to_variable = { AST_pe_build = 0.05 tooltip = AST_dmtt_pe_build_g }
+			872 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+			520 = {
+				add_building_construction = { type = air_base level = 2 instant_build = yes }
+			}
+			custom_effect_tooltip = available_industrial_concern
+			show_ideas_tooltip = AST_thiess_brothers_concern
+		}
+	}
+
+	focus = {
+		id = AST_the_fuzzy_wuzzy_angels
+		icon = GFX_focus_AST_the_pacific_resistance
+		x = 1
+		y = 1
+		relative_position_id = AST_the_allied_works_council
+		cost = 5
+		prerequisite = { focus = AST_the_allied_works_council }
+		search_filters = { FOCUS_FILTER_MANPOWER }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_modify_sq_tt
+			add_to_variable = { AST_sq_escort = 0.1 tooltip = AST_dmtt_sq_escort_g }
+			hidden_effect = {
+				add_to_variable = { AST_pf_stretched = 1 }
+				if = { limit = { check_variable = { AST_pf_stretched > 1.5 } } clr_country_flag = AST_prob_stretched }
+			}
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_retreat = 0.05 tooltip = AST_dmtt_da_retreat_g }
+			add_to_variable = { AST_da_attrition = -0.05 tooltip = AST_dmtt_da_attrition_g }
+		}
+	}
+
+	focus = {
+		id = AST_over_to_the_attack
+		icon = GFX_AST_fight
+		x = 0
+		y = 1
+		relative_position_id = AST_darwin_will_not_fall
+		cost = 5
+		prerequisite = { focus = AST_darwin_will_not_fall }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			army_experience = 30
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_planning_speed = 0.1 tooltip = AST_dmtt_da_planning_speed_g }
+			add_to_variable = { AST_da_inf_atk = 0.03 tooltip = AST_dmtt_da_inf_atk_g }
+		}
+	}
+
+	focus = {
+		id = AST_sparrow_force
+		icon = GFX_focus_AST_larrikinism
+		x = -4
+		y = 1
+		relative_position_id = AST_over_to_the_attack
+		cost = 5
+		prerequisite = { focus = AST_over_to_the_attack }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_sf_cap = 0.1 tooltip = AST_dmtt_da_sf_cap_g }
+			add_to_variable = { AST_da_amphib = 0.1 tooltip = AST_dmtt_da_amphib_g }
+		}
+	}
+
+	focus = {
+		id = AST_the_black_cats
+		icon = GFX_r56_goal_generic_naval_bombers
+		x = 1
+		y = 1
+		relative_position_id = AST_sparrow_force
+		cost = 5
+		prerequisite = { focus = AST_sparrow_force }
+		search_filters = { FOCUS_FILTER_AIR_XP }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			air_experience = 25
+			custom_effect_tooltip = AST_modify_sq_tt
+			add_to_variable = { AST_sq_minelay = 0.15 tooltip = AST_dmtt_sq_minelay_g }
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_naval_strike = 0.05 tooltip = AST_dmtt_da_naval_strike_g }
+			add_to_variable = { AST_da_air_range = 0.05 tooltip = AST_dmtt_da_air_range_g }
+		}
+	}
+
+	focus = {
+		id = AST_operation_oboe
+		icon = GFX_r56_goal_generic_landing_craft
+		x = -1
+		y = 1
+		relative_position_id = AST_sparrow_force
+		cost = 5
+		prerequisite = { focus = AST_sparrow_force }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = AST_free_1054_721_tt
+				NOT = { 1054 = { controller = { NOT = { tag = ROOT } NOT = { is_in_faction_with = ROOT } OR = { has_war_with = ROOT original_tag = JAP is_in_faction_with = JAP } } } }
+				NOT = { 721 = { controller = { NOT = { tag = ROOT } NOT = { is_in_faction_with = ROOT } OR = { has_war_with = ROOT original_tag = JAP is_in_faction_with = JAP } } } }
+			}
+		}
+		cancel_if_invalid = no
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			navy_experience = 25
+			custom_effect_tooltip = AST_modify_sq_tt
+			add_to_variable = { AST_sq_invasion = 15 tooltip = AST_dmtt_sq_invasion_g }
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_breakthrough = 0.05 tooltip = AST_dmtt_da_breakthrough_g }
+		}
+	}
+
+	focus = {
+		id = AST_balikpapan
+		icon = GFX_focus_INS_infantry_training_borneo
+		x = 0
+		y = 1
+		relative_position_id = AST_operation_oboe
+		cost = 5
+		prerequisite = { focus = AST_operation_oboe }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = AST_free_334_tt
+				NOT = { 334 = { controller = { NOT = { tag = ROOT } NOT = { is_in_faction_with = ROOT } OR = { has_war_with = ROOT original_tag = JAP is_in_faction_with = JAP } } } }
+			}
+		}
+		cancel_if_invalid = no
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_pacific_level_tt
+			hidden_effect = {
+				if = {
+					limit = { has_idea = AST_war_in_the_pacific_3 }
+					swap_ideas = { remove_idea = AST_war_in_the_pacific_3 add_idea = AST_war_in_the_pacific_4 }
+				}
+				else_if = {
+					limit = { has_idea = AST_war_in_the_pacific_2 }
+					swap_ideas = { remove_idea = AST_war_in_the_pacific_2 add_idea = AST_war_in_the_pacific_3 }
+				}
+				else_if = {
+					limit = { has_idea = AST_war_in_the_pacific_1 }
+					swap_ideas = { remove_idea = AST_war_in_the_pacific_1 add_idea = AST_war_in_the_pacific_2 }
+				}
+			}
+			334 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+			334 = {
+				add_building_construction = { type = air_base level = 3 instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = AST_the_kokoda_track
+		icon = GFX_focus_generic_army_attack
+		x = 0
+		y = 1
+		relative_position_id = AST_over_to_the_attack
+		cost = 5
+		prerequisite = { focus = AST_over_to_the_attack }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_breakthrough = 0.05 tooltip = AST_dmtt_da_breakthrough_g }
+			add_to_variable = { AST_da_inf_atk = 0.03 tooltip = AST_dmtt_da_inf_atk_g }
+		}
+	}
+
+	focus = {
+		id = AST_lae_and_nadzab
+		icon = GFX_focus_generic_naval_invasion
+		x = 0
+		y = 1
+		relative_position_id = AST_the_kokoda_track
+		cost = 5
+		prerequisite = { focus = AST_the_kokoda_track }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = AST_free_523_tt
+				NOT = { 523 = { controller = { NOT = { tag = ROOT } NOT = { is_in_faction_with = ROOT } OR = { has_war_with = ROOT original_tag = JAP is_in_faction_with = JAP } } } }
+			}
+		}
+		cancel_if_invalid = no
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_modify_sq_tt
+			add_to_variable = { AST_sq_invasion = 10 tooltip = AST_dmtt_sq_invasion_g }
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_planning = 0.05 tooltip = AST_dmtt_da_planning_g }
+			add_tech_bonus = {
+				name = AST_lae_and_nadzab
+				bonus = 0.5
+				uses = 1
+				category = para_tech
+			}
+		}
+	}
+
+	focus = {
+		id = AST_the_huon_peninsula
+		icon = GFX_focus_generic_jungle_training
+		x = 0
+		y = 1
+		relative_position_id = AST_lae_and_nadzab
+		cost = 5
+		prerequisite = { focus = AST_lae_and_nadzab }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = AST_free_979_tt
+				NOT = { 979 = { controller = { NOT = { tag = ROOT } NOT = { is_in_faction_with = ROOT } OR = { has_war_with = ROOT original_tag = JAP is_in_faction_with = JAP } } } }
+			}
+		}
+		cancel_if_invalid = no
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_pacific_level_tt
+			hidden_effect = {
+				if = {
+					limit = { has_idea = AST_war_in_the_pacific_3 }
+					swap_ideas = { remove_idea = AST_war_in_the_pacific_3 add_idea = AST_war_in_the_pacific_4 }
+				}
+				else_if = {
+					limit = { has_idea = AST_war_in_the_pacific_2 }
+					swap_ideas = { remove_idea = AST_war_in_the_pacific_2 add_idea = AST_war_in_the_pacific_3 }
+				}
+				else_if = {
+					limit = { has_idea = AST_war_in_the_pacific_1 }
+					swap_ideas = { remove_idea = AST_war_in_the_pacific_1 add_idea = AST_war_in_the_pacific_2 }
+				}
+			}
+			979 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+			979 = {
+				add_building_construction = { type = air_base level = 3 instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = AST_the_coral_sea
+		icon = GFX_focus_PHI_thats_not_an_island
+		x = 3
+		y = 1
+		relative_position_id = AST_over_to_the_attack
+		cost = 5
+		prerequisite = { focus = AST_over_to_the_attack }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			navy_experience = 30
+			custom_effect_tooltip = AST_modify_sq_tt
+			add_to_variable = { AST_sq_screen = 0.05 tooltip = AST_dmtt_sq_screen_g }
+			add_to_variable = { AST_sq_coord = 0.05 tooltip = AST_dmtt_sq_coord_g }
+		}
+	}
+
+	focus = {
+		id = AST_bougainville
+		icon = GFX_r56_goal_generic_jungle_warfare
+		x = 0
+		y = 1
+		relative_position_id = AST_the_coral_sea
+		cost = 5
+		prerequisite = { focus = AST_the_coral_sea }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = AST_free_634_tt
+				NOT = { 634 = { controller = { NOT = { tag = ROOT } NOT = { is_in_faction_with = ROOT } OR = { has_war_with = ROOT original_tag = JAP is_in_faction_with = JAP } } } }
+			}
+		}
+		cancel_if_invalid = no
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			army_experience = 30
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_supply = -0.05 tooltip = AST_dmtt_da_supply_g }
+			add_to_variable = { AST_da_art_atk = 0.05 tooltip = AST_dmtt_da_art_atk_g }
+		}
+	}
+
+	focus = {
+		id = AST_rabaul
+		icon = GFX_focus_PHI_take_pacific_islands
+		x = 0
+		y = 1
+		relative_position_id = AST_bougainville
+		cost = 5
+		prerequisite = { focus = AST_bougainville }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = AST_free_1070_737_tt
+				NOT = { 1070 = { controller = { NOT = { tag = ROOT } NOT = { is_in_faction_with = ROOT } OR = { has_war_with = ROOT original_tag = JAP is_in_faction_with = JAP } } } }
+				NOT = { 737 = { controller = { NOT = { tag = ROOT } NOT = { is_in_faction_with = ROOT } OR = { has_war_with = ROOT original_tag = JAP is_in_faction_with = JAP } } } }
+			}
+		}
+		cancel_if_invalid = no
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_pacific_level_tt
+			hidden_effect = {
+				if = {
+					limit = { has_idea = AST_war_in_the_pacific_3 }
+					swap_ideas = { remove_idea = AST_war_in_the_pacific_3 add_idea = AST_war_in_the_pacific_4 }
+				}
+				else_if = {
+					limit = { has_idea = AST_war_in_the_pacific_2 }
+					swap_ideas = { remove_idea = AST_war_in_the_pacific_2 add_idea = AST_war_in_the_pacific_3 }
+				}
+				else_if = {
+					limit = { has_idea = AST_war_in_the_pacific_1 }
+					swap_ideas = { remove_idea = AST_war_in_the_pacific_1 add_idea = AST_war_in_the_pacific_2 }
+				}
+			}
+			737 = {
+				add_building_construction = { type = naval_base level = 3 province = { all_provinces = yes limit_to_naval_base = yes } instant_build = yes }
+			}
+			737 = {
+				add_building_construction = { type = air_base level = 3 instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = AST_the_commonwealth_corps
+		icon = GFX_AST_victory
+		x = 0
+		y = 1
+		relative_position_id = AST_the_huon_peninsula
+		cost = 5
+		prerequisite = { focus = AST_the_huon_peninsula focus = AST_balikpapan focus = AST_rabaul }
+		search_filters = { FOCUS_FILTER_WAR_SUPPORT }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = AST_free_334_979_737_tt
+				NOT = { 334 = { controller = { NOT = { tag = ROOT } NOT = { is_in_faction_with = ROOT } OR = { has_war_with = ROOT original_tag = JAP is_in_faction_with = JAP } } } }
+				NOT = { 979 = { controller = { NOT = { tag = ROOT } NOT = { is_in_faction_with = ROOT } OR = { has_war_with = ROOT original_tag = JAP is_in_faction_with = JAP } } } }
+				NOT = { 737 = { controller = { NOT = { tag = ROOT } NOT = { is_in_faction_with = ROOT } OR = { has_war_with = ROOT original_tag = JAP is_in_faction_with = JAP } } } }
+			}
+		}
+		cancel_if_invalid = no
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			add_political_power = 100
+			custom_effect_tooltip = AST_commonwealth_corps_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_template = "Commonwealth Division" } }
+					division_template = {
+						name = "Commonwealth Division"
+						regiments = {
+							infantry = { x = 0 y = 0 }
+							infantry = { x = 0 y = 1 }
+							infantry = { x = 0 y = 2 }
+							infantry = { x = 0 y = 3 }
+							infantry = { x = 1 y = 0 }
+							infantry = { x = 1 y = 1 }
+							infantry = { x = 1 y = 2 }
+							infantry = { x = 1 y = 3 }
+							infantry = { x = 2 y = 0 }
+							infantry = { x = 2 y = 1 }
+							infantry = { x = 2 y = 2 }
+							artillery_brigade = { x = 3 y = 0 }
+							artillery_brigade = { x = 3 y = 1 }
+							artillery_brigade = { x = 3 y = 2 }
+							artillery_brigade = { x = 3 y = 3 }
+							artillery_brigade = { x = 4 y = 0 }
+							artillery_brigade = { x = 4 y = 1 }
+							artillery_brigade = { x = 4 y = 2 }
+							artillery_brigade = { x = 4 y = 3 }
+						}
+						support = {
+							engineer = { x = 0 y = 0 }
+							logistics_company = { x = 0 y = 1 }
+							field_hospital = { x = 0 y = 2 }
+							maintenance_company = { x = 0 y = 3 }
+							signal_company = { x = 0 y = 4 }
+						}
+					}
+				}
+				random_owned_controlled_state = {
+					prioritize = { 285 521 517 }
+					limit = { is_core_of = ROOT }
+					create_unit = {
+						division = "name = \"10th Australian Division\" division_template = \"Commonwealth Division\" start_experience_factor = 0.9 start_equipment_factor = 1"
+						owner = ROOT
+					}
+					create_unit = {
+						division = "name = \"3rd British Division\" division_template = \"Commonwealth Division\" start_experience_factor = 0.9 start_equipment_factor = 1"
+						owner = ROOT
+					}
+					create_unit = {
+						division = "name = \"6th Canadian Division\" division_template = \"Commonwealth Division\" start_experience_factor = 0.9 start_equipment_factor = 1"
+						owner = ROOT
+					}
+				}
+			}
+		}
+	}
+
+	###########################################################
+	# THE TASMAN (the islands, then one country or two flags)
+	###########################################################
+
+	focus = {
+		id = AST_australia_alone
+		icon = GFX_focus_AST_undeniably_ours
+		x = 23
+		y = 0
+		cost = 5
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			add_political_power = 50
+			custom_effect_tooltip = AST_modify_pe_tt
+			add_to_variable = { AST_pe_pp = 0.05 tooltip = AST_dmtt_pe_pp_g }
+		}
+	}
+
+	focus = {
+		id = AST_territory_of_papua
+		icon = GFX_AST_secure_papua
+		x = -3
+		y = 1
+		relative_position_id = AST_australia_alone
+		cost = 5
+		prerequisite = { focus = AST_australia_alone }
+		search_filters = { FOCUS_FILTER_ANNEXATION }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			523 = {
+				set_compliance = 100
+				add_dynamic_modifier = { modifier = AST_australian_territory }
+				hidden_effect = { set_state_flag = AST_territory }
+			}
+			523 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = AST_nauru_phosphate
+		icon = GFX_focus_generic_resource_extraction
+		x = 0
+		y = 1
+		relative_position_id = AST_australia_alone
+		cost = 5
+		prerequisite = { focus = AST_australia_alone }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_modify_pe_tt
+			add_to_variable = { AST_pe_resources = 0.05 tooltip = AST_dmtt_pe_resources_g }
+			add_to_variable = { AST_cg_total = 1 tooltip = AST_cargo_cap_tt }
+			hidden_effect = { AST_cargo_refresh = yes }
+		}
+	}
+
+	focus = {
+		id = AST_statute_of_westminster
+		icon = GFX_focus_AST_realize_the_value_of_british_citizenship
+		x = 3
+		y = 1
+		relative_position_id = AST_australia_alone
+		cost = 5
+		prerequisite = { focus = AST_australia_alone }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			if = { limit = { is_subject = yes }
+				add_autonomy_ratio = { value = 0.25 localization = AST_westminster_adopted }
+			}
+			custom_effect_tooltip = AST_modify_pe_tt
+			add_to_variable = { AST_pe_stability = 0.03 tooltip = AST_dmtt_pe_stability_g }
+			add_to_variable = { AST_pe_pp = 0.05 tooltip = AST_dmtt_pe_pp_g }
+			custom_effect_tooltip = available_political_advisor
+show_ideas_tooltip = AST_herbert_evatt_minister
+		}
+	}
+
+	focus = {
+		id = AST_the_mandated_territory
+		icon = GFX_focus_AST_northern_advancement
+		x = -1
+		y = 1
+		relative_position_id = AST_territory_of_papua
+		cost = 5
+		prerequisite = { focus = AST_territory_of_papua }
+		search_filters = { FOCUS_FILTER_ANNEXATION }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			979 = {
+				set_compliance = 100
+				add_dynamic_modifier = { modifier = AST_australian_territory }
+				hidden_effect = { set_state_flag = AST_territory }
+			}
+			custom_effect_tooltip = AST_territory_same_tt
+			hidden_effect = {
+				737 = {
+					set_compliance = 100
+					add_dynamic_modifier = { modifier = AST_australian_territory }
+					hidden_effect = { set_state_flag = AST_territory }
+				}
+				1070 = {
+					set_compliance = 100
+					add_dynamic_modifier = { modifier = AST_australian_territory }
+					hidden_effect = { set_state_flag = AST_territory }
+				}
+			}
+			add_to_variable = { AST_export_receipts = 25 tooltip = AST_receipts_tt }
+		}
+	}
+
+	focus = {
+		id = AST_develop_port_moresby
+		icon = GFX_goal_generic_construct_naval_dockyard
+		x = 1
+		y = 1
+		relative_position_id = AST_territory_of_papua
+		cost = 5
+		prerequisite = { focus = AST_territory_of_papua }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			523 = {
+				add_building_construction = { type = air_base level = 3 instant_build = yes }
+			}
+			523 = {
+				add_building_construction = { type = naval_base level = 2 province = { all_provinces = yes limit_to_naval_base = yes } instant_build = yes }
+			}
+			523 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = AST_an_australian_monroe_doctrine
+		icon = GFX_focus_AST_dividing_the_pacific
+		x = 1
+		y = 1
+		relative_position_id = AST_the_mandated_territory
+		cost = 5
+		prerequisite = { focus = AST_the_mandated_territory }
+		prerequisite = { focus = AST_develop_port_moresby }
+		search_filters = { FOCUS_FILTER_ANNEXATION }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			every_state = {
+				limit = { OR = { state = 721 state = 669 state = 1057 state = 1058 state = 1054 } NOT = { is_owned_by = ROOT } }
+				add_claim_by = ROOT
+			}
+			custom_effect_tooltip = AST_modify_sq_tt
+			add_to_variable = { AST_sq_range = 0.1 tooltip = AST_dmtt_sq_range_g }
+		}
+	}
+
+	focus = {
+		id = AST_the_tasman_question
+		icon = GFX_AST_clarify_anzac
+		x = 0
+		y = 1
+		relative_position_id = AST_statute_of_westminster
+		cost = 5
+		prerequisite = { focus = AST_statute_of_westminster }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			add_political_power = 50
+			if = { limit = { country_exists = NZL }
+				NZL = { add_opinion_modifier = { target = ROOT modifier = AST_tasman_cousins } }
+				add_opinion_modifier = { target = NZL modifier = AST_tasman_cousins }
+			}
+		}
+	}
+
+	focus = {
+		id = AST_the_canberra_pact
+		icon = GFX_focus_generic_western_pacific_agreement
+		x = -2
+		y = 1
+		relative_position_id = AST_the_tasman_question
+		cost = 5
+		prerequisite = { focus = AST_the_tasman_question }
+		mutually_exclusive = { focus = AST_section_six }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		available = {
+			NOT = { has_country_flag = AST_nzl_federated }
+			country_exists = NZL
+			NOT = { has_war_with = NZL }
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_canberra_pact_tt
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			if = {
+				limit = { country_exists = NZL }
+				NZL = {
+					random_owned_controlled_state = {
+						limit = { is_core_of = PREV }
+						add_extra_state_shared_building_slots = 1
+						add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+					}
+				}
+			}
+			hidden_effect = {
+				NZL = { country_event = { id = AST.60 } }
+			}
+		}
+	}
+
+	focus = {
+		id = AST_the_anzac_corps
+		icon = GFX_focus_AST_anzac_spirit
+		x = -1
+		y = 1
+		relative_position_id = AST_the_canberra_pact
+		cost = 5
+		prerequisite = { focus = AST_the_canberra_pact }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		available = {
+			NOT = { has_country_flag = AST_nzl_federated }
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+			}
+			if = {
+				limit = { country_exists = NZL }
+				NZL = {
+					random_owned_controlled_state = {
+						limit = { is_core_of = PREV }
+						add_extra_state_shared_building_slots = 2
+						add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+					}
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = AST_anzac_area_command
+		icon = GFX_focus_AST_stretch_the_fleet
+		x = 1
+		y = 1
+		relative_position_id = AST_the_canberra_pact
+		cost = 5
+		prerequisite = { focus = AST_the_canberra_pact }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		available = {
+			NOT = { has_country_flag = AST_nzl_federated }
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT is_coastal = yes }
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = dockyard level = 2 instant_build = yes }
+			}
+			if = {
+				limit = { country_exists = NZL }
+				NZL = {
+					random_owned_controlled_state = {
+						limit = { is_core_of = PREV is_coastal = yes }
+						add_extra_state_shared_building_slots = 2
+						add_building_construction = { type = dockyard level = 2 instant_build = yes }
+					}
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = AST_the_tasman_council
+		icon = GFX_focus_AST_hand_in_glove
+		x = 1
+		y = 1
+		relative_position_id = AST_the_anzac_corps
+		cost = 5
+		prerequisite = { focus = AST_the_anzac_corps }
+		prerequisite = { focus = AST_anzac_area_command }
+		search_filters = { FOCUS_FILTER_INDUSTRY FOCUS_FILTER_RESEARCH }
+		available = {
+			NOT = { has_country_flag = AST_nzl_federated }
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+			}
+			if = {
+				limit = { country_exists = NZL }
+				NZL = { add_research_slot = 1 }
+			}
+			add_to_variable = { AST_cg_total = 1 tooltip = AST_cargo_cap_tt }
+			hidden_effect = { AST_cargo_refresh = yes }
+		}
+	}
+
+	focus = {
+		id = AST_section_six
+		icon = GFX_r56_goal_generic_befriend_australia
+		x = 2
+		y = 1
+		relative_position_id = AST_the_tasman_question
+		cost = 5
+		prerequisite = { focus = AST_the_tasman_question }
+		mutually_exclusive = { focus = AST_the_canberra_pact }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		available = {
+			country_exists = NZL
+			NOT = { has_war_with = NZL }
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			if = { limit = { country_exists = NZL }
+				NZL = { add_opinion_modifier = { target = ROOT modifier = AST_tasman_cousins } }
+			}
+			custom_effect_tooltip = AST_modify_pe_tt
+			add_to_variable = { AST_pe_shortage = -0.1 tooltip = AST_dmtt_pe_shortage_g }
+		}
+	}
+
+	focus = {
+		id = AST_the_federation_convention
+		icon = GFX_goal_NZL_fraser
+		x = 0
+		y = 1
+		relative_position_id = AST_section_six
+		cost = 5
+		prerequisite = { focus = AST_section_six }
+		search_filters = { FOCUS_FILTER_ANNEXATION }
+		available = {
+			country_exists = NZL
+			has_political_power > 100
+			NOT = { has_war_with = NZL }
+			NOT = { has_country_flag = AST_nzl_refused }
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			add_political_power = -100
+			custom_effect_tooltip = AST_federation_offer_tt
+			hidden_effect = {
+				NZL = { country_event = { id = AST.50 days = 3 } }
+			}
+		}
+	}
+
+	focus = {
+		id = AST_states_of_australasia
+		icon = GFX_goal_NZL_flags
+		x = 0
+		y = 1
+		relative_position_id = AST_the_federation_convention
+		cost = 5
+		prerequisite = { focus = AST_the_federation_convention }
+		search_filters = { FOCUS_FILTER_ANNEXATION }
+		available = {
+			has_country_flag = AST_nzl_federated
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			every_state = {
+				limit = { OR = { state = 284 state = 723 state = 1026 state = 1027 state = 1067 state = 726 } is_owned_by = ROOT }
+				add_core_of = ROOT
+			}
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_conscription = 0.05 tooltip = AST_dmtt_da_conscription_g }
+			add_corps_commander_role = {
+				character = AST_bernard_freyberg
+				traits = { brilliant_strategist }
+				skill = 4
+				attack_skill = 4
+				defense_skill = 4
+				planning_skill = 3
+				logistics_skill = 3
+			}
+			add_corps_commander_role = {
+				character = AST_howard_kippenberger
+				traits = { commando }
+				skill = 4
+				attack_skill = 3
+				defense_skill = 4
+				planning_skill = 4
+				logistics_skill = 2
+			}
+		}
+	}
+
+	focus = {
+		id = AST_auckland_and_devonport
+		icon = GFX_goal_NZL_coa_navy
+		x = -2
+		y = 1
+		relative_position_id = AST_states_of_australasia
+		cost = 5
+		prerequisite = { focus = AST_states_of_australasia }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		available = {
+			has_country_flag = AST_nzl_federated
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			1026 = {
+				add_extra_state_shared_building_slots = 5
+				add_building_construction = { type = dockyard level = 5 instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = AST_hutt_valley_industry
+		icon = GFX_goal_NZL_bt
+		x = 0
+		y = 1
+		relative_position_id = AST_states_of_australasia
+		cost = 5
+		prerequisite = { focus = AST_states_of_australasia }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		available = {
+			has_country_flag = AST_nzl_federated
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			284 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+			}
+			723 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = AST_the_maori_battalion
+		icon = GFX_goal_NZL_maori_friendly
+		x = 2
+		y = 1
+		relative_position_id = AST_states_of_australasia
+		cost = 5
+		prerequisite = { focus = AST_states_of_australasia }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		available = {
+			has_country_flag = AST_nzl_federated
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_nz_divisions_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_template = "New Zealand Division" } }
+					division_template = {
+						name = "New Zealand Division"
+						regiments = {
+							infantry = { x = 0 y = 0 }
+							infantry = { x = 0 y = 1 }
+							infantry = { x = 0 y = 2 }
+							infantry = { x = 0 y = 3 }
+							infantry = { x = 1 y = 0 }
+							infantry = { x = 1 y = 1 }
+							infantry = { x = 1 y = 2 }
+							infantry = { x = 1 y = 3 }
+							infantry = { x = 2 y = 0 }
+							infantry = { x = 2 y = 1 }
+							infantry = { x = 2 y = 2 }
+							artillery_brigade = { x = 3 y = 0 }
+							artillery_brigade = { x = 3 y = 1 }
+							artillery_brigade = { x = 3 y = 2 }
+							artillery_brigade = { x = 3 y = 3 }
+							artillery_brigade = { x = 4 y = 0 }
+							artillery_brigade = { x = 4 y = 1 }
+							artillery_brigade = { x = 4 y = 2 }
+							artillery_brigade = { x = 4 y = 3 }
+						}
+						support = {
+							engineer = { x = 0 y = 0 }
+							logistics_company = { x = 0 y = 1 }
+							field_hospital = { x = 0 y = 2 }
+							maintenance_company = { x = 0 y = 3 }
+							signal_company = { x = 0 y = 4 }
+						}
+					}
+				}
+				random_owned_controlled_state = {
+					prioritize = { 1026 284 723 }
+					limit = { is_core_of = ROOT }
+					create_unit = {
+						division = "name = \"2nd New Zealand Division\" division_template = \"New Zealand Division\" start_experience_factor = 0.9 start_equipment_factor = 1"
+						owner = ROOT
+					}
+					create_unit = {
+						division = "name = \"3rd New Zealand Division\" division_template = \"New Zealand Division\" start_experience_factor = 0.9 start_equipment_factor = 1"
+						owner = ROOT
+					}
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = AST_the_commonwealth_of_australasia
+		icon = GFX_goal_NZL_coat
+		x = 2
+		y = 1
+		relative_position_id = AST_auckland_and_devonport
+		cost = 5
+		prerequisite = { focus = AST_auckland_and_devonport }
+		prerequisite = { focus = AST_hutt_valley_industry }
+		prerequisite = { focus = AST_the_maori_battalion }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		available = {
+			has_country_flag = AST_nzl_federated
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_modify_pe_tt
+			add_to_variable = { AST_pe_stability = 0.05 tooltip = AST_dmtt_pe_stability_g }
+			1026 = {
+				add_extra_state_shared_building_slots = 3
+				add_building_construction = { type = industrial_complex level = 3 instant_build = yes }
+			}
+			285 = {
+				add_extra_state_shared_building_slots = 3
+				add_building_construction = { type = arms_factory level = 3 instant_build = yes }
+			}
+			add_to_variable = { AST_cg_total = 1 tooltip = AST_cargo_cap_tt }
+			hidden_effect = { AST_cargo_refresh = yes }
+		}
+	}
+
+	###########################################################
 	# THE LONG BOOM (scaling economy - the wattle branch)
 	###########################################################
 
 	focus = {
 		id = AST_national_development_programme
 		icon = GFX_AST_focus_icon
-		x = 4
+		x = 37
 		y = 0
 		cost = 5
 		mutually_exclusive = { focus = AST_arsenal_of_the_south }
@@ -172,7 +1925,8 @@ show_ideas_tooltip = AST_david_rivett
 				add_extra_state_shared_building_slots = 2
 				add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
 			}
-			custom_effect_tooltip = AST_mb_tungsten_concentrates_open_tt
+			add_to_variable = { AST_cg_bonus_usa = 0.2 tooltip = AST_cargo_usa_tt }
+			hidden_effect = { AST_cargo_refresh = yes }
 			custom_effect_tooltip = available_industrial_concern
 			show_ideas_tooltip = AST_electrolytic_zinc_concern
 		}
@@ -216,7 +1970,7 @@ show_ideas_tooltip = AST_david_rivett
 			factor = 1
 		}
 		completion_reward = {
-			add_resource = { type = aluminium amount = 12 state = 518 }
+			add_resource = { type = aluminium amount = 150 state = 518 }
 		}
 	}
 
@@ -233,7 +1987,7 @@ show_ideas_tooltip = AST_david_rivett
 			factor = 1
 		}
 		completion_reward = {
-			add_resource = { type = steel amount = 16 state = 285 }
+			add_resource = { type = steel amount = 150 state = 285 }
 			random_owned_controlled_state = {
 				prioritize = { 285 }
 				limit = { is_core_of = ROOT }
@@ -242,7 +1996,8 @@ show_ideas_tooltip = AST_david_rivett
 			}
 			custom_effect_tooltip = available_industrial_concern
 			show_ideas_tooltip = AST_bhp_steel_concern
-			custom_effect_tooltip = AST_mb_bhp_steel_exports_open_tt
+			add_to_variable = { AST_cg_total = 1 tooltip = AST_cargo_cap_tt }
+			hidden_effect = { AST_cargo_refresh = yes }
 		}
 	}
 
@@ -285,7 +2040,7 @@ show_ideas_tooltip = AST_david_rivett
 			factor = 1
 		}
 		completion_reward = {
-			add_resource = { type = steel amount = 12 state = 519 }
+			add_resource = { type = steel amount = 150 state = 519 }
 			519 = {
 				add_extra_state_shared_building_slots = 2
 				add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
@@ -342,8 +2097,8 @@ show_ideas_tooltip = AST_david_rivett
 		}
 		completion_reward = {
 			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_pop = 0.05 tooltip = AST_dmtt_pe_pop_g }
 			add_to_variable = { AST_pe_research = 0.02 tooltip = AST_dmtt_pe_research_g }
+			add_to_variable = { AST_pe_recruit = 0.01 tooltip = AST_dmtt_pe_recruit_g }
 			hidden_effect = {
 				add_to_variable = { AST_pf_immigration = 1 }
 				if = { limit = { check_variable = { AST_pf_immigration > 1.5 } } clr_country_flag = AST_prob_immigration }
@@ -373,7 +2128,8 @@ show_ideas_tooltip = AST_david_rivett
 				add_extra_state_shared_building_slots = 1
 				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
 			}
-			custom_effect_tooltip = AST_mb_coking_coal_open_tt
+			add_to_variable = { AST_cg_total = 1 tooltip = AST_cargo_cap_tt }
+			hidden_effect = { AST_cargo_refresh = yes }
 		}
 	}
 
@@ -426,8 +2182,8 @@ show_ideas_tooltip = AST_david_rivett
 		completion_reward = {
 			custom_effect_tooltip = AST_modify_pe_tt
 			add_to_variable = { AST_pe_resources = 0.05 tooltip = AST_dmtt_pe_resources_g }
-			add_resource = { type = tungsten amount = 8 state = 625 }
-			add_resource = { type = steel amount = 6 state = 625 }
+			add_resource = { type = tungsten amount = 80 state = 625 }
+			add_resource = { type = steel amount = 50 state = 625 }
 		}
 	}
 
@@ -444,7 +2200,7 @@ show_ideas_tooltip = AST_david_rivett
 			factor = 1
 		}
 		completion_reward = {
-			add_resource = { type = oil amount = 6 state = 285 }
+			add_resource = { type = oil amount = 60 state = 285 }
 			285 = {
 				add_extra_state_shared_building_slots = 1
 				add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes }
@@ -469,7 +2225,7 @@ show_ideas_tooltip = AST_david_rivett
 		}
 		completion_reward = {
 			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_pop = 0.05 tooltip = AST_dmtt_pe_pop_g }
+			add_to_variable = { AST_pe_recruit = 0.005 tooltip = AST_dmtt_pe_recruit_g }
 			custom_effect_tooltip = AST_modify_da_tt
 			add_to_variable = { AST_da_attrition = -0.05 tooltip = AST_dmtt_da_attrition_g }
 			add_to_variable = { AST_da_morale = 0.05 tooltip = AST_dmtt_da_morale_g }
@@ -489,13 +2245,13 @@ show_ideas_tooltip = AST_david_rivett
 			factor = 1
 		}
 		completion_reward = {
-			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_pop = 0.1 tooltip = AST_dmtt_pe_pop_g }
-			add_to_variable = { AST_pe_pop = 0.05 tooltip = AST_dmtt_pe_pop_g }
 			hidden_effect = {
 				add_to_variable = { AST_pf_immigration = 1 }
 				if = { limit = { check_variable = { AST_pf_immigration > 1.5 } } clr_country_flag = AST_prob_immigration }
 			}
+			custom_effect_tooltip = AST_modify_pe_tt
+			add_to_variable = { AST_pe_recruit = 0.015 tooltip = AST_dmtt_pe_recruit_g }
+			add_manpower = 50000
 		}
 	}
 
@@ -572,24 +2328,25 @@ show_ideas_tooltip = AST_david_rivett
 		search_filters = { FOCUS_FILTER_POLITICAL }
 		available = {
 			NOT = { has_country_flag = AST_campaign_open }
-			date > 1937.7.5
+			date > 1937.9.17
 		}
 		bypass = {
-			date > 1937.8.24
+			check_variable = { AST_election_no > 0.5 }
 		}
 		cancel_if_invalid = no
-		bypass_effect = {
-			set_variable = { AST_election_no = 1 }
-			AST_open_campaign = yes
-		}
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
+			add_political_power = 75
 			custom_effect_tooltip = AST_writs_issued_tt
-			set_variable = { AST_election_no = 1 }
-			AST_open_campaign = yes
-			custom_effect_tooltip = AST_mb_imperial_wool_contract_open_tt
+			hidden_effect = {
+				if = {
+					limit = { check_variable = { AST_election_no < 1 } }
+					set_variable = { AST_election_no = 1 }
+					AST_open_campaign = yes
+				}
+			}
 		}
 	}
 
@@ -620,7 +2377,6 @@ show_ideas_tooltip = AST_david_rivett
 			}
 			custom_effect_tooltip = available_political_advisor
 show_ideas_tooltip = AST_richard_casey
-			custom_effect_tooltip = AST_mb_meat_and_butter_open_tt
 			custom_effect_tooltip = AST_mb_london_loan_open_tt
 		}
 	}
@@ -628,7 +2384,7 @@ show_ideas_tooltip = AST_richard_casey
 	focus = {
 		id = AST_national_insurance_bill
 		icon = GFX_AST_insurance
-		x = -1
+		x = 0
 		y = 1
 		relative_position_id = AST_sound_finance
 		cost = 5
@@ -644,7 +2400,6 @@ show_ideas_tooltip = AST_richard_casey
 		completion_reward = {
 			custom_effect_tooltip = AST_modify_pe_tt
 			add_to_variable = { AST_pe_stability = 0.05 tooltip = AST_dmtt_pe_stability_g }
-			add_to_variable = { AST_pe_pop = 0.03 tooltip = AST_dmtt_pe_pop_g }
 			custom_effect_tooltip = AST_mb_consumer_imports_open_tt
 		}
 	}
@@ -652,7 +2407,7 @@ show_ideas_tooltip = AST_richard_casey
 	focus = {
 		id = AST_three_year_defence_programme
 		icon = GFX_AST_to_arms
-		x = 1
+		x = 0
 		y = 1
 		relative_position_id = AST_national_insurance_bill
 		cost = 5
@@ -707,7 +2462,7 @@ show_ideas_tooltip = AST_richard_casey
 	focus = {
 		id = AST_banking_royal_commission
 		icon = GFX_AST_trade_commonwealth
-		x = 1
+		x = 0
 		y = 1
 		relative_position_id = AST_air_power_first
 		cost = 5
@@ -737,7 +2492,7 @@ show_ideas_tooltip = AST_ben_chifley_treasurer
 	focus = {
 		id = AST_forty_hour_week
 		icon = GFX_focus_AST_all_for_one_one_for_all
-		x = -1
+		x = 0
 		y = 1
 		relative_position_id = AST_banking_royal_commission
 		cost = 5
@@ -779,9 +2534,8 @@ show_ideas_tooltip = AST_ben_chifley_treasurer
 			add_to_variable = { AST_pe_pp = 0.03 tooltip = AST_dmtt_pe_pp_g }
 			add_opinion_modifier = { target = USA modifier = AST_legation_opened }
 			reverse_add_opinion_modifier = { target = USA modifier = AST_legation_opened }
-			custom_effect_tooltip = AST_mb_iron_for_japan_open_tt
-			custom_effect_tooltip = AST_mb_open_markets_open_tt
-			custom_effect_tooltip = AST_mb_imperial_preference_open_tt
+			add_to_variable = { AST_cg_bonus_usa = 0.4 tooltip = AST_cargo_usa_tt }
+			hidden_effect = { AST_cargo_refresh = yes }
 		}
 	}
 
@@ -796,23 +2550,25 @@ show_ideas_tooltip = AST_ben_chifley_treasurer
 		search_filters = { FOCUS_FILTER_POLITICAL }
 		available = {
 			NOT = { has_country_flag = AST_campaign_open }
-			date > 1940.6.3
+			date > 1940.8.16
 		}
 		bypass = {
-			date > 1940.7.23
+			check_variable = { AST_election_no > 1.5 }
 		}
 		cancel_if_invalid = no
-		bypass_effect = {
-			set_variable = { AST_election_no = 2 }
-			AST_open_campaign = yes
-		}
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
+			add_political_power = 75
 			custom_effect_tooltip = AST_writs_issued_tt
-			set_variable = { AST_election_no = 2 }
-			AST_open_campaign = yes
+			hidden_effect = {
+				if = {
+					limit = { check_variable = { AST_election_no < 2 } }
+					set_variable = { AST_election_no = 2 }
+					AST_open_campaign = yes
+				}
+			}
 		}
 	}
 
@@ -851,7 +2607,7 @@ show_ideas_tooltip = AST_ben_chifley_treasurer
 	focus = {
 		id = AST_ban_the_communist_party
 		icon = GFX_focus_AST_the_red_pacific
-		x = -1
+		x = 0
 		y = 1
 		relative_position_id = AST_menzies_war_cabinet
 		cost = 5
@@ -875,7 +2631,7 @@ show_ideas_tooltip = AST_ben_chifley_treasurer
 	focus = {
 		id = AST_menzies_goes_to_london
 		icon = GFX_focus_eng_god_save_the_king
-		x = 1
+		x = 0
 		y = 1
 		relative_position_id = AST_ban_the_communist_party
 		cost = 5
@@ -901,7 +2657,7 @@ show_ideas_tooltip = AST_ben_chifley_treasurer
 	focus = {
 		id = AST_faddens_budget
 		icon = GFX_focus_AST_rural_concessions
-		x = -1
+		x = 0
 		y = 1
 		relative_position_id = AST_menzies_goes_to_london
 		cost = 5
@@ -958,7 +2714,7 @@ show_ideas_tooltip = AST_arthur_fadden_treasurer
 	focus = {
 		id = AST_uniform_income_tax
 		icon = GFX_AST_divert_funding
-		x = 1
+		x = 0
 		y = 1
 		relative_position_id = AST_curtins_war_cabinet
 		cost = 5
@@ -981,7 +2737,7 @@ show_ideas_tooltip = AST_arthur_fadden_treasurer
 	focus = {
 		id = AST_manpower_directorate_formed
 		icon = GFX_AST_speed_up
-		x = -1
+		x = 0
 		y = 1
 		relative_position_id = AST_uniform_income_tax
 		cost = 5
@@ -1005,7 +2761,7 @@ show_ideas_tooltip = AST_arthur_fadden_treasurer
 	focus = {
 		id = AST_curtin_fight_work_or_perish
 		icon = GFX_focus_AST_its_fight_work_or_perish
-		x = 1
+		x = 0
 		y = 1
 		relative_position_id = AST_manpower_directorate_formed
 		cost = 5
@@ -1048,7 +2804,7 @@ show_ideas_tooltip = AST_arthur_fadden_treasurer
 	focus = {
 		id = AST_writs_1943
 		icon = GFX_focus_AST_unification
-		x = 3
+		x = 2
 		y = 1
 		relative_position_id = AST_faddens_budget
 		cost = 5
@@ -1056,23 +2812,25 @@ show_ideas_tooltip = AST_arthur_fadden_treasurer
 		search_filters = { FOCUS_FILTER_POLITICAL }
 		available = {
 			NOT = { has_country_flag = AST_campaign_open }
-			date > 1943.5.3
+			date > 1943.7.16
 		}
 		bypass = {
-			date > 1943.6.22
+			check_variable = { AST_election_no > 2.5 }
 		}
 		cancel_if_invalid = no
-		bypass_effect = {
-			set_variable = { AST_election_no = 3 }
-			AST_open_campaign = yes
-		}
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
+			add_political_power = 75
 			custom_effect_tooltip = AST_writs_issued_tt
-			set_variable = { AST_election_no = 3 }
-			AST_open_campaign = yes
+			hidden_effect = {
+				if = {
+					limit = { check_variable = { AST_election_no < 3 } }
+					set_variable = { AST_election_no = 3 }
+					AST_open_campaign = yes
+				}
+			}
 		}
 	}
 
@@ -1102,7 +2860,7 @@ show_ideas_tooltip = AST_arthur_fadden_treasurer
 	focus = {
 		id = AST_a_liberal_party
 		icon = GFX_goal_AST_uap
-		x = -1
+		x = 0
 		y = 1
 		relative_position_id = AST_the_forgotten_people
 		cost = 5
@@ -1152,7 +2910,7 @@ show_ideas_tooltip = AST_nugget_coombs
 	focus = {
 		id = AST_full_employment_white_paper
 		icon = GFX_focus_AST_until_the_tide_of_battle_swings_alp
-		x = 1
+		x = 0
 		y = 1
 		relative_position_id = AST_post_war_reconstruction
 		cost = 5
@@ -1175,7 +2933,7 @@ show_ideas_tooltip = AST_nugget_coombs
 	focus = {
 		id = AST_the_light_on_the_hill
 		icon = GFX_focus_AST_the_ultimate_overseas_duty
-		x = -1
+		x = 0
 		y = 1
 		relative_position_id = AST_full_employment_white_paper
 		cost = 5
@@ -1220,7 +2978,7 @@ show_ideas_tooltip = AST_nugget_coombs
 	focus = {
 		id = AST_a_nation_come_of_age
 		icon = GFX_focus_AST_a_democratic_bulwark
-		x = 3
+		x = 2
 		y = 2
 		relative_position_id = AST_a_liberal_party
 		cost = 5
@@ -1245,7 +3003,7 @@ show_ideas_tooltip = AST_nugget_coombs
 	focus = {
 		id = AST_arsenal_of_the_south
 		icon = GFX_AST_build_in_australia
-		x = 24
+		x = 57
 		y = 0
 		cost = 5
 		mutually_exclusive = { focus = AST_national_development_programme }
@@ -1676,473 +3434,42 @@ show_ideas_tooltip = AST_laurence_hartnett
 	}
 
 	###########################################################
-	# THE TASMAN (Australia alone / New Zealand in the federation)
+	# THE COUNCIL OF DEFENCE (army, navy and air force under one roof)
 	###########################################################
 
 	focus = {
-		id = AST_the_tasman_question
-		icon = GFX_AST_clarify_anzac
-		x = 36
+		id = AST_the_council_of_defence
+		icon = GFX_focus_AST_all_for_one_one_for_all
+		x = 92
 		y = 0
 		cost = 5
-		search_filters = { FOCUS_FILTER_POLITICAL }
+		search_filters = { FOCUS_FILTER_ARMY_XP FOCUS_FILTER_NAVY_XP FOCUS_FILTER_AIR_XP }
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_political_power = 25
-			if = { limit = { country_exists = NZL }
-				NZL = { add_opinion_modifier = { target = ROOT modifier = AST_tasman_cousins } }
-				add_opinion_modifier = { target = NZL modifier = AST_tasman_cousins }
-			}
-		}
-	}
-
-	focus = {
-		id = AST_australia_alone
-		icon = GFX_focus_AST_undeniably_ours
-		x = -3
-		y = 1
-		relative_position_id = AST_the_tasman_question
-		cost = 5
-		prerequisite = { focus = AST_the_tasman_question }
-		mutually_exclusive = { focus = AST_section_six }
-		search_filters = { FOCUS_FILTER_POLITICAL }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_pp = 0.05 tooltip = AST_dmtt_pe_pp_g }
-			add_to_variable = { AST_pe_stability = 0.02 tooltip = AST_dmtt_pe_stability_g }
-		}
-	}
-
-	focus = {
-		id = AST_statute_of_westminster
-		icon = GFX_focus_AST_realize_the_value_of_british_citizenship
-		x = 0
-		y = 1
-		relative_position_id = AST_australia_alone
-		cost = 5
-		prerequisite = { focus = AST_australia_alone }
-		search_filters = { FOCUS_FILTER_POLITICAL }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			if = { limit = { is_subject = yes }
-				add_autonomy_ratio = { value = 0.25 localization = AST_westminster_adopted }
-			}
-			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_stability = 0.03 tooltip = AST_dmtt_pe_stability_g }
-			add_to_variable = { AST_pe_pp = 0.03 tooltip = AST_dmtt_pe_pp_g }
-		}
-	}
-
-	focus = {
-		id = AST_territory_of_papua
-		icon = GFX_AST_secure_papua
-		x = -2
-		y = 1
-		relative_position_id = AST_statute_of_westminster
-		cost = 5
-		prerequisite = { focus = AST_statute_of_westminster }
-		search_filters = { FOCUS_FILTER_ANNEXATION }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			523 = { add_core_of = ROOT }
-			623 = { add_core_of = ROOT }
-			523 = {
-				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
-			}
-		}
-	}
-
-	focus = {
-		id = AST_nauru_phosphate
-		icon = GFX_focus_generic_resource_extraction
-		x = 2
-		y = 1
-		relative_position_id = AST_statute_of_westminster
-		cost = 5
-		prerequisite = { focus = AST_statute_of_westminster }
-		search_filters = { FOCUS_FILTER_INDUSTRY }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_resources = 0.03 tooltip = AST_dmtt_pe_resources_g }
-			add_to_variable = { AST_export_receipts = 20 tooltip = AST_receipts_tt }
-		}
-	}
-
-	focus = {
-		id = AST_the_mandated_territory
-		icon = GFX_focus_AST_northern_advancement
-		x = 0
-		y = 1
-		relative_position_id = AST_statute_of_westminster
-		cost = 5
-		prerequisite = { focus = AST_statute_of_westminster }
-		search_filters = { FOCUS_FILTER_ANNEXATION }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			979 = { add_core_of = ROOT }
-			737 = { add_core_of = ROOT }
-			1070 = { add_core_of = ROOT }
-			add_to_variable = { AST_export_receipts = 15 tooltip = AST_receipts_tt }
-		}
-	}
-
-	focus = {
-		id = AST_develop_port_moresby
-		icon = GFX_goal_generic_construct_naval_dockyard
-		x = 0
-		y = 1
-		relative_position_id = AST_territory_of_papua
-		cost = 5
-		prerequisite = { focus = AST_territory_of_papua }
-		search_filters = { FOCUS_FILTER_INDUSTRY }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			523 = {
-				add_building_construction = { type = air_base level = 2 instant_build = yes }
-			}
-			523 = {
-				add_building_construction = { type = naval_base level = 2 province = { all_provinces = yes limit_to_naval_base = yes } instant_build = yes }
-			}
-			523 = {
-				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
-			}
-		}
-	}
-
-	focus = {
-		id = AST_australian_antarctic_territory
-		icon = GFX_focus_generic_world_peace
-		x = 0
-		y = 1
-		relative_position_id = AST_nauru_phosphate
-		cost = 5
-		prerequisite = { focus = AST_nauru_phosphate }
-		search_filters = { FOCUS_FILTER_RESEARCH }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_research = 0.01 tooltip = AST_dmtt_pe_research_g }
-			add_political_power = 50
-		}
-	}
-
-	focus = {
-		id = AST_an_australian_monroe_doctrine
-		icon = GFX_focus_AST_dividing_the_pacific
-		x = 0
-		y = 2
-		relative_position_id = AST_the_mandated_territory
-		cost = 5
-		prerequisite = { focus = AST_the_mandated_territory }
-		prerequisite = { focus = AST_develop_port_moresby }
-		search_filters = { FOCUS_FILTER_ANNEXATION }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			every_state = {
-				limit = { OR = { state = 721 state = 669 state = 1057 state = 1058 state = 1054 } NOT = { is_owned_by = ROOT } }
-				add_claim_by = ROOT
-			}
+			army_experience = 15
+			navy_experience = 15
+			air_experience = 15
+			add_command_power = 25
 			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_core_def = 0.05 tooltip = AST_dmtt_da_core_def_g }
-			custom_effect_tooltip = AST_modify_sq_tt
-			add_to_variable = { AST_sq_range = 0.1 tooltip = AST_dmtt_sq_range_g }
-		}
-	}
-
-	focus = {
-		id = AST_the_canberra_pact
-		icon = GFX_focus_generic_western_pacific_agreement
-		x = 3
-		y = 1
-		relative_position_id = AST_australia_alone
-		cost = 5
-		prerequisite = { focus = AST_australia_alone focus = AST_section_six }
-		search_filters = { FOCUS_FILTER_POLITICAL }
-		available = {
-			NOT = { has_country_flag = AST_nzl_federated }
-			country_exists = NZL
-			NOT = { has_war_with = NZL }
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_canberra_pact_tt
-			custom_effect_tooltip = available_political_advisor
-show_ideas_tooltip = AST_herbert_evatt_minister
-			hidden_effect = {
-				NZL = { country_event = { id = AST.60 } }
-			}
-		}
-	}
-
-	focus = {
-		id = AST_section_six
-		icon = GFX_r56_goal_generic_befriend_australia
-		x = 3
-		y = 1
-		relative_position_id = AST_the_tasman_question
-		cost = 5
-		prerequisite = { focus = AST_the_tasman_question }
-		mutually_exclusive = { focus = AST_australia_alone }
-		search_filters = { FOCUS_FILTER_POLITICAL }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			if = { limit = { country_exists = NZL }
-				NZL = { add_opinion_modifier = { target = ROOT modifier = AST_tasman_cousins } }
-			}
-			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_shortage = -0.1 tooltip = AST_dmtt_pe_shortage_g }
-		}
-	}
-
-	focus = {
-		id = AST_the_federation_convention
-		icon = GFX_goal_NZL_fraser
-		x = 0
-		y = 1
-		relative_position_id = AST_section_six
-		cost = 5
-		prerequisite = { focus = AST_section_six }
-		search_filters = { FOCUS_FILTER_ANNEXATION }
-		available = {
-			country_exists = NZL
-			NOT = { has_war_with = NZL }
-			NOT = { has_country_flag = AST_nzl_refused }
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_federation_offer_tt
-			hidden_effect = {
-				NZL = { country_event = { id = AST.50 days = 3 } }
-			}
-		}
-	}
-
-	focus = {
-		id = AST_states_of_australasia
-		icon = GFX_goal_NZL_flags
-		x = 0
-		y = 1
-		relative_position_id = AST_the_federation_convention
-		cost = 5
-		prerequisite = { focus = AST_the_federation_convention }
-		search_filters = { FOCUS_FILTER_ANNEXATION }
-		available = {
-			has_country_flag = AST_nzl_federated
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			every_state = {
-				limit = { OR = { state = 284 state = 723 state = 1026 state = 1027 state = 1067 state = 726 } is_owned_by = ROOT }
-				add_core_of = ROOT
-			}
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_conscription = 0.05 tooltip = AST_dmtt_da_conscription_g }
-		}
-	}
-
-	focus = {
-		id = AST_auckland_and_devonport
-		icon = GFX_goal_NZL_coa_navy
-		x = -1
-		y = 1
-		relative_position_id = AST_states_of_australasia
-		cost = 5
-		prerequisite = { focus = AST_states_of_australasia }
-		search_filters = { FOCUS_FILTER_INDUSTRY }
-		available = {
-			has_country_flag = AST_nzl_federated
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			1026 = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = { type = dockyard level = 2 instant_build = yes }
-			}
-			custom_effect_tooltip = AST_modify_sq_tt
-			add_to_variable = { AST_sq_navy_xp = 0.05 tooltip = AST_dmtt_sq_navy_xp_g }
-		}
-	}
-
-	focus = {
-		id = AST_hutt_valley_industry
-		icon = GFX_goal_NZL_bt
-		x = 1
-		y = 1
-		relative_position_id = AST_states_of_australasia
-		cost = 5
-		prerequisite = { focus = AST_states_of_australasia }
-		search_filters = { FOCUS_FILTER_INDUSTRY }
-		available = {
-			has_country_flag = AST_nzl_federated
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			284 = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
-			}
-			284 = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
-			}
-		}
-	}
-
-	focus = {
-		id = AST_the_maori_battalion
-		icon = GFX_goal_NZL_maori_friendly
-		x = 3
-		y = 1
-		relative_position_id = AST_states_of_australasia
-		cost = 5
-		prerequisite = { focus = AST_states_of_australasia }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		available = {
-			has_country_flag = AST_nzl_federated
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_inf_atk = 0.03 tooltip = AST_dmtt_da_inf_atk_g }
-			add_to_variable = { AST_da_morale = 0.05 tooltip = AST_dmtt_da_morale_g }
-			add_corps_commander_role = {
-				character = AST_howard_kippenberger
-				traits = { commando }
-				skill = 4
-				attack_skill = 3
-				defense_skill = 4
-				planning_skill = 4
-				logistics_skill = 2
-			}
-		}
-	}
-
-	focus = {
-		id = AST_canterbury_plains
-		icon = GFX_focus_generic_self_management
-		x = -1
-		y = 1
-		relative_position_id = AST_auckland_and_devonport
-		cost = 5
-		prerequisite = { focus = AST_auckland_and_devonport }
-		search_filters = { FOCUS_FILTER_INDUSTRY }
-		available = {
-			has_country_flag = AST_nzl_federated
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			723 = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
-			}
-			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_stability = 0.02 tooltip = AST_dmtt_pe_stability_g }
-		}
-	}
-
-	focus = {
-		id = AST_otago_gold
-		icon = GFX_focus_generic_mining_industry
-		x = -1
-		y = 1
-		relative_position_id = AST_hutt_valley_industry
-		cost = 5
-		prerequisite = { focus = AST_hutt_valley_industry }
-		search_filters = { FOCUS_FILTER_INDUSTRY }
-		available = {
-			has_country_flag = AST_nzl_federated
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			add_to_variable = { AST_export_receipts = 25 tooltip = AST_receipts_tt }
-			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_resources = 0.03 tooltip = AST_dmtt_pe_resources_g }
-		}
-	}
-
-	focus = {
-		id = AST_the_commonwealth_of_australasia
-		icon = GFX_goal_NZL_coat
-		x = 1
-		y = 1
-		relative_position_id = AST_canterbury_plains
-		cost = 5
-		prerequisite = { focus = AST_canterbury_plains }
-		prerequisite = { focus = AST_otago_gold }
-		search_filters = { FOCUS_FILTER_POLITICAL }
-		available = {
-			has_country_flag = AST_nzl_federated
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_stability = 0.05 tooltip = AST_dmtt_pe_stability_g }
-			add_to_variable = { AST_pe_pp = 0.05 tooltip = AST_dmtt_pe_pp_g }
-			add_to_variable = { AST_pe_output = 0.03 tooltip = AST_dmtt_pe_output_g }
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_conscription = 0.03 tooltip = AST_dmtt_da_conscription_g }
-			add_corps_commander_role = {
-				character = AST_bernard_freyberg
-				traits = { brilliant_strategist }
-				skill = 4
-				attack_skill = 4
-				defense_skill = 4
-				planning_skill = 3
-				logistics_skill = 3
-			}
+			add_to_variable = { AST_da_cmd_max = 20 tooltip = AST_dmtt_da_cmd_max_g }
+			add_to_variable = { AST_da_cmd_gain = 0.1 tooltip = AST_dmtt_da_cmd_gain_g }
 		}
 	}
 
 	###########################################################
-	# ARMY (the boomerang: out to the desert, back through the jungle)
+	# ARMY (arms, the Second AIF and its schools, the home army)
 	###########################################################
 
 	focus = {
 		id = AST_the_australian_military_forces
 		icon = GFX_focus_AST_australian_military_forces
-		x = 51
-		y = 0
+		x = -20
+		y = 1
+		relative_position_id = AST_the_council_of_defence
 		cost = 5
+		prerequisite = { focus = AST_the_council_of_defence }
 		search_filters = { FOCUS_FILTER_ARMY_XP }
 		ai_will_do = {
 			factor = 1
@@ -2150,377 +3477,16 @@ show_ideas_tooltip = AST_herbert_evatt_minister
 		completion_reward = {
 			army_experience = 25
 			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_army_xp = 0.05 tooltip = AST_dmtt_da_army_xp_g }
+			add_to_variable = { AST_da_army_xp = 0.1 tooltip = AST_dmtt_da_army_xp_g }
 			custom_effect_tooltip = available_chief_of_army
 show_ideas_tooltip = AST_vernon_sturdee_chief
 		}
 	}
 
 	focus = {
-		id = AST_raise_the_second_aif
-		icon = GFX_focus_AST_second_australian_imperial_force
-		x = -4
-		y = 1
-		relative_position_id = AST_the_australian_military_forces
-		cost = 5
-		prerequisite = { focus = AST_the_australian_military_forces }
-		search_filters = { FOCUS_FILTER_ARMY_XP FOCUS_FILTER_MANPOWER }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_morale = 0.05 tooltip = AST_dmtt_da_morale_g }
-			add_to_variable = { AST_da_conscription = 0.03 tooltip = AST_dmtt_da_conscription_g }
-			army_experience = 15
-		}
-	}
-
-	focus = {
-		id = AST_the_sixth_division_sails
-		icon = GFX_focus_AST_diggers
-		x = 0
-		y = 1
-		relative_position_id = AST_raise_the_second_aif
-		cost = 5
-		prerequisite = { focus = AST_raise_the_second_aif }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_inf_atk = 0.05 tooltip = AST_dmtt_da_inf_atk_g }
-			add_corps_commander_role = {
-				character = AST_arthur_allen
-				skill = 3
-				attack_skill = 3
-				defense_skill = 3
-				planning_skill = 2
-				logistics_skill = 3
-				traits = { trait_engineer }
-			}
-		}
-	}
-
-	focus = {
-		id = AST_bardia_and_tobruk
-		icon = GFX_AST_lessons_from_the_desert
-		x = -2
-		y = 1
-		relative_position_id = AST_the_sixth_division_sails
-		cost = 5
-		prerequisite = { focus = AST_the_sixth_division_sails }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_breakthrough = 0.05 tooltip = AST_dmtt_da_breakthrough_g }
-			add_to_variable = { AST_da_hot = 0.15 tooltip = AST_dmtt_da_hot_g }
-			add_corps_commander_role = {
-				character = AST_iven_mackay
-				skill = 3
-				attack_skill = 3
-				defense_skill = 3
-				planning_skill = 3
-				logistics_skill = 2
-				traits = {  }
-			}
-		}
-	}
-
-	focus = {
-		id = AST_greece_and_crete
-		icon = GFX_focus_AST_anzac_spirit
-		x = 0
-		y = 1
-		relative_position_id = AST_the_sixth_division_sails
-		cost = 5
-		prerequisite = { focus = AST_the_sixth_division_sails }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_retreat = 0.1 tooltip = AST_dmtt_da_retreat_g }
-			add_to_variable = { AST_da_morale = 0.05 tooltip = AST_dmtt_da_morale_g }
-			add_corps_commander_role = {
-				character = AST_edmund_herring
-				skill = 3
-				attack_skill = 2
-				defense_skill = 4
-				planning_skill = 3
-				logistics_skill = 3
-				traits = {  }
-			}
-		}
-	}
-
-	focus = {
-		id = AST_the_rats_of_tobruk
-		icon = GFX_focus_AST_rats_tobruk
-		x = 2
-		y = 1
-		relative_position_id = AST_the_sixth_division_sails
-		cost = 5
-		prerequisite = { focus = AST_the_sixth_division_sails }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_dig = 0.1 tooltip = AST_dmtt_da_dig_g }
-			add_to_variable = { AST_da_inf_def = 0.05 tooltip = AST_dmtt_da_inf_def_g }
-			add_corps_commander_role = {
-				character = AST_john_lavarack
-				skill = 3
-				attack_skill = 2
-				defense_skill = 4
-				planning_skill = 3
-				logistics_skill = 2
-				traits = {  }
-			}
-		}
-	}
-
-	focus = {
-		id = AST_the_ninth_at_alamein
-		icon = GFX_focus_AST_australian_regular_army
-		x = -1
-		y = 1
-		relative_position_id = AST_the_rats_of_tobruk
-		cost = 5
-		prerequisite = { focus = AST_the_rats_of_tobruk }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_inf_def = 0.05 tooltip = AST_dmtt_da_inf_def_g }
-			add_to_variable = { AST_da_art_atk = 0.03 tooltip = AST_dmtt_da_art_atk_g }
-			add_corps_commander_role = {
-				character = AST_victor_windeyer
-				traits = { desert_fox }
-				skill = 3
-				attack_skill = 3
-				defense_skill = 3
-				planning_skill = 3
-				logistics_skill = 2
-			}
-		}
-	}
-
-	focus = {
-		id = AST_bring_the_boys_home
-		icon = GFX_focus_AST_never_gallipoli_alp
-		x = 3
-		y = 1
-		relative_position_id = AST_the_ninth_at_alamein
-		cost = 5
-		prerequisite = { focus = AST_the_ninth_at_alamein focus = AST_the_militia_bill }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			army_experience = 50
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_army_xp = 0.1 tooltip = AST_dmtt_da_army_xp_g }
-			add_corps_commander_role = {
-				character = AST_sydney_rowell
-				skill = 3
-				attack_skill = 3
-				defense_skill = 3
-				planning_skill = 3
-				logistics_skill = 3
-				traits = {  }
-			}
-		}
-	}
-
-	focus = {
-		id = AST_the_thirty_ninth_battalion
-		icon = GFX_focus_generic_jungle_troops
-		x = -3
-		y = 1
-		relative_position_id = AST_bring_the_boys_home
-		cost = 5
-		prerequisite = { focus = AST_bring_the_boys_home }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_core_def = 0.05 tooltip = AST_dmtt_da_core_def_g }
-			add_to_variable = { AST_da_terrain = 0.03 tooltip = AST_dmtt_da_terrain_g }
-			add_corps_commander_role = {
-				character = AST_arnold_potts
-				traits = { jungle_rat }
-				skill = 3
-				attack_skill = 2
-				defense_skill = 4
-				planning_skill = 2
-				logistics_skill = 3
-			}
-		}
-	}
-
-	focus = {
-		id = AST_milne_bay
-		icon = GFX_focus_AST_until_the_tide_of_battle_swings
-		x = -1
-		y = 1
-		relative_position_id = AST_bring_the_boys_home
-		cost = 5
-		prerequisite = { focus = AST_bring_the_boys_home }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_inf_atk = 0.05 tooltip = AST_dmtt_da_inf_atk_g }
-			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_war_support = 0.03 tooltip = AST_dmtt_pe_war_support_g }
-			add_corps_commander_role = {
-				character = AST_cyril_clowes
-				traits = { trickster }
-				skill = 3
-				attack_skill = 3
-				defense_skill = 4
-				planning_skill = 3
-				logistics_skill = 2
-			}
-		}
-	}
-
-	focus = {
-		id = AST_canungra
-		icon = GFX_focus_generic_jungle_training
-		x = 1
-		y = 1
-		relative_position_id = AST_bring_the_boys_home
-		cost = 5
-		prerequisite = { focus = AST_bring_the_boys_home }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_terrain = 0.05 tooltip = AST_dmtt_da_terrain_g }
-			add_to_variable = { AST_da_hot = 0.15 tooltip = AST_dmtt_da_hot_g }
-			add_to_variable = { AST_da_heat = -0.1 tooltip = AST_dmtt_da_heat_g }
-			add_to_variable = { AST_da_training = -0.05 tooltip = AST_dmtt_da_training_g }
-		}
-	}
-
-	focus = {
-		id = AST_the_jungle_division
-		icon = GFX_AST_jungle_warfare
-		x = 0
-		y = 1
-		relative_position_id = AST_milne_bay
-		cost = 5
-		prerequisite = { focus = AST_milne_bay }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_supply = -0.05 tooltip = AST_dmtt_da_supply_g }
-			add_to_variable = { AST_da_army_org = 0.05 tooltip = AST_dmtt_da_army_org_g }
-			add_corps_commander_role = {
-				character = AST_jack_stevens
-				traits = { jungle_rat }
-				skill = 3
-				attack_skill = 3
-				defense_skill = 3
-				planning_skill = 3
-				logistics_skill = 3
-			}
-		}
-	}
-
-	focus = {
-		id = AST_tropical_scale_equipment
-		icon = GFX_AST_Owen
-		x = 0
-		y = 1
-		relative_position_id = AST_canungra
-		cost = 5
-		prerequisite = { focus = AST_canungra }
-		search_filters = { FOCUS_FILTER_RESEARCH }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_art_atk = 0.05 tooltip = AST_dmtt_da_art_atk_g }
-			add_tech_bonus = {
-				name = AST_tropical_scale_equipment
-				bonus = 0.5
-				uses = 1
-				category = artillery
-			}
-			add_corps_commander_role = {
-				character = AST_heathcote_hammer
-				traits = { brilliant_strategist }
-				skill = 3
-				attack_skill = 4
-				defense_skill = 2
-				planning_skill = 3
-				logistics_skill = 2
-			}
-		}
-	}
-
-	focus = {
-		id = AST_masters_of_the_jungle
-		icon = GFX_AST_Bush_Warriors
-		x = 1
-		y = 1
-		relative_position_id = AST_the_jungle_division
-		cost = 5
-		prerequisite = { focus = AST_the_jungle_division }
-		prerequisite = { focus = AST_tropical_scale_equipment }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_inf_atk = 0.05 tooltip = AST_dmtt_da_inf_atk_g }
-			add_to_variable = { AST_da_terrain = 0.05 tooltip = AST_dmtt_da_terrain_g }
-			add_to_variable = { AST_da_recon = 0.1 tooltip = AST_dmtt_da_recon_g }
-			add_doctrine_cost_reduction = {
-				cost_reduction = 0.5
-				uses = 2
-				category = land_doctrine
-			}
-			add_corps_commander_role = {
-				character = AST_william_bridgeford
-				traits = {  }
-				skill = 3
-				attack_skill = 2
-				defense_skill = 3
-				planning_skill = 4
-				logistics_skill = 3
-			}
-		}
-	}
-
-	focus = {
 		id = AST_the_owen_gun
 		icon = GFX_focus_AST_owen_gun
-		x = 0
+		x = -7
 		y = 1
 		relative_position_id = AST_the_australian_military_forces
 		cost = 5
@@ -2533,20 +3499,48 @@ show_ideas_tooltip = AST_vernon_sturdee_chief
 			add_tech_bonus = {
 				name = AST_the_owen_gun
 				bonus = 0.75
-				uses = 1
+				uses = 2
 				category = infantry_weapons
 			}
 			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_inf_atk = 0.03 tooltip = AST_dmtt_da_inf_atk_g }
+			add_to_variable = { AST_da_inf_atk = 0.05 tooltip = AST_dmtt_da_inf_atk_g }
 			custom_effect_tooltip = available_theorist
 show_ideas_tooltip = AST_evelyn_owen
 		}
 	}
 
 	focus = {
+		id = AST_tropical_scale_equipment
+		icon = GFX_AST_homegrown_weapons
+		x = -1
+		y = 1
+		relative_position_id = AST_the_owen_gun
+		cost = 5
+		prerequisite = { focus = AST_the_owen_gun }
+		search_filters = { FOCUS_FILTER_RESEARCH }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			add_tech_bonus = {
+				name = AST_tropical_scale_equipment
+				bonus = 0.5
+				uses = 2
+				category = artillery
+			}
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_art_atk = 0.1 tooltip = AST_dmtt_da_art_atk_g }
+			AST_henry_wynter = {
+				add_attack = 1
+				add_logistics = 1
+			}
+		}
+	}
+
+	focus = {
 		id = AST_bren_carriers_from_ford
 		icon = GFX_goal_AST_R56_dingo_scout_car
-		x = 0
+		x = 1
 		y = 1
 		relative_position_id = AST_the_owen_gun
 		cost = 5
@@ -2559,11 +3553,13 @@ show_ideas_tooltip = AST_evelyn_owen
 			add_tech_bonus = {
 				name = AST_bren_carriers_from_ford
 				bonus = 0.5
-				uses = 1
+				uses = 2
 				category = motorized_equipment
 				category = cat_armored_cars
 			}
-			add_equipment_to_stockpile = { type = motorized_equipment_1 amount = 150 producer = AST }
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_army_speed = 0.05 tooltip = AST_dmtt_da_army_speed_g }
+			add_equipment_to_stockpile = { type = motorized_equipment_1 amount = 500 producer = AST }
 		}
 	}
 
@@ -2582,31 +3578,166 @@ show_ideas_tooltip = AST_evelyn_owen
 		completion_reward = {
 			add_tech_bonus = {
 				name = AST_the_sentinel_tank
-				bonus = 0.5
+				bonus = 0.75
 				uses = 2
 				category = armor
 				category = cat_medium_armor
 			}
 			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_armor_atk = 0.05 tooltip = AST_dmtt_da_armor_atk_g }
+			add_to_variable = { AST_da_armor_atk = 0.1 tooltip = AST_dmtt_da_armor_atk_g }
+			AST_horace_robertson = {
+				add_skill_level = 1
+				add_attack = 1
+				add_unit_leader_trait = panzer_leader
+			}
+			AST_john_northcott = {
+				add_skill_level = 1
+				add_planning = 1
+				add_logistics = 1
+			}
 		}
 	}
 
 	focus = {
-		id = AST_desert_lessons
-		icon = GFX_AST_armor_for_aif
-		x = -1
+		id = AST_raise_the_second_aif
+		icon = GFX_focus_AST_second_australian_imperial_force
+		x = 0
 		y = 1
-		relative_position_id = AST_greece_and_crete
+		relative_position_id = AST_the_australian_military_forces
 		cost = 5
-		prerequisite = { focus = AST_greece_and_crete }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
+		prerequisite = { focus = AST_the_australian_military_forces }
+		search_filters = { FOCUS_FILTER_ARMY_XP FOCUS_FILTER_MANPOWER }
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
 			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_conscription = 0.05 tooltip = AST_dmtt_da_conscription_g }
+			army_experience = 25
+			custom_effect_tooltip = AST_aif_division_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_template = "AIF Division" } }
+					division_template = {
+						name = "AIF Division"
+						regiments = {
+							infantry = { x = 0 y = 0 }
+							infantry = { x = 0 y = 1 }
+							infantry = { x = 0 y = 2 }
+							infantry = { x = 0 y = 3 }
+							infantry = { x = 1 y = 0 }
+							infantry = { x = 1 y = 1 }
+							infantry = { x = 1 y = 2 }
+							infantry = { x = 1 y = 3 }
+							infantry = { x = 2 y = 0 }
+							infantry = { x = 2 y = 1 }
+							infantry = { x = 2 y = 2 }
+							artillery_brigade = { x = 3 y = 0 }
+							artillery_brigade = { x = 3 y = 1 }
+							artillery_brigade = { x = 3 y = 2 }
+							artillery_brigade = { x = 3 y = 3 }
+							artillery_brigade = { x = 4 y = 0 }
+							artillery_brigade = { x = 4 y = 1 }
+							artillery_brigade = { x = 4 y = 2 }
+							artillery_brigade = { x = 4 y = 3 }
+						}
+						support = {
+							engineer = { x = 0 y = 0 }
+							logistics_company = { x = 0 y = 1 }
+							field_hospital = { x = 0 y = 2 }
+							maintenance_company = { x = 0 y = 3 }
+							signal_company = { x = 0 y = 4 }
+						}
+					}
+				}
+				random_owned_controlled_state = {
+					prioritize = { 285 517 }
+					limit = { is_core_of = ROOT }
+					create_unit = {
+						division = "name = \"6th Australian Division\" division_template = \"AIF Division\" start_experience_factor = 0.3 start_equipment_factor = 1"
+						owner = ROOT
+					}
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = AST_blamey_commands_the_aif
+		icon = GFX_focus_AST_australian_regular_army
+		x = -1
+		y = 1
+		relative_position_id = AST_raise_the_second_aif
+		cost = 5
+		prerequisite = { focus = AST_raise_the_second_aif }
+		mutually_exclusive = { focus = AST_bennett_commands_the_aif }
+		search_filters = { FOCUS_FILTER_MILITARY_CHARACTER }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			AST_thomas_blamey = {
+				add_skill_level = 1
+				add_planning = 2
+				add_logistics = 2
+				if = { limit = { is_field_marshal = no } promote_leader = yes }
+			}
+			custom_effect_tooltip = AST_modify_da_tt
 			add_to_variable = { AST_da_planning = 0.1 tooltip = AST_dmtt_da_planning_g }
+			add_to_variable = { AST_da_planning_speed = 0.1 tooltip = AST_dmtt_da_planning_speed_g }
+			add_to_variable = { AST_da_cmd_max = 20 tooltip = AST_dmtt_da_cmd_max_g }
+		}
+	}
+
+	focus = {
+		id = AST_bennett_commands_the_aif
+		icon = GFX_focus_AST_larrikinism
+		x = 1
+		y = 1
+		relative_position_id = AST_raise_the_second_aif
+		cost = 5
+		prerequisite = { focus = AST_raise_the_second_aif }
+		mutually_exclusive = { focus = AST_blamey_commands_the_aif }
+		search_filters = { FOCUS_FILTER_MILITARY_CHARACTER }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			AST_gordon_bennett = {
+				add_skill_level = 1
+				add_attack = 2
+				add_defense = 2
+				if = { limit = { is_field_marshal = no } promote_leader = yes }
+			}
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_army_atk = 0.05 tooltip = AST_dmtt_da_army_atk_g }
+			add_to_variable = { AST_da_breakthrough = 0.1 tooltip = AST_dmtt_da_breakthrough_g }
+			add_to_variable = { AST_da_morale = 0.05 tooltip = AST_dmtt_da_morale_g }
+		}
+	}
+
+	focus = {
+		id = AST_desert_lessons
+		icon = GFX_focus_generic_camel_corps
+		x = -2
+		y = 1
+		relative_position_id = AST_blamey_commands_the_aif
+		cost = 5
+		prerequisite = { focus = AST_blamey_commands_the_aif focus = AST_bennett_commands_the_aif }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = {
+				localization_key = generic_enables_tech_tt
+				TECH_EFFECT = tech_effect|AST_sons_of_the_outback
+				TECH_NAME = AST_sons_of_the_outback
+			}
+			hidden_effect = { set_technology = { AST_sons_of_the_outback = 1 } }
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_heat = -0.1 tooltip = AST_dmtt_da_heat_g }
+			add_to_variable = { AST_da_supply = -0.05 tooltip = AST_dmtt_da_supply_g }
 			add_doctrine_cost_reduction = {
 				cost_reduction = 0.5
 				uses = 1
@@ -2616,13 +3747,93 @@ show_ideas_tooltip = AST_evelyn_owen
 	}
 
 	focus = {
-		id = AST_independent_companies
-		icon = GFX_focus_AST_call_that_a_knife
+		id = AST_the_rats_of_tobruk
+		icon = GFX_focus_AST_rats_tobruk
 		x = -1
 		y = 1
-		relative_position_id = AST_the_thirty_ninth_battalion
+		relative_position_id = AST_desert_lessons
 		cost = 5
-		prerequisite = { focus = AST_the_thirty_ninth_battalion }
+		prerequisite = { focus = AST_desert_lessons }
+		mutually_exclusive = { focus = AST_bardia_and_tobruk }
+		search_filters = { FOCUS_FILTER_MILITARY_CHARACTER }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			AST_leslie_morshead = {
+				add_skill_level = 1
+				add_defense = 1
+				add_logistics = 2
+			}
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_dig = 0.15 tooltip = AST_dmtt_da_dig_g }
+			add_to_variable = { AST_da_inf_def = 0.1 tooltip = AST_dmtt_da_inf_def_g }
+		}
+	}
+
+	focus = {
+		id = AST_bardia_and_tobruk
+		icon = GFX_AST_lessons_from_the_desert
+		x = 1
+		y = 1
+		relative_position_id = AST_desert_lessons
+		cost = 5
+		prerequisite = { focus = AST_desert_lessons }
+		mutually_exclusive = { focus = AST_the_rats_of_tobruk }
+		search_filters = { FOCUS_FILTER_MILITARY_CHARACTER }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			AST_iven_mackay = {
+				add_skill_level = 2
+				add_attack = 2
+				add_planning = 1
+				add_unit_leader_trait = fortress_buster
+			}
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_inf_atk = 0.05 tooltip = AST_dmtt_da_inf_atk_g }
+			add_to_variable = { AST_da_breakthrough = 0.1 tooltip = AST_dmtt_da_breakthrough_g }
+		}
+	}
+
+	focus = {
+		id = AST_the_ninth_at_alamein
+		icon = GFX_focus_AST_diggers
+		x = 1
+		y = 1
+		relative_position_id = AST_the_rats_of_tobruk
+		cost = 5
+		prerequisite = { focus = AST_the_rats_of_tobruk focus = AST_bardia_and_tobruk }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_art_atk = 0.05 tooltip = AST_dmtt_da_art_atk_g }
+			add_to_variable = { AST_da_army_xp = 0.1 tooltip = AST_dmtt_da_army_xp_g }
+			add_doctrine_cost_reduction = {
+				cost_reduction = 0.5
+				uses = 1
+				category = land_doctrine
+			}
+			AST_george_wootten = {
+				add_skill_level = 1
+				add_attack = 1
+				add_defense = 1
+			}
+		}
+	}
+
+	focus = {
+		id = AST_independent_companies
+		icon = GFX_focus_AST_call_that_a_knife
+		x = 1
+		y = 1
+		relative_position_id = AST_blamey_commands_the_aif
+		cost = 5
+		prerequisite = { focus = AST_blamey_commands_the_aif focus = AST_bennett_commands_the_aif }
 		search_filters = { FOCUS_FILTER_ARMY_XP }
 		ai_will_do = {
 			factor = 1
@@ -2631,6 +3842,12 @@ show_ideas_tooltip = AST_evelyn_owen
 			custom_effect_tooltip = AST_modify_da_tt
 			add_to_variable = { AST_da_sf_cap = 0.1 tooltip = AST_dmtt_da_sf_cap_g }
 			add_to_variable = { AST_da_recon = 0.05 tooltip = AST_dmtt_da_recon_g }
+			add_tech_bonus = {
+				name = AST_independent_companies
+				bonus = 0.5
+				uses = 1
+				category = cat_special_forces_generic
+			}
 		}
 	}
 
@@ -2647,14 +3864,14 @@ show_ideas_tooltip = AST_evelyn_owen
 			factor = 1
 		}
 		completion_reward = {
+			custom_effect_tooltip = {
+				localization_key = generic_enables_tech_tt
+				TECH_EFFECT = tech_effect|AST_commando_school
+				TECH_NAME = AST_commando_school
+			}
+			hidden_effect = { set_technology = { AST_commando_school = 1 } }
 			custom_effect_tooltip = AST_modify_da_tt
 			add_to_variable = { AST_da_sf_cap = 0.05 tooltip = AST_dmtt_da_sf_cap_g }
-			add_tech_bonus = {
-				name = AST_services_reconnaissance_department
-				bonus = 0.5
-				uses = 1
-				category = cat_special_forces_generic
-			}
 		}
 	}
 
@@ -2672,17 +3889,147 @@ show_ideas_tooltip = AST_evelyn_owen
 		}
 		completion_reward = {
 			army_experience = 25
-			navy_experience = 15
+			navy_experience = 25
 			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_sf_cap = 0.05 tooltip = AST_dmtt_da_sf_cap_g }
+			add_to_variable = { AST_da_amphib = 0.1 tooltip = AST_dmtt_da_amphib_g }
 			add_to_variable = { AST_da_recon = 0.05 tooltip = AST_dmtt_da_recon_g }
+		}
+	}
+
+	focus = {
+		id = AST_canungra
+		icon = GFX_focus_generic_jungle_training
+		x = 4
+		y = 1
+		relative_position_id = AST_blamey_commands_the_aif
+		cost = 5
+		prerequisite = { focus = AST_blamey_commands_the_aif focus = AST_bennett_commands_the_aif }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = {
+				localization_key = generic_enables_tech_tt
+				TECH_EFFECT = tech_effect|AST_jungle_diggers
+				TECH_NAME = AST_jungle_diggers
+			}
+			hidden_effect = { set_technology = { AST_jungle_diggers = 1 } }
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_hot = 0.15 tooltip = AST_dmtt_da_hot_g }
+			add_to_variable = { AST_da_heat = -0.1 tooltip = AST_dmtt_da_heat_g }
+			add_doctrine_cost_reduction = {
+				cost_reduction = 0.5
+				uses = 1
+				category = land_doctrine
+			}
+		}
+	}
+
+	focus = {
+		id = AST_the_thirty_ninth_battalion
+		icon = GFX_focus_generic_jungle_troops
+		x = -1
+		y = 1
+		relative_position_id = AST_canungra
+		cost = 5
+		prerequisite = { focus = AST_canungra }
+		mutually_exclusive = { focus = AST_milne_bay }
+		search_filters = { FOCUS_FILTER_MILITARY_CHARACTER }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			AST_alan_vasey = {
+				add_skill_level = 1
+				add_attack = 2
+				add_planning = 1
+				add_unit_leader_trait = jungle_rat
+			}
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_abroad_atk = 0.1 tooltip = AST_dmtt_da_abroad_atk_g }
+		}
+	}
+
+	focus = {
+		id = AST_milne_bay
+		icon = GFX_focus_AST_until_the_tide_of_battle_swings
+		x = 1
+		y = 1
+		relative_position_id = AST_canungra
+		cost = 5
+		prerequisite = { focus = AST_canungra }
+		mutually_exclusive = { focus = AST_the_thirty_ninth_battalion }
+		search_filters = { FOCUS_FILTER_MILITARY_CHARACTER }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			AST_kenneth_eather = {
+				add_skill_level = 1
+				add_attack = 1
+				add_defense = 2
+				add_unit_leader_trait = jungle_rat
+			}
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_abroad_def = 0.1 tooltip = AST_dmtt_da_abroad_def_g }
+		}
+	}
+
+	focus = {
+		id = AST_the_jungle_division
+		icon = GFX_AST_jungle_warfare
+		x = 1
+		y = 1
+		relative_position_id = AST_the_thirty_ninth_battalion
+		cost = 5
+		prerequisite = { focus = AST_the_thirty_ninth_battalion focus = AST_milne_bay }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_supply = -0.1 tooltip = AST_dmtt_da_supply_g }
+			add_to_variable = { AST_da_attrition = -0.05 tooltip = AST_dmtt_da_attrition_g }
+			AST_stanley_savige = {
+				add_skill_level = 1
+				add_defense = 1
+				add_logistics = 1
+			}
+		}
+	}
+
+	focus = {
+		id = AST_masters_of_the_jungle
+		icon = GFX_AST_Bush_Warriors
+		x = 3
+		y = 1
+		relative_position_id = AST_the_ninth_at_alamein
+		cost = 5
+		prerequisite = { focus = AST_the_ninth_at_alamein focus = AST_operation_jaywick focus = AST_the_jungle_division }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_inf_atk = 0.05 tooltip = AST_dmtt_da_inf_atk_g }
+			add_to_variable = { AST_da_inf_def = 0.05 tooltip = AST_dmtt_da_inf_def_g }
+			add_to_variable = { AST_da_army_org = 0.05 tooltip = AST_dmtt_da_army_org_g }
+			add_doctrine_cost_reduction = {
+				cost_reduction = 0.5
+				uses = 2
+				category = land_doctrine
+			}
+			army_experience = 50
 		}
 	}
 
 	focus = {
 		id = AST_the_citizen_military_forces
 		icon = GFX_focus_AST_permanent_military_forces
-		x = 4
+		x = 8
 		y = 1
 		relative_position_id = AST_the_australian_military_forces
 		cost = 5
@@ -2737,16 +4084,23 @@ show_ideas_tooltip = AST_evelyn_owen
 			factor = 1
 		}
 		completion_reward = {
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_core_def = 0.05 tooltip = AST_dmtt_da_core_def_g }
-			add_corps_commander_role = {
-				character = AST_selwyn_porter
-				traits = {  }
-				skill = 2
-				attack_skill = 2
-				defense_skill = 3
-				planning_skill = 2
-				logistics_skill = 3
+			285 = {
+				add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
+			}
+			517 = {
+				add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
+			}
+			521 = {
+				add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
+			}
+			285 = {
+				add_building_construction = { type = coastal_bunker level = 1 province = { all_provinces = yes limit_to_naval_base = yes } instant_build = yes }
+			}
+			521 = {
+				add_building_construction = { type = coastal_bunker level = 1 province = { all_provinces = yes limit_to_naval_base = yes } instant_build = yes }
+			}
+			520 = {
+				add_building_construction = { type = coastal_bunker level = 1 province = { all_provinces = yes limit_to_naval_base = yes } instant_build = yes }
 			}
 		}
 	}
@@ -2766,6 +4120,7 @@ show_ideas_tooltip = AST_evelyn_owen
 		completion_reward = {
 			custom_effect_tooltip = AST_modify_da_tt
 			add_to_variable = { AST_da_conscription = 0.05 tooltip = AST_dmtt_da_conscription_g }
+			add_to_variable = { AST_da_training = -0.1 tooltip = AST_dmtt_da_training_g }
 		}
 	}
 
@@ -2809,730 +4164,576 @@ show_ideas_tooltip = AST_evelyn_owen
 		completion_reward = {
 			custom_effect_tooltip = AST_modify_da_tt
 			add_to_variable = { AST_da_recon = 0.05 tooltip = AST_dmtt_da_recon_g }
-			add_to_variable = { AST_da_terrain = 0.03 tooltip = AST_dmtt_da_terrain_g }
+			add_to_variable = { AST_da_hot = 0.1 tooltip = AST_dmtt_da_hot_g }
 			add_to_variable = { AST_da_conscription = 0.02 tooltip = AST_dmtt_da_conscription_g }
 		}
 	}
 
-	focus = {
-		id = AST_forward_defence
-		icon = GFX_goal_SAF_the_coastal_garrison_scheme
-		x = 0
-		y = 1
-		relative_position_id = AST_pacific_islands_regiment
-		cost = 5
-		prerequisite = { focus = AST_pacific_islands_regiment }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_doa_explained_tt
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_dig = 0.05 tooltip = AST_dmtt_da_dig_g }
-		}
-	}
-
-	focus = {
-		id = AST_fortress_port_moresby
-		icon = GFX_USA_battle_for_papua
-		x = -1
-		y = 1
-		relative_position_id = AST_forward_defence
-		cost = 5
-		prerequisite = { focus = AST_forward_defence }
-		mutually_exclusive = { focus = AST_eighth_division_to_malaya focus = AST_blackforce_to_java }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_doa_papua_tt
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_core_def = 0.05 tooltip = AST_dmtt_da_core_def_g }
-			add_to_variable = { AST_da_hot = 0.1 tooltip = AST_dmtt_da_hot_g }
-			523 = {
-				add_building_construction = { type = bunker level = 2 province = { all_provinces = yes limit_to_victory_point > 0 } instant_build = yes }
-			}
-			523 = {
-				add_building_construction = { type = coastal_bunker level = 1 province = { all_provinces = yes limit_to_naval_base = yes } instant_build = yes }
-			}
-			523 = {
-				add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
-			}
-			623 = {
-				add_building_construction = { type = bunker level = 1 province = { all_provinces = yes limit_to_victory_point > 0 } instant_build = yes }
-			}
-			979 = {
-				add_building_construction = { type = bunker level = 1 province = { all_provinces = yes limit_to_victory_point > 0 } instant_build = yes }
-			}
-		}
-	}
-
-	focus = {
-		id = AST_eighth_division_to_malaya
-		icon = GFX_AST_singapore
-		x = 1
-		y = 1
-		relative_position_id = AST_forward_defence
-		cost = 5
-		prerequisite = { focus = AST_forward_defence }
-		mutually_exclusive = { focus = AST_fortress_port_moresby focus = AST_blackforce_to_java }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		available = {
-			NOT = { 336 = { controller = { NOT = { tag = ROOT } NOT = { is_in_faction_with = ROOT } OR = { has_war_with = ROOT original_tag = JAP is_in_faction_with = JAP } } } }
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_doa_singapore_tt
-			hidden_effect = {
-				set_country_flag = AST_doa_singapore
-				set_variable = { AST_doa_w_papua = 1 }
-				set_variable = { AST_doa_w_singapore = 1 }
-				AST_doa_update = yes
-			}
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_hot = 0.1 tooltip = AST_dmtt_da_hot_g }
-			336 = {
-				add_building_construction = { type = bunker level = 2 province = { all_provinces = yes limit_to_victory_point > 0 } instant_build = yes }
-			}
-			336 = {
-				add_building_construction = { type = coastal_bunker level = 1 province = { all_provinces = yes limit_to_naval_base = yes } instant_build = yes }
-			}
-			336 = {
-				add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
-			}
-		}
-	}
-
-	focus = {
-		id = AST_blackforce_to_java
-		icon = GFX_focus_hol_continue_the_war_in_batavia
-		x = 3
-		y = 1
-		relative_position_id = AST_forward_defence
-		cost = 5
-		prerequisite = { focus = AST_forward_defence }
-		mutually_exclusive = { focus = AST_fortress_port_moresby focus = AST_eighth_division_to_malaya }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		available = {
-			NOT = { 335 = { controller = { NOT = { tag = ROOT } NOT = { is_in_faction_with = ROOT } OR = { has_war_with = ROOT original_tag = JAP is_in_faction_with = JAP } } } }
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_doa_batavia_tt
-			hidden_effect = {
-				set_country_flag = AST_doa_batavia
-				set_variable = { AST_doa_w_papua = 1 }
-				set_variable = { AST_doa_w_batavia = 1 }
-				AST_doa_update = yes
-			}
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_hot = 0.1 tooltip = AST_dmtt_da_hot_g }
-			335 = {
-				add_building_construction = { type = bunker level = 2 province = { all_provinces = yes limit_to_victory_point > 0 } instant_build = yes }
-			}
-			335 = {
-				add_building_construction = { type = coastal_bunker level = 1 province = { all_provinces = yes limit_to_naval_base = yes } instant_build = yes }
-			}
-			335 = {
-				add_building_construction = { type = air_base level = 1 instant_build = yes }
-			}
-		}
-	}
-
-	focus = {
-		id = AST_the_kokoda_track
-		icon = GFX_AST_secure_papua
-		x = 0
-		y = 1
-		relative_position_id = AST_fortress_port_moresby
-		cost = 5
-		prerequisite = { focus = AST_fortress_port_moresby }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_supply = -0.05 tooltip = AST_dmtt_da_supply_g }
-			add_to_variable = { AST_da_terrain = 0.03 tooltip = AST_dmtt_da_terrain_g }
-			623 = {
-				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
-			}
-			523 = {
-				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
-			}
-			523 = {
-				add_building_construction = { type = air_base level = 2 instant_build = yes }
-			}
-		}
-	}
-
-	focus = {
-		id = AST_the_johore_line
-		icon = GFX_focus_generic_singapore_2
-		x = 0
-		y = 1
-		relative_position_id = AST_eighth_division_to_malaya
-		cost = 5
-		prerequisite = { focus = AST_eighth_division_to_malaya }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_dig = 0.1 tooltip = AST_dmtt_da_dig_g }
-			add_to_variable = { AST_da_core_def = 0.05 tooltip = AST_dmtt_da_core_def_g }
-			336 = {
-				add_building_construction = { type = bunker level = 2 province = { all_provinces = yes limit_to_victory_point > 0 } instant_build = yes }
-			}
-		}
-	}
-
-	focus = {
-		id = AST_abda_command
-		icon = GFX_focus_INS_dutch_east_indies
-		x = 0
-		y = 1
-		relative_position_id = AST_blackforce_to_java
-		cost = 5
-		prerequisite = { focus = AST_blackforce_to_java }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_planning = 0.05 tooltip = AST_dmtt_da_planning_g }
-			add_to_variable = { AST_da_air_mission = 0.05 tooltip = AST_dmtt_da_air_mission_g }
-			335 = {
-				add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
-			}
-			335 = {
-				add_building_construction = { type = bunker level = 1 province = { all_provinces = yes limit_to_victory_point > 0 } instant_build = yes }
-			}
-		}
-	}
-
 	###########################################################
-	# THE BATTLE FOR AUSTRALIA (opens when Japan goes to war)
+	# RAN (a fleet in formation)
 	###########################################################
 
 	focus = {
-		id = AST_the_battle_for_australia
-		icon = GFX_focus_AST_war_japan
-		x = 67
-		y = 0
-		cost = 5
-		search_filters = { FOCUS_FILTER_WAR_SUPPORT }
-		available = {
-			OR = {
-				has_war_with = JAP
-				has_country_flag = AST_pacific_war
-			}
-		}
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_war_support = 0.1 tooltip = AST_dmtt_pe_war_support_g }
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_core_def = 0.05 tooltip = AST_dmtt_da_core_def_g }
-			add_command_power = 25
-		}
-	}
-
-	focus = {
-		id = AST_australia_looks_to_america
-		icon = GFX_AST_us_aid
-		x = -4
+		id = AST_the_navy_board
+		icon = GFX_focus_AST_royal_australian_navy
+		x = 0
 		y = 1
-		relative_position_id = AST_the_battle_for_australia
-		cost = 5
-		prerequisite = { focus = AST_the_battle_for_australia }
-		search_filters = { FOCUS_FILTER_POLITICAL }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_stability = 0.05 tooltip = AST_dmtt_pe_stability_g }
-			add_to_variable = { AST_pe_pp = 0.1 tooltip = AST_dmtt_pe_pp_g }
-			hidden_effect = {
-				add_to_variable = { AST_pf_singapore_shock = 1 }
-				if = { limit = { check_variable = { AST_pf_singapore_shock > 0.5 } } clr_country_flag = AST_prob_singapore_shock }
-			}
-			if = { limit = { country_exists = USA }
-				USA = { add_opinion_modifier = { target = ROOT modifier = AST_looks_to_america } }
-				add_opinion_modifier = { target = USA modifier = AST_looks_to_america }
-			}
-		}
-	}
-
-	focus = {
-		id = AST_ghq_south_west_pacific
-		icon = GFX_focus_PHI_war_for_the_oceans
-		x = -1
-		y = 1
-		relative_position_id = AST_australia_looks_to_america
-		cost = 5
-		prerequisite = { focus = AST_australia_looks_to_america }
-		search_filters = { FOCUS_FILTER_MILITARY_CHARACTER }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_planning = 0.1 tooltip = AST_dmtt_da_planning_g }
-			add_command_power = 50
-			custom_effect_tooltip = AST_available_high_command_tt
-show_ideas_tooltip = AST_thomas_blamey_cinc
-		}
-	}
-
-	focus = {
-		id = AST_the_coral_sea
-		icon = GFX_USA_bases_in_anzac
-		x = 1
-		y = 1
-		relative_position_id = AST_australia_looks_to_america
-		cost = 5
-		prerequisite = { focus = AST_australia_looks_to_america }
+		relative_position_id = AST_the_council_of_defence
+		cost = 2.86
+		prerequisite = { focus = AST_the_council_of_defence }
 		search_filters = { FOCUS_FILTER_NAVY_XP }
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			navy_experience = 30
 			custom_effect_tooltip = AST_modify_sq_tt
-			add_to_variable = { AST_sq_screen = 0.05 tooltip = AST_dmtt_sq_screen_g }
-			add_to_variable = { AST_sq_coord = 0.05 tooltip = AST_dmtt_sq_coord_g }
-		}
-	}
-
-	focus = {
-		id = AST_reverse_lend_lease
-		icon = GFX_focus_USA_uncle_sam
-		x = -1
-		y = 1
-		relative_position_id = AST_ghq_south_west_pacific
-		cost = 5
-		prerequisite = { focus = AST_ghq_south_west_pacific }
-		search_filters = { FOCUS_FILTER_INTERNATIONAL_TRADE }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
+			add_to_variable = { AST_sq_navy_xp = 0.15 tooltip = AST_dmtt_sq_navy_xp_g }
 			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_stability = 0.03 tooltip = AST_dmtt_pe_stability_g }
-			add_to_variable = { AST_pe_shortage = -0.1 tooltip = AST_dmtt_pe_shortage_g }
-			add_to_variable = { AST_export_receipts = 30 tooltip = AST_receipts_tt }
+			add_to_variable = { AST_pe_dock_speed = 0.4 tooltip = AST_dmtt_pe_dock_speed_g }
+			hidden_effect = {
+				add_to_variable = { AST_pf_singapore = 1 }
+				if = { limit = { check_variable = { AST_pf_singapore > 1.5 } } clr_country_flag = AST_prob_singapore }
+			}
+			navy_experience = 25
+			custom_effect_tooltip = available_chief_of_navy
+show_ideas_tooltip = AST_ragnar_colvin_chief
+			custom_effect_tooltip = AST_mb_shipping_charter_open_tt
 		}
 	}
 
 	focus = {
-		id = AST_austerity_campaign
-		icon = GFX_AST_rationing
-		x = 1
-		y = 1
-		relative_position_id = AST_ghq_south_west_pacific
-		cost = 5
-		prerequisite = { focus = AST_ghq_south_west_pacific }
-		search_filters = { FOCUS_FILTER_INDUSTRY }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_cg = -0.05 tooltip = AST_dmtt_pe_cg_g }
-			add_to_variable = { AST_pe_stability = -0.03 tooltip = AST_dmtt_pe_stability_b }
-			add_to_variable = { AST_pe_output = 0.03 tooltip = AST_dmtt_pe_output_g }
-			custom_effect_tooltip = available_political_advisor
-show_ideas_tooltip = AST_john_dedman
-		}
-	}
-
-	focus = {
-		id = AST_national_registration
-		icon = GFX_focus_generic_manpower
+		id = AST_the_leander_cruisers
+		icon = GFX_goal_generic_navy_cruiser
 		x = 0
 		y = 1
-		relative_position_id = AST_austerity_campaign
-		cost = 5
-		prerequisite = { focus = AST_austerity_campaign }
-		search_filters = { FOCUS_FILTER_MANPOWER }
+		relative_position_id = AST_the_navy_board
+		cost = 2.86
+		prerequisite = { focus = AST_the_navy_board }
+		search_filters = { FOCUS_FILTER_RESEARCH }
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			set_country_flag = AST_manpower_directorate
-			custom_effect_tooltip = AST_unlock_manpower_tt
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_conscription = 0.03 tooltip = AST_dmtt_da_conscription_g }
+			add_tech_bonus = {
+				name = AST_the_leander_cruisers
+				bonus = 0.5
+				uses = 2
+				category = ca_tech
+			}
+			custom_effect_tooltip = AST_modify_sq_tt
+			add_to_variable = { AST_sq_light_hit = 0.05 tooltip = AST_dmtt_sq_light_hit_g }
 		}
 	}
 
 	focus = {
-		id = AST_brisbane_line_plan
-		icon = GFX_AST_fort
-		x = -1
+		id = AST_the_county_cruisers
+		icon = GFX_goal_AST_coa_navy
+		x = 0
 		y = 1
-		relative_position_id = AST_the_battle_for_australia
-		cost = 5
-		prerequisite = { focus = AST_the_battle_for_australia }
-		mutually_exclusive = { focus = AST_hold_the_north }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
+		relative_position_id = AST_the_leander_cruisers
+		cost = 2.86
+		prerequisite = { focus = AST_the_leander_cruisers }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_core_def = 0.1 tooltip = AST_dmtt_da_core_def_g }
-			add_to_variable = { AST_da_dig = 0.1 tooltip = AST_dmtt_da_dig_g }
-			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_stability = 0.05 tooltip = AST_dmtt_pe_stability_g }
-			hidden_effect = {
-				add_to_variable = { AST_pf_northern_approaches = 1 }
-				if = { limit = { check_variable = { AST_pf_northern_approaches > 0.5 } } clr_country_flag = AST_prob_northern_approaches }
-			}
-			521 = {
-				add_building_construction = { type = bunker level = 2 province = { all_provinces = yes limit_to_victory_point > 0 } instant_build = yes }
-			}
-			285 = {
-				add_building_construction = { type = coastal_bunker level = 2 province = { all_provinces = yes limit_to_naval_base = yes } instant_build = yes }
+			custom_effect_tooltip = AST_modify_sq_tt
+			add_to_variable = { AST_sq_capital_atk = 0.05 tooltip = AST_dmtt_sq_capital_atk_g }
+			add_to_variable = { AST_sq_capital_def = 0.05 tooltip = AST_dmtt_sq_capital_def_g }
+			AST_john_collins = {
+				add_skill_level = 1
+				add_attack = 2
+				add_maneuver = 1
 			}
 		}
 	}
 
 	focus = {
-		id = AST_hold_the_north
-		icon = GFX_goal_AST_R56_new_guard
-		x = 1
+		id = AST_cape_spada
+		icon = GFX_focus_AST_stretch_the_fleet
+		x = 0
 		y = 1
-		relative_position_id = AST_the_battle_for_australia
-		cost = 5
-		prerequisite = { focus = AST_the_battle_for_australia }
-		mutually_exclusive = { focus = AST_brisbane_line_plan }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
+		relative_position_id = AST_the_county_cruisers
+		cost = 2.86
+		prerequisite = { focus = AST_the_county_cruisers }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_core_def = 0.1 tooltip = AST_dmtt_da_core_def_g }
-			add_to_variable = { AST_da_supply = -0.05 tooltip = AST_dmtt_da_supply_g }
-			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_stability = 0.05 tooltip = AST_dmtt_pe_stability_g }
-			hidden_effect = {
-				add_to_variable = { AST_pf_northern_approaches = 1 }
-				if = { limit = { check_variable = { AST_pf_northern_approaches > 0.5 } } clr_country_flag = AST_prob_northern_approaches }
-			}
-			520 = {
-				add_building_construction = { type = bunker level = 1 province = { all_provinces = yes limit_to_victory_point > 0 } instant_build = yes }
-			}
-			872 = {
-				add_building_construction = { type = air_base level = 2 instant_build = yes }
+			navy_experience = 50
+			custom_effect_tooltip = AST_modify_sq_tt
+			add_to_variable = { AST_sq_org = 0.05 tooltip = AST_dmtt_sq_org_g }
+			add_to_variable = { AST_sq_navy_xp = 0.05 tooltip = AST_dmtt_sq_navy_xp_g }
+			AST_harry_howden = {
+				add_skill_level = 1
+				add_attack = 1
+				add_coordination = 1
 			}
 		}
 	}
 
 	focus = {
-		id = AST_darwin_will_not_fall
-		icon = GFX_focus_attack_australia
-		x = 1
+		id = AST_modern_cruiser_programme
+		icon = GFX_goal_generic_navy_battleship
+		x = 0
 		y = 1
-		relative_position_id = AST_brisbane_line_plan
-		cost = 5
-		prerequisite = { focus = AST_brisbane_line_plan focus = AST_hold_the_north }
-		search_filters = { FOCUS_FILTER_AIR_XP }
+		relative_position_id = AST_cape_spada
+		cost = 2.86
+		prerequisite = { focus = AST_cape_spada }
+		search_filters = { FOCUS_FILTER_RESEARCH }
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			520 = {
-				add_building_construction = { type = anti_air_building level = 3 instant_build = yes }
+			add_tech_bonus = {
+				name = AST_modern_cruiser_programme
+				bonus = 0.75
+				uses = 2
+				category = ca_tech
+				category = ship_modules_tech
 			}
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_air_def = 0.05 tooltip = AST_dmtt_da_air_def_g }
-			add_to_variable = { AST_da_air_detect = 0.05 tooltip = AST_dmtt_da_air_detect_g }
+			custom_effect_tooltip = AST_modify_sq_tt
+			add_to_variable = { AST_sq_dock_output = 0.03 tooltip = AST_dmtt_sq_dock_output_g }
 		}
 	}
 
 	focus = {
-		id = AST_the_allied_works_council
-		icon = GFX_AST_allied_works
+		id = AST_task_force_74
+		icon = GFX_focus_AST_british_pacific_fleet
+		x = 0
+		y = 1
+		relative_position_id = AST_modern_cruiser_programme
+		cost = 2.86
+		prerequisite = { focus = AST_modern_cruiser_programme }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_modify_sq_tt
+			add_to_variable = { AST_sq_coord = 0.1 tooltip = AST_dmtt_sq_coord_g }
+			add_to_variable = { AST_sq_capital_atk = 0.05 tooltip = AST_dmtt_sq_capital_atk_g }
+			add_doctrine_cost_reduction = {
+				cost_reduction = 0.5
+				uses = 2
+				category = naval_doctrine
+			}
+			AST_emile_dechaineux = {
+				add_skill_level = 1
+				add_coordination = 2
+			}
+		}
+	}
+
+	focus = {
+		id = AST_the_scrap_iron_flotilla
+		icon = GFX_focus_generic_destroyer
 		x = 4
 		y = 1
-		relative_position_id = AST_the_battle_for_australia
-		cost = 5
-		prerequisite = { focus = AST_the_battle_for_australia }
-		search_filters = { FOCUS_FILTER_INDUSTRY }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_supply = -0.1 tooltip = AST_dmtt_da_supply_g }
-			hidden_effect = {
-				add_to_variable = { AST_pf_stretched = 1 }
-				if = { limit = { check_variable = { AST_pf_stretched > 1.5 } } clr_country_flag = AST_prob_stretched }
-			}
-			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_infra = 0.1 tooltip = AST_dmtt_pe_infra_g }
-			add_to_variable = { AST_pe_build = 0.05 tooltip = AST_dmtt_pe_build_g }
-			hidden_effect = {
-				add_to_variable = { AST_pf_distance = 1 }
-				if = { limit = { check_variable = { AST_pf_distance > 1.5 } } clr_country_flag = AST_prob_distance }
-			}
-			custom_effect_tooltip = available_political_advisor
-show_ideas_tooltip = AST_ted_theodore
-		}
-	}
-
-	focus = {
-		id = AST_civil_constructional_corps
-		icon = GFX_AST_civil_construction
-		x = -1
-		y = 1
-		relative_position_id = AST_the_allied_works_council
-		cost = 5
-		prerequisite = { focus = AST_the_allied_works_council }
-		search_filters = { FOCUS_FILTER_INDUSTRY }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_infra = 0.1 tooltip = AST_dmtt_pe_infra_g }
-			add_to_variable = { AST_pe_build = 0.05 tooltip = AST_dmtt_pe_build_g }
-			872 = {
-				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
-			}
-			520 = {
-				add_building_construction = { type = air_base level = 2 instant_build = yes }
-			}
-			custom_effect_tooltip = available_industrial_concern
-			show_ideas_tooltip = AST_thiess_brothers_concern
-		}
-	}
-
-	focus = {
-		id = AST_the_fuzzy_wuzzy_angels
-		icon = GFX_focus_AST_the_pacific_resistance
-		x = 1
-		y = 1
-		relative_position_id = AST_the_allied_works_council
-		cost = 5
-		prerequisite = { focus = AST_the_allied_works_council }
-		search_filters = { FOCUS_FILTER_MANPOWER }
+		relative_position_id = AST_the_navy_board
+		cost = 2.86
+		prerequisite = { focus = AST_the_navy_board }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
 			custom_effect_tooltip = AST_modify_sq_tt
-			add_to_variable = { AST_sq_escort = 0.1 tooltip = AST_dmtt_sq_escort_g }
-			hidden_effect = {
-				add_to_variable = { AST_pf_stretched = 1 }
-				if = { limit = { check_variable = { AST_pf_stretched > 1.5 } } clr_country_flag = AST_prob_stretched }
+			add_to_variable = { AST_sq_screen_atk = 0.05 tooltip = AST_dmtt_sq_screen_atk_g }
+			add_to_variable = { AST_sq_morale = 0.05 tooltip = AST_dmtt_sq_morale_g }
+			AST_hector_waller = {
+				add_skill_level = 1
+				add_attack = 1
+				add_maneuver = 2
 			}
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_retreat = 0.05 tooltip = AST_dmtt_da_retreat_g }
-			add_to_variable = { AST_da_attrition = -0.05 tooltip = AST_dmtt_da_attrition_g }
 		}
 	}
 
 	focus = {
-		id = AST_port_moresby_must_hold
-		icon = GFX_AST_fight
+		id = AST_the_tobruk_ferry
+		icon = GFX_focus_generic_supply_line
+		x = -2
+		y = 1
+		relative_position_id = AST_the_scrap_iron_flotilla
+		cost = 2.86
+		prerequisite = { focus = AST_the_scrap_iron_flotilla }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_modify_sq_tt
+			add_to_variable = { AST_sq_night = 0.1 tooltip = AST_dmtt_sq_night_g }
+			add_to_variable = { AST_sq_escort = 0.05 tooltip = AST_dmtt_sq_escort_g }
+		}
+	}
+
+	focus = {
+		id = AST_the_n_class_destroyers
+		icon = GFX_goal_generic_navy_doctrines_tactics
 		x = 0
 		y = 1
-		relative_position_id = AST_darwin_will_not_fall
-		cost = 5
-		prerequisite = { focus = AST_darwin_will_not_fall }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		available = {
-			date > 1942.9.1
-		}
-		cancel_if_invalid = no
+		relative_position_id = AST_the_scrap_iron_flotilla
+		cost = 2.86
+		prerequisite = { focus = AST_the_scrap_iron_flotilla }
+		search_filters = { FOCUS_FILTER_RESEARCH }
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			army_experience = 30
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_core_def = 0.05 tooltip = AST_dmtt_da_core_def_g }
-			add_to_variable = { AST_da_inf_def = 0.03 tooltip = AST_dmtt_da_inf_def_g }
+			add_tech_bonus = {
+				name = AST_the_n_class_destroyers
+				bonus = 0.5
+				uses = 2
+				category = dd_tech
+			}
 		}
 	}
 
 	focus = {
-		id = AST_buna_and_gona
-		icon = GFX_focus_AST_larrikinism
-		x = -1
+		id = AST_tribals_at_cockatoo
+		icon = GFX_generic_shipyard
+		x = 0
 		y = 1
-		relative_position_id = AST_port_moresby_must_hold
-		cost = 5
-		prerequisite = { focus = AST_port_moresby_must_hold }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		available = {
-			date > 1942.11.16
-		}
-		cancel_if_invalid = no
+		relative_position_id = AST_the_n_class_destroyers
+		cost = 2.86
+		prerequisite = { focus = AST_the_n_class_destroyers }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_breakthrough = 0.05 tooltip = AST_dmtt_da_breakthrough_g }
-			add_to_variable = { AST_da_inf_atk = 0.03 tooltip = AST_dmtt_da_inf_atk_g }
+			285 = {
+				add_extra_state_shared_building_slots = 6
+				add_building_construction = { type = dockyard level = 6 instant_build = yes }
+			}
+			add_tech_bonus = {
+				name = AST_tribals_at_cockatoo
+				bonus = 0.5
+				uses = 1
+				category = dd_tech
+			}
+			custom_effect_tooltip = available_mio_tt
+			show_mio_tooltip = AST_cockatoo_doe_organization
+			custom_effect_tooltip = available_industrial_concern
+			show_ideas_tooltip = AST_cockatoo_dockyard_concern
 		}
 	}
 
 	focus = {
-		id = AST_lae_and_nadzab
-		icon = GFX_focus_generic_naval_invasion
-		x = 1
+		id = AST_destroyer_command
+		icon = GFX_ROM_coastal_defense_ships
+		x = -2
 		y = 1
-		relative_position_id = AST_port_moresby_must_hold
-		cost = 5
-		prerequisite = { focus = AST_port_moresby_must_hold }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		available = {
-			date > 1943.9.1
+		relative_position_id = AST_tribals_at_cockatoo
+		cost = 2.86
+		prerequisite = { focus = AST_tribals_at_cockatoo }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		ai_will_do = {
+			factor = 1
 		}
-		cancel_if_invalid = no
+		completion_reward = {
+			custom_effect_tooltip = AST_modify_sq_tt
+			add_to_variable = { AST_sq_screen = 0.1 tooltip = AST_dmtt_sq_screen_g }
+			add_to_variable = { AST_sq_screen_def = 0.05 tooltip = AST_dmtt_sq_screen_def_g }
+			add_to_variable = { AST_sq_torp_hit = 0.05 tooltip = AST_dmtt_sq_torp_hit_g }
+			custom_effect_tooltip = AST_mb_british_destroyers_open_tt
+		}
+	}
+
+	focus = {
+		id = AST_the_coastwatchers
+		icon = GFX_focus_AST_coast_watchers
+		x = 6
+		y = 2
+		relative_position_id = AST_the_navy_board
+		cost = 2.86
+		prerequisite = { focus = AST_the_navy_board }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			set_country_flag = AST_coastwatchers_open
+			custom_effect_tooltip = AST_unlock_coastwatchers_tt
+			custom_effect_tooltip = AST_available_high_command_tt
+show_ideas_tooltip = AST_eric_feldt_intelligence
+			custom_effect_tooltip = AST_modify_sq_tt
+			add_to_variable = { AST_sq_spotting = 0.05 tooltip = AST_dmtt_sq_spotting_g }
+		}
+	}
+
+	focus = {
+		id = AST_kanimbla_and_manoora
+		icon = GFX_goal_generic_amphibious_assault
+		x = 0
+		y = 1
+		relative_position_id = AST_tribals_at_cockatoo
+		cost = 2.86
+		prerequisite = { focus = AST_tribals_at_cockatoo }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
 			custom_effect_tooltip = AST_modify_sq_tt
 			add_to_variable = { AST_sq_invasion = 10 tooltip = AST_dmtt_sq_invasion_g }
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_planning = 0.05 tooltip = AST_dmtt_da_planning_g }
 			add_tech_bonus = {
-				name = AST_lae_and_nadzab
+				name = AST_kanimbla_and_manoora
 				bonus = 0.5
 				uses = 1
-				category = para_tech
+				category = marine_tech
 			}
 		}
 	}
 
 	focus = {
-		id = AST_the_huon_peninsula
-		icon = GFX_focus_generic_jungle_training
-		x = 1
+		id = AST_captain_cook_graving_dock
+		icon = GFX_goal_generic_construct_naval_dockyard
+		x = -2
 		y = 1
-		relative_position_id = AST_buna_and_gona
-		cost = 5
-		prerequisite = { focus = AST_buna_and_gona }
-		prerequisite = { focus = AST_lae_and_nadzab }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		available = {
-			date > 1943.9.22
-		}
-		cancel_if_invalid = no
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			army_experience = 30
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_terrain = 0.03 tooltip = AST_dmtt_da_terrain_g }
-			add_to_variable = { AST_da_recon = 0.05 tooltip = AST_dmtt_da_recon_g }
-		}
-	}
-
-	focus = {
-		id = AST_bougainville_and_new_britain
-		icon = GFX_focus_AST_torres_strait_batallion
-		x = -1
-		y = 1
-		relative_position_id = AST_the_huon_peninsula
-		cost = 5
-		prerequisite = { focus = AST_the_huon_peninsula }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		available = {
-			OR = {
-				JAP = { surrender_progress > 0.15 }
-				NOT = { country_exists = JAP }
-			}
-		}
-		cancel_if_invalid = no
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_inf_atk = 0.03 tooltip = AST_dmtt_da_inf_atk_g }
-			add_to_variable = { AST_da_supply = -0.03 tooltip = AST_dmtt_da_supply_g }
-			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_war_support = 0.03 tooltip = AST_dmtt_pe_war_support_g }
-		}
-	}
-
-	focus = {
-		id = AST_operation_oboe
-		icon = GFX_focus_INS_dutch_east_indies
-		x = 1
-		y = 1
-		relative_position_id = AST_the_huon_peninsula
-		cost = 5
-		prerequisite = { focus = AST_the_huon_peninsula }
-		search_filters = { FOCUS_FILTER_ARMY_XP }
-		available = {
-			OR = {
-				JAP = { surrender_progress > 0.3 }
-				NOT = { country_exists = JAP }
-			}
-		}
-		cancel_if_invalid = no
+		relative_position_id = AST_cape_spada
+		cost = 2.86
+		prerequisite = { focus = AST_cape_spada }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
 			custom_effect_tooltip = AST_modify_sq_tt
-			add_to_variable = { AST_sq_invasion = 15 tooltip = AST_dmtt_sq_invasion_g }
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_breakthrough = 0.05 tooltip = AST_dmtt_da_breakthrough_g }
-			navy_experience = 25
+			add_to_variable = { AST_sq_repair = 0.15 tooltip = AST_dmtt_sq_repair_g }
+			add_to_variable = { AST_sq_refit = 0.1 tooltip = AST_dmtt_sq_refit_g }
+			285 = {
+				add_extra_state_shared_building_slots = 4
+				add_building_construction = { type = dockyard level = 4 instant_build = yes }
+			}
 		}
 	}
 
 	focus = {
-		id = AST_the_surrender_at_morotai
-		icon = GFX_AST_victory
-		x = 1
+		id = AST_a_submarine_service
+		icon = GFX_goal_generic_navy_submarine
+		x = 3
 		y = 1
-		relative_position_id = AST_bougainville_and_new_britain
-		cost = 5
-		prerequisite = { focus = AST_bougainville_and_new_britain }
-		prerequisite = { focus = AST_operation_oboe }
-		search_filters = { FOCUS_FILTER_WAR_SUPPORT }
-		available = {
-			OR = {
-				JAP = { surrender_progress > 0.6 }
-				NOT = { country_exists = JAP }
+		relative_position_id = AST_modern_cruiser_programme
+		cost = 2.86
+		prerequisite = { focus = AST_modern_cruiser_programme }
+		search_filters = { FOCUS_FILTER_RESEARCH }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			add_tech_bonus = {
+				name = AST_a_submarine_service
+				bonus = 0.5
+				uses = 2
+				category = ss_tech
+			}
+			custom_effect_tooltip = AST_modify_sq_tt
+			add_to_variable = { AST_sq_sub_atk = 0.05 tooltip = AST_dmtt_sq_sub_atk_g }
+			add_to_variable = { AST_sq_convoy_raid = 0.05 tooltip = AST_dmtt_sq_convoy_raid_g }
+		}
+	}
+
+	focus = {
+		id = AST_a_carrier_for_the_ran
+		icon = GFX_goal_generic_navy_carrier
+		x = -3
+		y = 1
+		relative_position_id = AST_modern_cruiser_programme
+		cost = 2.86
+		prerequisite = { focus = AST_modern_cruiser_programme }
+		search_filters = { FOCUS_FILTER_RESEARCH }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			add_tech_bonus = {
+				name = AST_a_carrier_for_the_ran
+				bonus = 0.5
+				uses = 2
+				category = cv_tech
+			}
+			custom_effect_tooltip = AST_modify_da_tt
+			add_to_variable = { AST_da_naval_strike = 0.05 tooltip = AST_dmtt_da_naval_strike_g }
+		}
+	}
+
+	focus = {
+		id = AST_australian_minesweepers
+		icon = GFX_focus_PER_establish_the_navy
+		x = -4
+		y = 1
+		relative_position_id = AST_the_navy_board
+		cost = 2.86
+		prerequisite = { focus = AST_the_navy_board }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = AST_modify_sq_tt
+			add_to_variable = { AST_sq_subdetect = 0.05 tooltip = AST_dmtt_sq_subdetect_g }
+			add_to_variable = { AST_sq_mines = 0.1 tooltip = AST_dmtt_sq_mines_g }
+		}
+	}
+
+	focus = {
+		id = AST_morts_dock
+		icon = GFX_focus_POL_develop_polish_shipbuilding
+		x = -3
+		y = 1
+		relative_position_id = AST_australian_minesweepers
+		cost = 2.86
+		prerequisite = { focus = AST_australian_minesweepers }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			285 = {
+				add_extra_state_shared_building_slots = 3
+				add_building_construction = { type = dockyard level = 3 instant_build = yes }
 			}
 		}
-		cancel_if_invalid = no
+	}
+
+	focus = {
+		id = AST_evans_deakin_brisbane
+		icon = GFX_goal_generic_construct_naval_dockyard
+		x = 0
+		y = 1
+		relative_position_id = AST_australian_minesweepers
+		cost = 2.86
+		prerequisite = { focus = AST_australian_minesweepers }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			521 = {
+				add_extra_state_shared_building_slots = 4
+				add_building_construction = { type = dockyard level = 4 instant_build = yes }
+			}
+			custom_effect_tooltip = available_mio_tt
+			show_mio_tooltip = AST_evans_deakin_co_organization
+		}
+	}
+
+	focus = {
+		id = AST_walkers_maryborough
+		icon = GFX_goal_coastal_navy
+		x = 1
+		y = 1
+		relative_position_id = AST_morts_dock
+		cost = 2.86
+		prerequisite = { focus = AST_morts_dock }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			521 = {
+				add_extra_state_shared_building_slots = 3
+				add_building_construction = { type = dockyard level = 3 instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = AST_poole_and_steel
+		icon = GFX_generic_shipyard
+		x = 2
+		y = 1
+		relative_position_id = AST_australian_minesweepers
+		cost = 2.86
+		prerequisite = { focus = AST_australian_minesweepers }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			285 = {
+				add_extra_state_shared_building_slots = 3
+				add_building_construction = { type = dockyard level = 3 instant_build = yes }
+			}
+			custom_effect_tooltip = AST_modify_sq_tt
+			add_to_variable = { AST_sq_dock_speed = 0.1 tooltip = AST_dmtt_sq_dock_speed_g }
+		}
+	}
+
+	focus = {
+		id = AST_williamstown_dockyard
+		icon = GFX_ROM_coastal_defense_navy
+		x = 0
+		y = 1
+		relative_position_id = AST_evans_deakin_brisbane
+		cost = 2.86
+		prerequisite = { focus = AST_evans_deakin_brisbane }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			517 = {
+				add_extra_state_shared_building_slots = 5
+				add_building_construction = { type = dockyard level = 5 instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = AST_whyalla_shipyard
+		icon = GFX_focus_AST_broken_hill_proprietary_company
+		x = -1
+		y = 1
+		relative_position_id = AST_morts_dock
+		cost = 2.86
+		prerequisite = { focus = AST_morts_dock }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			519 = {
+				add_extra_state_shared_building_slots = 5
+				add_building_construction = { type = dockyard level = 5 instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = AST_sixty_corvettes
+		icon = GFX_focus_generic_large_navy
+		x = 1
+		y = 1
+		relative_position_id = AST_walkers_maryborough
+		cost = 2.86
+		prerequisite = { focus = AST_walkers_maryborough }
+		prerequisite = { focus = AST_williamstown_dockyard }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
 			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_stability = 0.05 tooltip = AST_dmtt_pe_stability_g }
-			add_to_variable = { AST_pe_war_support = 0.05 tooltip = AST_dmtt_pe_war_support_g }
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_army_xp = 0.1 tooltip = AST_dmtt_da_army_xp_g }
-			add_political_power = 100
+			add_to_variable = { AST_pe_dock_output = 0.2 tooltip = AST_dmtt_pe_dock_output_g }
+			add_to_variable = { AST_pe_dock_speed = 0.4 tooltip = AST_dmtt_pe_dock_speed_g }
+			hidden_effect = {
+				add_to_variable = { AST_pf_singapore = 1 }
+				if = { limit = { check_variable = { AST_pf_singapore > 1.5 } } clr_country_flag = AST_prob_singapore }
+			}
+			custom_effect_tooltip = AST_modify_sq_tt
+			add_to_variable = { AST_sq_escort = 0.1 tooltip = AST_dmtt_sq_escort_g }
+			add_to_variable = { AST_sq_subdetect = 0.1 tooltip = AST_dmtt_sq_subdetect_g }
+			add_tech_bonus = {
+				name = AST_sixty_corvettes
+				bonus = 0.5
+				uses = 1
+				category = asw_tech
+			}
 		}
 	}
 
@@ -3543,9 +4744,11 @@ show_ideas_tooltip = AST_ted_theodore
 	focus = {
 		id = AST_the_royal_australian_air_force
 		icon = GFX_AST_expand_the_raaf
-		x = 79
-		y = 0
-		cost = 2.85714
+		x = 13
+		y = 1
+		relative_position_id = AST_the_council_of_defence
+		cost = 2.86
+		prerequisite = { focus = AST_the_council_of_defence }
 		search_filters = { FOCUS_FILTER_AIR_XP }
 		ai_will_do = {
 			factor = 1
@@ -3563,7 +4766,7 @@ show_ideas_tooltip = AST_richard_williams_chief
 		x = -3
 		y = 1
 		relative_position_id = AST_the_royal_australian_air_force
-		cost = 2.85714
+		cost = 2.86
 		prerequisite = { focus = AST_the_royal_australian_air_force }
 		search_filters = { FOCUS_FILTER_AIR_XP }
 		ai_will_do = {
@@ -3582,7 +4785,7 @@ show_ideas_tooltip = AST_richard_williams_chief
 		x = 0
 		y = 1
 		relative_position_id = AST_the_royal_australian_air_force
-		cost = 2.85714
+		cost = 2.86
 		prerequisite = { focus = AST_the_royal_australian_air_force }
 		search_filters = { FOCUS_FILTER_AIR_XP }
 		ai_will_do = {
@@ -3610,7 +4813,7 @@ show_ideas_tooltip = AST_richard_williams_chief
 		x = 3
 		y = 1
 		relative_position_id = AST_the_royal_australian_air_force
-		cost = 2.85714
+		cost = 2.86
 		prerequisite = { focus = AST_the_royal_australian_air_force }
 		search_filters = { FOCUS_FILTER_AIR_XP FOCUS_FILTER_INDUSTRY }
 		ai_will_do = {
@@ -3640,7 +4843,7 @@ show_ideas_tooltip = AST_lawrence_wackett_designer
 		x = 0
 		y = 1
 		relative_position_id = AST_cac_at_fishermans_bend
-		cost = 2.85714
+		cost = 2.86
 		prerequisite = { focus = AST_cac_at_fishermans_bend }
 		search_filters = { FOCUS_FILTER_RESEARCH }
 		ai_will_do = {
@@ -3665,7 +4868,7 @@ show_ideas_tooltip = AST_lawrence_wackett_designer
 		x = -1
 		y = 1
 		relative_position_id = AST_cac_wirraway
-		cost = 2.85714
+		cost = 2.86
 		prerequisite = { focus = AST_cac_wirraway }
 		search_filters = { FOCUS_FILTER_RESEARCH }
 		ai_will_do = {
@@ -3690,7 +4893,7 @@ show_ideas_tooltip = AST_lawrence_wackett_designer
 		x = 1
 		y = 1
 		relative_position_id = AST_cac_wirraway
-		cost = 2.85714
+		cost = 2.86
 		prerequisite = { focus = AST_cac_wirraway }
 		search_filters = { FOCUS_FILTER_RESEARCH }
 		ai_will_do = {
@@ -3714,7 +4917,7 @@ show_ideas_tooltip = AST_lawrence_wackett_designer
 		x = 0
 		y = 1
 		relative_position_id = AST_the_ca12_boomerang
-		cost = 2.85714
+		cost = 2.86
 		prerequisite = { focus = AST_the_ca12_boomerang }
 		search_filters = { FOCUS_FILTER_RESEARCH }
 		ai_will_do = {
@@ -3739,7 +4942,7 @@ show_ideas_tooltip = AST_lawrence_wackett_designer
 		x = 0
 		y = 1
 		relative_position_id = AST_the_ellington_report
-		cost = 2.85714
+		cost = 2.86
 		prerequisite = { focus = AST_the_ellington_report }
 		search_filters = { FOCUS_FILTER_AIR_XP }
 		ai_will_do = {
@@ -3758,7 +4961,7 @@ show_ideas_tooltip = AST_lawrence_wackett_designer
 		x = -1
 		y = 1
 		relative_position_id = AST_the_empire_air_training_scheme
-		cost = 2.85714
+		cost = 2.86
 		prerequisite = { focus = AST_the_empire_air_training_scheme }
 		search_filters = { FOCUS_FILTER_AIR_XP }
 		ai_will_do = {
@@ -3779,7 +4982,7 @@ show_ideas_tooltip = AST_lawrence_wackett_designer
 		x = 1
 		y = 1
 		relative_position_id = AST_the_empire_air_training_scheme
-		cost = 2.85714
+		cost = 2.86
 		prerequisite = { focus = AST_the_empire_air_training_scheme }
 		search_filters = { FOCUS_FILTER_AIR_XP }
 		ai_will_do = {
@@ -3798,7 +5001,7 @@ show_ideas_tooltip = AST_lawrence_wackett_designer
 		x = 0
 		y = 1
 		relative_position_id = AST_elementary_flying_schools
-		cost = 2.85714
+		cost = 2.86
 		prerequisite = { focus = AST_elementary_flying_schools }
 		search_filters = { FOCUS_FILTER_AIR_XP }
 		ai_will_do = {
@@ -3819,7 +5022,7 @@ show_ideas_tooltip = AST_lawrence_wackett_designer
 		x = 0
 		y = 1
 		relative_position_id = AST_article_xv_squadrons
-		cost = 2.85714
+		cost = 2.86
 		prerequisite = { focus = AST_article_xv_squadrons }
 		search_filters = { FOCUS_FILTER_AIR_XP }
 		ai_will_do = {
@@ -3844,7 +5047,7 @@ show_ideas_tooltip = AST_lawrence_wackett_designer
 		x = 0
 		y = 1
 		relative_position_id = AST_point_cook_and_richmond
-		cost = 2.85714
+		cost = 2.86
 		prerequisite = { focus = AST_point_cook_and_richmond }
 		search_filters = { FOCUS_FILTER_AIR_XP FOCUS_FILTER_MANPOWER }
 		ai_will_do = {
@@ -3853,8 +5056,6 @@ show_ideas_tooltip = AST_lawrence_wackett_designer
 		completion_reward = {
 			custom_effect_tooltip = AST_modify_da_tt
 			add_to_variable = { AST_da_air_mission = 0.05 tooltip = AST_dmtt_da_air_mission_g }
-			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_pop = 0.02 tooltip = AST_dmtt_pe_pop_g }
 			custom_effect_tooltip = available_political_advisor
 show_ideas_tooltip = AST_clare_stevenson_director
 		}
@@ -3866,7 +5067,7 @@ show_ideas_tooltip = AST_clare_stevenson_director
 		x = 0
 		y = 1
 		relative_position_id = AST_womens_auxiliary_air_force
-		cost = 2.85714
+		cost = 2.86
 		prerequisite = { focus = AST_womens_auxiliary_air_force }
 		search_filters = { FOCUS_FILTER_AIR_XP }
 		ai_will_do = {
@@ -3884,7 +5085,7 @@ show_ideas_tooltip = AST_clare_stevenson_director
 		x = 0
 		y = 1
 		relative_position_id = AST_the_air_observers_corps
-		cost = 2.85714
+		cost = 2.86
 		prerequisite = { focus = AST_the_air_observers_corps }
 		search_filters = { FOCUS_FILTER_RESEARCH }
 		ai_will_do = {
@@ -3914,7 +5115,7 @@ show_ideas_tooltip = AST_mark_oliphant_physicist
 		x = 2
 		y = 1
 		relative_position_id = AST_four_sixty_squadron
-		cost = 2.85714
+		cost = 2.86
 		prerequisite = { focus = AST_four_sixty_squadron }
 		prerequisite = { focus = AST_mustangs_under_licence }
 		prerequisite = { focus = AST_raaf_radar_stations }
@@ -3948,7 +5149,7 @@ show_ideas_tooltip = AST_william_bostock_command
 		x = -2
 		y = 1
 		relative_position_id = AST_dap_beaufort_and_beyond
-		cost = 2.85714
+		cost = 2.86
 		prerequisite = { focus = AST_dap_beaufort_and_beyond }
 		search_filters = { FOCUS_FILTER_RESEARCH }
 		ai_will_do = {
@@ -3973,7 +5174,7 @@ show_ideas_tooltip = AST_william_bostock_command
 		x = 2
 		y = 1
 		relative_position_id = AST_dap_beaufort_and_beyond
-		cost = 2.85714
+		cost = 2.86
 		prerequisite = { focus = AST_dap_beaufort_and_beyond }
 		search_filters = { FOCUS_FILTER_RESEARCH }
 		ai_will_do = {
@@ -3997,7 +5198,7 @@ show_ideas_tooltip = AST_william_bostock_command
 		x = 2
 		y = 1
 		relative_position_id = AST_the_beaufort_division
-		cost = 2.85714
+		cost = 2.86
 		prerequisite = { focus = AST_the_beaufort_division }
 		prerequisite = { focus = AST_whispering_death }
 		search_filters = { FOCUS_FILTER_AIR_XP }
@@ -4017,7 +5218,7 @@ show_ideas_tooltip = AST_william_bostock_command
 		x = 0
 		y = 1
 		relative_position_id = AST_battle_of_the_bismarck_sea
-		cost = 2.85714
+		cost = 2.86
 		prerequisite = { focus = AST_battle_of_the_bismarck_sea }
 		search_filters = { FOCUS_FILTER_AIR_XP }
 		ai_will_do = {
@@ -4031,586 +5232,6 @@ show_ideas_tooltip = AST_william_bostock_command
 				cost_reduction = 0.5
 				uses = 2
 				category = air_doctrine
-			}
-		}
-	}
-
-	###########################################################
-	# RAN (a fleet in formation)
-	###########################################################
-
-	focus = {
-		id = AST_the_navy_board
-		icon = GFX_focus_AST_royal_australian_navy
-		x = 93
-		y = 0
-		cost = 2.85714
-		search_filters = { FOCUS_FILTER_NAVY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_sq_tt
-			add_to_variable = { AST_sq_navy_xp = 0.15 tooltip = AST_dmtt_sq_navy_xp_g }
-			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_dock_speed = 0.4 tooltip = AST_dmtt_pe_dock_speed_g }
-			hidden_effect = {
-				add_to_variable = { AST_pf_singapore = 1 }
-				if = { limit = { check_variable = { AST_pf_singapore > 1.5 } } clr_country_flag = AST_prob_singapore }
-			}
-			navy_experience = 25
-			custom_effect_tooltip = available_chief_of_navy
-show_ideas_tooltip = AST_ragnar_colvin_chief
-			custom_effect_tooltip = AST_mb_shipping_charter_open_tt
-		}
-	}
-
-	focus = {
-		id = AST_the_leander_cruisers
-		icon = GFX_goal_generic_navy_cruiser
-		x = 0
-		y = 1
-		relative_position_id = AST_the_navy_board
-		cost = 2.85714
-		prerequisite = { focus = AST_the_navy_board }
-		search_filters = { FOCUS_FILTER_RESEARCH }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			add_tech_bonus = {
-				name = AST_the_leander_cruisers
-				bonus = 0.5
-				uses = 2
-				category = ca_tech
-			}
-			custom_effect_tooltip = AST_modify_sq_tt
-			add_to_variable = { AST_sq_light_hit = 0.05 tooltip = AST_dmtt_sq_light_hit_g }
-		}
-	}
-
-	focus = {
-		id = AST_the_county_cruisers
-		icon = GFX_goal_AST_coa_navy
-		x = 0
-		y = 1
-		relative_position_id = AST_the_leander_cruisers
-		cost = 2.85714
-		prerequisite = { focus = AST_the_leander_cruisers }
-		search_filters = { FOCUS_FILTER_NAVY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_sq_tt
-			add_to_variable = { AST_sq_capital_atk = 0.05 tooltip = AST_dmtt_sq_capital_atk_g }
-			add_to_variable = { AST_sq_capital_def = 0.05 tooltip = AST_dmtt_sq_capital_def_g }
-			add_naval_commander_role = {
-				character = AST_john_collins
-				skill = 4
-				attack_skill = 4
-				defense_skill = 3
-				maneuvering_skill = 4
-				coordination_skill = 3
-				traits = {  }
-			}
-		}
-	}
-
-	focus = {
-		id = AST_cape_spada
-		icon = GFX_focus_AST_stretch_the_fleet
-		x = 0
-		y = 1
-		relative_position_id = AST_the_county_cruisers
-		cost = 2.85714
-		prerequisite = { focus = AST_the_county_cruisers }
-		search_filters = { FOCUS_FILTER_NAVY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			navy_experience = 50
-			custom_effect_tooltip = AST_modify_sq_tt
-			add_to_variable = { AST_sq_org = 0.05 tooltip = AST_dmtt_sq_org_g }
-			add_to_variable = { AST_sq_navy_xp = 0.05 tooltip = AST_dmtt_sq_navy_xp_g }
-			add_naval_commander_role = {
-				character = AST_harry_howden
-				traits = { cruiser_officer }
-				skill = 3
-				attack_skill = 3
-				defense_skill = 3
-				maneuvering_skill = 3
-				coordination_skill = 3
-			}
-		}
-	}
-
-	focus = {
-		id = AST_modern_cruiser_programme
-		icon = GFX_goal_generic_navy_battleship
-		x = 0
-		y = 1
-		relative_position_id = AST_cape_spada
-		cost = 2.85714
-		prerequisite = { focus = AST_cape_spada }
-		search_filters = { FOCUS_FILTER_RESEARCH }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			add_tech_bonus = {
-				name = AST_modern_cruiser_programme
-				bonus = 0.75
-				uses = 2
-				category = ca_tech
-				category = ship_modules_tech
-			}
-			custom_effect_tooltip = AST_modify_sq_tt
-			add_to_variable = { AST_sq_dock_output = 0.03 tooltip = AST_dmtt_sq_dock_output_g }
-		}
-	}
-
-	focus = {
-		id = AST_task_force_74
-		icon = GFX_focus_AST_british_pacific_fleet
-		x = 0
-		y = 1
-		relative_position_id = AST_modern_cruiser_programme
-		cost = 2.85714
-		prerequisite = { focus = AST_modern_cruiser_programme }
-		search_filters = { FOCUS_FILTER_NAVY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_sq_tt
-			add_to_variable = { AST_sq_coord = 0.1 tooltip = AST_dmtt_sq_coord_g }
-			add_to_variable = { AST_sq_capital_atk = 0.05 tooltip = AST_dmtt_sq_capital_atk_g }
-			add_doctrine_cost_reduction = {
-				cost_reduction = 0.5
-				uses = 2
-				category = naval_doctrine
-			}
-			add_naval_commander_role = {
-				character = AST_emile_dechaineux
-				traits = { destroyer_officer }
-				skill = 3
-				attack_skill = 3
-				defense_skill = 3
-				maneuvering_skill = 3
-				coordination_skill = 4
-			}
-		}
-	}
-
-	focus = {
-		id = AST_the_scrap_iron_flotilla
-		icon = GFX_focus_generic_destroyer
-		x = 4
-		y = 1
-		relative_position_id = AST_the_navy_board
-		cost = 2.85714
-		prerequisite = { focus = AST_the_navy_board }
-		search_filters = { FOCUS_FILTER_NAVY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_sq_tt
-			add_to_variable = { AST_sq_screen_atk = 0.05 tooltip = AST_dmtt_sq_screen_atk_g }
-			add_to_variable = { AST_sq_morale = 0.05 tooltip = AST_dmtt_sq_morale_g }
-			add_naval_commander_role = {
-				character = AST_hector_waller
-				traits = { bold }
-				skill = 4
-				attack_skill = 4
-				defense_skill = 3
-				maneuvering_skill = 4
-				coordination_skill = 3
-			}
-		}
-	}
-
-	focus = {
-		id = AST_the_tobruk_ferry
-		icon = GFX_focus_generic_supply_line
-		x = -2
-		y = 1
-		relative_position_id = AST_the_scrap_iron_flotilla
-		cost = 2.85714
-		prerequisite = { focus = AST_the_scrap_iron_flotilla }
-		search_filters = { FOCUS_FILTER_NAVY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_sq_tt
-			add_to_variable = { AST_sq_night = 0.1 tooltip = AST_dmtt_sq_night_g }
-			add_to_variable = { AST_sq_escort = 0.05 tooltip = AST_dmtt_sq_escort_g }
-		}
-	}
-
-	focus = {
-		id = AST_the_n_class_destroyers
-		icon = GFX_goal_generic_navy_doctrines_tactics
-		x = 0
-		y = 1
-		relative_position_id = AST_the_scrap_iron_flotilla
-		cost = 2.85714
-		prerequisite = { focus = AST_the_scrap_iron_flotilla }
-		search_filters = { FOCUS_FILTER_RESEARCH }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			add_tech_bonus = {
-				name = AST_the_n_class_destroyers
-				bonus = 0.5
-				uses = 2
-				category = dd_tech
-			}
-		}
-	}
-
-	focus = {
-		id = AST_tribals_at_cockatoo
-		icon = GFX_generic_shipyard
-		x = -1
-		y = 1
-		relative_position_id = AST_the_n_class_destroyers
-		cost = 2.85714
-		prerequisite = { focus = AST_the_n_class_destroyers }
-		search_filters = { FOCUS_FILTER_INDUSTRY }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			285 = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = { type = dockyard level = 1 instant_build = yes }
-			}
-			add_tech_bonus = {
-				name = AST_tribals_at_cockatoo
-				bonus = 0.5
-				uses = 1
-				category = dd_tech
-			}
-			custom_effect_tooltip = available_mio_tt
-			show_mio_tooltip = AST_cockatoo_doe_organization
-			custom_effect_tooltip = available_industrial_concern
-			show_ideas_tooltip = AST_cockatoo_dockyard_concern
-		}
-	}
-
-	focus = {
-		id = AST_destroyer_command
-		icon = GFX_ROM_coastal_defense_ships
-		x = -1
-		y = 1
-		relative_position_id = AST_tribals_at_cockatoo
-		cost = 2.85714
-		prerequisite = { focus = AST_tribals_at_cockatoo }
-		search_filters = { FOCUS_FILTER_NAVY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_sq_tt
-			add_to_variable = { AST_sq_screen = 0.1 tooltip = AST_dmtt_sq_screen_g }
-			add_to_variable = { AST_sq_screen_def = 0.05 tooltip = AST_dmtt_sq_screen_def_g }
-			add_to_variable = { AST_sq_torp_hit = 0.05 tooltip = AST_dmtt_sq_torp_hit_g }
-			custom_effect_tooltip = AST_mb_british_destroyers_open_tt
-		}
-	}
-
-	focus = {
-		id = AST_the_coastwatchers
-		icon = GFX_focus_AST_coast_watchers
-		x = 6
-		y = 2
-		relative_position_id = AST_the_navy_board
-		cost = 2.85714
-		prerequisite = { focus = AST_the_navy_board }
-		search_filters = { FOCUS_FILTER_NAVY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			set_country_flag = AST_coastwatchers_open
-			custom_effect_tooltip = AST_unlock_coastwatchers_tt
-			custom_effect_tooltip = AST_available_high_command_tt
-show_ideas_tooltip = AST_eric_feldt_intelligence
-			custom_effect_tooltip = AST_modify_sq_tt
-			add_to_variable = { AST_sq_spotting = 0.05 tooltip = AST_dmtt_sq_spotting_g }
-		}
-	}
-
-	focus = {
-		id = AST_kanimbla_and_manoora
-		icon = GFX_goal_generic_amphibious_assault
-		x = 1
-		y = 1
-		relative_position_id = AST_tribals_at_cockatoo
-		cost = 2.85714
-		prerequisite = { focus = AST_tribals_at_cockatoo }
-		search_filters = { FOCUS_FILTER_NAVY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_sq_tt
-			add_to_variable = { AST_sq_invasion = 10 tooltip = AST_dmtt_sq_invasion_g }
-			add_tech_bonus = {
-				name = AST_kanimbla_and_manoora
-				bonus = 0.5
-				uses = 1
-				category = marine_tech
-			}
-		}
-	}
-
-	focus = {
-		id = AST_captain_cook_graving_dock
-		icon = GFX_goal_generic_construct_naval_dockyard
-		x = -2
-		y = 1
-		relative_position_id = AST_cape_spada
-		cost = 2.85714
-		prerequisite = { focus = AST_cape_spada }
-		search_filters = { FOCUS_FILTER_INDUSTRY }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_sq_tt
-			add_to_variable = { AST_sq_repair = 0.15 tooltip = AST_dmtt_sq_repair_g }
-			add_to_variable = { AST_sq_refit = 0.1 tooltip = AST_dmtt_sq_refit_g }
-			285 = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = { type = dockyard level = 1 instant_build = yes }
-			}
-		}
-	}
-
-	focus = {
-		id = AST_a_submarine_service
-		icon = GFX_goal_generic_navy_submarine
-		x = 3
-		y = 1
-		relative_position_id = AST_modern_cruiser_programme
-		cost = 2.85714
-		prerequisite = { focus = AST_modern_cruiser_programme }
-		search_filters = { FOCUS_FILTER_RESEARCH }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			add_tech_bonus = {
-				name = AST_a_submarine_service
-				bonus = 0.5
-				uses = 2
-				category = ss_tech
-			}
-			custom_effect_tooltip = AST_modify_sq_tt
-			add_to_variable = { AST_sq_sub_atk = 0.05 tooltip = AST_dmtt_sq_sub_atk_g }
-			add_to_variable = { AST_sq_convoy_raid = 0.05 tooltip = AST_dmtt_sq_convoy_raid_g }
-		}
-	}
-
-	focus = {
-		id = AST_a_carrier_for_the_ran
-		icon = GFX_goal_generic_navy_carrier
-		x = -3
-		y = 1
-		relative_position_id = AST_modern_cruiser_programme
-		cost = 2.85714
-		prerequisite = { focus = AST_modern_cruiser_programme }
-		search_filters = { FOCUS_FILTER_RESEARCH }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			add_tech_bonus = {
-				name = AST_a_carrier_for_the_ran
-				bonus = 0.5
-				uses = 2
-				category = cv_tech
-			}
-			custom_effect_tooltip = AST_modify_da_tt
-			add_to_variable = { AST_da_naval_strike = 0.05 tooltip = AST_dmtt_da_naval_strike_g }
-		}
-	}
-
-	focus = {
-		id = AST_australian_minesweepers
-		icon = GFX_focus_PER_establish_the_navy
-		x = -4
-		y = 1
-		relative_position_id = AST_the_navy_board
-		cost = 2.85714
-		prerequisite = { focus = AST_the_navy_board }
-		search_filters = { FOCUS_FILTER_NAVY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_sq_tt
-			add_to_variable = { AST_sq_subdetect = 0.05 tooltip = AST_dmtt_sq_subdetect_g }
-			add_to_variable = { AST_sq_mines = 0.1 tooltip = AST_dmtt_sq_mines_g }
-		}
-	}
-
-	focus = {
-		id = AST_morts_dock
-		icon = GFX_focus_POL_develop_polish_shipbuilding
-		x = -2
-		y = 1
-		relative_position_id = AST_australian_minesweepers
-		cost = 2.85714
-		prerequisite = { focus = AST_australian_minesweepers }
-		search_filters = { FOCUS_FILTER_INDUSTRY }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			285 = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = { type = dockyard level = 1 instant_build = yes }
-			}
-		}
-	}
-
-	focus = {
-		id = AST_evans_deakin_brisbane
-		icon = GFX_goal_generic_construct_naval_dockyard
-		x = 0
-		y = 1
-		relative_position_id = AST_australian_minesweepers
-		cost = 2.85714
-		prerequisite = { focus = AST_australian_minesweepers }
-		search_filters = { FOCUS_FILTER_INDUSTRY }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			521 = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = { type = dockyard level = 1 instant_build = yes }
-			}
-			custom_effect_tooltip = available_mio_tt
-			show_mio_tooltip = AST_evans_deakin_co_organization
-		}
-	}
-
-	focus = {
-		id = AST_walkers_maryborough
-		icon = GFX_goal_coastal_navy
-		x = 1
-		y = 1
-		relative_position_id = AST_morts_dock
-		cost = 2.85714
-		prerequisite = { focus = AST_morts_dock }
-		search_filters = { FOCUS_FILTER_INDUSTRY }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			521 = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = { type = dockyard level = 1 instant_build = yes }
-			}
-		}
-	}
-
-	focus = {
-		id = AST_poole_and_steel
-		icon = GFX_generic_shipyard
-		x = 2
-		y = 1
-		relative_position_id = AST_australian_minesweepers
-		cost = 2.85714
-		prerequisite = { focus = AST_australian_minesweepers }
-		search_filters = { FOCUS_FILTER_INDUSTRY }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_sq_tt
-			add_to_variable = { AST_sq_dock_speed = 0.1 tooltip = AST_dmtt_sq_dock_speed_g }
-			add_to_variable = { AST_sq_dock_output = 0.02 tooltip = AST_dmtt_sq_dock_output_g }
-		}
-	}
-
-	focus = {
-		id = AST_williamstown_dockyard
-		icon = GFX_ROM_coastal_defense_navy
-		x = 1
-		y = 1
-		relative_position_id = AST_evans_deakin_brisbane
-		cost = 2.85714
-		prerequisite = { focus = AST_evans_deakin_brisbane }
-		search_filters = { FOCUS_FILTER_INDUSTRY }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			517 = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = { type = dockyard level = 1 instant_build = yes }
-			}
-		}
-	}
-
-	focus = {
-		id = AST_whyalla_shipyard
-		icon = GFX_focus_AST_broken_hill_proprietary_company
-		x = -1
-		y = 1
-		relative_position_id = AST_morts_dock
-		cost = 2.85714
-		prerequisite = { focus = AST_morts_dock }
-		search_filters = { FOCUS_FILTER_INDUSTRY }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			519 = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = { type = dockyard level = 1 instant_build = yes }
-			}
-		}
-	}
-
-	focus = {
-		id = AST_sixty_corvettes
-		icon = GFX_focus_generic_large_navy
-		x = 1
-		y = 1
-		relative_position_id = AST_walkers_maryborough
-		cost = 2.85714
-		prerequisite = { focus = AST_walkers_maryborough }
-		prerequisite = { focus = AST_williamstown_dockyard }
-		search_filters = { FOCUS_FILTER_NAVY_XP }
-		ai_will_do = {
-			factor = 1
-		}
-		completion_reward = {
-			custom_effect_tooltip = AST_modify_pe_tt
-			add_to_variable = { AST_pe_dock_output = 0.2 tooltip = AST_dmtt_pe_dock_output_g }
-			add_to_variable = { AST_pe_dock_speed = 0.4 tooltip = AST_dmtt_pe_dock_speed_g }
-			hidden_effect = {
-				add_to_variable = { AST_pf_singapore = 1 }
-				if = { limit = { check_variable = { AST_pf_singapore > 1.5 } } clr_country_flag = AST_prob_singapore }
-			}
-			custom_effect_tooltip = AST_modify_sq_tt
-			add_to_variable = { AST_sq_escort = 0.1 tooltip = AST_dmtt_sq_escort_g }
-			add_to_variable = { AST_sq_subdetect = 0.1 tooltip = AST_dmtt_sq_subdetect_g }
-			add_tech_bonus = {
-				name = AST_sixty_corvettes
-				bonus = 0.5
-				uses = 1
-				category = asw_tech
 			}
 		}
 	}

@@ -943,17 +943,20 @@ country_event = {
 	option = {
 		name = AST.1.a
 		trigger = { check_variable = { AST_seats_coalition > 37 } }
-		AST_form_coalition_government = yes
+		custom_effect_tooltip = AST_ballot_result_tt
+		hidden_effect = { AST_form_coalition_government = yes }
 	}
 	option = {
 		name = AST.1.b
 		trigger = { check_variable = { AST_seats_coalition < 37 } }
-		AST_form_labor_government = yes
+		custom_effect_tooltip = AST_ballot_result_tt
+		hidden_effect = { AST_form_labor_government = yes }
 	}
 	option = {
 		name = AST.1.c
 		trigger = { check_variable = { var = AST_seats_coalition value = 37 compare = equals } }
-		country_event = { id = AST.2 }
+		custom_effect_tooltip = AST_ballot_result_tt
+		hidden_effect = { country_event = { id = AST.2 } }
 	}
 }
 country_event = {
@@ -964,13 +967,25 @@ country_event = {
 	is_triggered_only = yes
 	option = {
 		name = AST.2.a
-		ai_chance = { base = 50 }
-		AST_form_fadden_government = yes
+		ai_chance = { base = 90 }
+		custom_effect_tooltip = AST_cross_to_coalition_tt
+		custom_effect_tooltip = AST_hung_change_tt
+		hidden_effect = { AST_begin_hung_parliament = yes AST_form_coalition_government = yes }
 	}
 	option = {
 		name = AST.2.b
-		ai_chance = { base = 50 }
-		AST_form_labor_government = yes
+		ai_chance = { base = 10 }
+		custom_effect_tooltip = AST_cross_to_labor_tt
+		custom_effect_tooltip = AST_hung_change_tt
+		hidden_effect = { AST_begin_hung_parliament = yes AST_form_labor_government = yes }
+	}
+	option = {
+		name = AST.2.c
+		ai_chance = { base = 5 }
+		trigger = { check_variable = { var = AST_election_no value = 2 compare = equals } }
+		custom_effect_tooltip = AST_cross_to_coalition_tt
+		custom_effect_tooltip = AST_hung_change_tt
+		hidden_effect = { AST_begin_hung_parliament = yes AST_form_fadden_government = yes }
 	}
 }
 country_event = {
@@ -986,7 +1001,7 @@ country_event = {
 		custom_effect_tooltip = AST_boycott_tt
 		add_to_variable = { AST_export_receipts = 15 tooltip = AST_receipts_tt }
 		if = { limit = { country_exists = JAP } add_opinion_modifier = { target = JAP modifier = AST_trade_dispute } }
-		hidden_effect = { country_event = { id = AST.11 days = 180 } }
+		hidden_effect = { AST_cargo_refresh = yes country_event = { id = AST.11 days = 180 } }
 	}
 	option = {
 		name = AST.10.b
@@ -1006,6 +1021,7 @@ country_event = {
 	option = {
 		name = AST.11.a
 		clr_country_flag = AST_japan_wool_boycott
+		hidden_effect = { AST_cargo_refresh = yes }
 	}
 }
 country_event = {
@@ -1027,7 +1043,7 @@ country_event = {
 		ai_chance = { base = 40 }
 		custom_effect_tooltip = AST_modify_pe_tt
 		add_to_variable = { AST_pe_resources = 0.03 tooltip = AST_dmtt_pe_resources_g }
-		add_resource = { type = steel amount = 8 state = 522 }
+		add_resource = { type = steel amount = 100 state = 522 }
 		if = { limit = { country_exists = JAP } add_opinion_modifier = { target = JAP modifier = AST_trade_dispute } }
 	}
 	option = {
@@ -1049,14 +1065,12 @@ country_event = {
 	is_triggered_only = yes
 	option = {
 		name = AST.50.a
-		ai_chance = { base = 30
-			modifier = { factor = 2 has_opinion = { target = FROM value > 49 } }
-			modifier = { factor = 0 has_war = yes NOT = { has_war_together_with = FROM } } }
+		ai_chance = { base = 100 }
 		FROM = { country_event = { id = AST.51 } }
 	}
 	option = {
 		name = AST.50.b
-		ai_chance = { base = 70 }
+		ai_chance = { base = 0 }
 		FROM = { country_event = { id = AST.52 } }
 	}
 }
@@ -1084,6 +1098,8 @@ country_event = {
 	option = {
 		name = AST.52.a
 		set_country_flag = AST_nzl_refused
+		add_political_power = 100
+		complete_national_focus = AST_the_canberra_pact
 	}
 }
 news_event = {
@@ -1113,7 +1129,7 @@ country_event = {
 	}
 	option = {
 		name = AST.60.b
-		ai_chance = { base = 20 }
+		ai_chance = { base = 0 }
 		FROM = { country_event = { id = AST.62 } }
 	}
 }
@@ -1131,8 +1147,6 @@ country_event = {
 		add_opinion_modifier = { target = FROM modifier = AST_canberra_pact }
 		custom_effect_tooltip = AST_modify_pe_tt
 		add_to_variable = { AST_pe_stability = 0.03 tooltip = AST_dmtt_pe_stability_g }
-		custom_effect_tooltip = AST_modify_sq_tt
-		add_to_variable = { AST_sq_coord = 0.05 tooltip = AST_dmtt_sq_coord_g }
 	}
 }
 country_event = {
@@ -1157,7 +1171,7 @@ country_event = {
 		set_country_flag = AST_pacific_war
 		set_country_flag = AST_prob_northern_approaches
 		custom_effect_tooltip = AST_problem_added_AST_prob_northern_approaches_tt
-		add_to_variable = { AST_da_core_def = -0.1 }
+		add_to_variable = { AST_da_air_def = -0.1 }
 		add_to_variable = { AST_pe_stability = -0.05 }
 		set_country_flag = AST_prob_singapore_shock
 		custom_effect_tooltip = AST_problem_added_AST_prob_singapore_shock_tt
@@ -1233,75 +1247,107 @@ country_event = {
 	}
 }
 country_event = {
-	id = AST.410
-	title = AST.410.t
-	desc = AST.410.d
-	picture = GFX_report_event_generic_strike
-	is_triggered_only = yes
-	hidden = yes
-	option = {
-		name = AST.410.a
-		add_to_variable = { AST_mb_price_wool = 20 }
-		clamp_variable = { var = AST_mb_price_wool min = 30 max = 100 }
-		AST_mb_update_estimates = yes
-	}
-}
-country_event = {
-	id = AST.411
-	title = AST.411.t
-	desc = AST.411.d
-	picture = GFX_report_event_generic_strike
-	is_triggered_only = yes
-	hidden = yes
-	option = {
-		name = AST.411.a
-		add_to_variable = { AST_mb_price_wheat = 20 }
-		clamp_variable = { var = AST_mb_price_wheat min = 30 max = 100 }
-		AST_mb_update_estimates = yes
-	}
-}
-country_event = {
-	id = AST.412
-	title = AST.412.t
-	desc = AST.412.d
-	picture = GFX_report_event_generic_strike
-	is_triggered_only = yes
-	hidden = yes
-	option = {
-		name = AST.412.a
-		add_to_variable = { AST_mb_price_meat = 15 }
-		clamp_variable = { var = AST_mb_price_meat min = 30 max = 100 }
-		AST_mb_update_estimates = yes
-	}
-}
-country_event = {
 	id = AST.420
 	title = AST.420.t
 	desc = AST.420.d
-	picture = GFX_report_event_generic_strike
+	picture = GFX_report_event_drought_harvest
 	is_triggered_only = yes
 	option = {
 		name = AST.420.a
+		ai_chance = { base = 50 }
+		custom_effect_tooltip = AST_mb_for_180_tt
+		add_to_variable = { AST_cg_total = -2 tooltip = AST_cargo_cap_tt }
+		hidden_effect = { AST_cargo_refresh = yes country_event = { id = AST.424 days = 180 } }
+	}
+	option = {
+		name = AST.420.b
+		ai_chance = { base = 50 }
+		custom_effect_tooltip = AST_mb_for_180_tt
+		custom_effect_tooltip = AST_modify_pe_tt
+		add_to_variable = { AST_pe_cg = 0.03 tooltip = AST_dmtt_pe_cg_b }
+		hidden_effect = { country_event = { id = AST.425 days = 180 } }
 	}
 }
 country_event = {
 	id = AST.421
 	title = AST.421.t
 	desc = AST.421.d
-	picture = GFX_report_event_generic_strike
+	picture = GFX_report_event_generic_stock_traders
 	is_triggered_only = yes
 	option = {
 		name = AST.421.a
+		ai_chance = { base = 30 }
+		custom_effect_tooltip = AST_mb_for_180_tt
+		add_to_variable = { AST_cg_bonus_jap = 0.5 tooltip = AST_cargo_jap_tt }
+		hidden_effect = { AST_cargo_refresh = yes }
+		hidden_effect = { country_event = { id = AST.423 days = 180 } }
+	}
+	option = {
+		name = AST.421.b
+		ai_chance = { base = 70 }
+		custom_effect_tooltip = AST_modify_pe_tt
+		add_to_variable = { AST_pe_stability = 0.03 tooltip = AST_dmtt_pe_stability_g }
+		add_to_variable = { AST_cg_bonus_usa = 0.15 tooltip = AST_cargo_usa_tt }
+		hidden_effect = { AST_cargo_refresh = yes }
 	}
 }
 country_event = {
 	id = AST.422
 	title = AST.422.t
 	desc = AST.422.d
-	picture = GFX_report_event_ast_navy
+	picture = GFX_report_event_harvest_sale
 	is_triggered_only = yes
 	option = {
 		name = AST.422.a
+		ai_chance = { base = 80 }
+		set_country_flag = AST_cg_contract
+		custom_effect_tooltip = AST_cg_contract_tt
+		add_to_variable = { AST_cg_bonus_eng = 0.5 tooltip = AST_cargo_eng_tt }
+		hidden_effect = { AST_cargo_refresh = yes }
+	}
+	option = {
+		name = AST.422.b
+		ai_chance = { base = 20 }
+		add_to_variable = { AST_cg_bonus_eng = 0.2 tooltip = AST_cargo_eng_tt }
+		hidden_effect = { AST_cargo_refresh = yes }
+	}
+}
+country_event = {
+	id = AST.423
+	title = AST.423.t
+	desc = AST.423.d
+	picture = GFX_report_event_generic_stock_traders
+	is_triggered_only = yes
+	hidden = yes
+	option = {
+		name = AST.423.a
+		subtract_from_variable = { AST_cg_bonus_jap = 0.5 }
+		AST_cargo_refresh = yes
+	}
+}
+country_event = {
+	id = AST.424
+	title = AST.424.t
+	desc = AST.424.d
+	picture = GFX_report_event_generic_stock_traders
+	is_triggered_only = yes
+	hidden = yes
+	option = {
+		name = AST.424.a
+		add_to_variable = { AST_cg_total = 2 }
+		AST_cargo_refresh = yes
+	}
+}
+country_event = {
+	id = AST.425
+	title = AST.425.t
+	desc = AST.425.d
+	picture = GFX_report_event_generic_stock_traders
+	is_triggered_only = yes
+	hidden = yes
+	option = {
+		name = AST.425.a
+		add_to_variable = { AST_pe_cg = -0.03 }
 	}
 }
 country_event = {
@@ -1319,42 +1365,35 @@ country_event = {
 	}
 }
 country_event = {
-	id = AST.431
-	title = AST.431.t
-	desc = AST.431.d
-	picture = GFX_report_event_generic_strike
+	id = AST.900
+	title = AST.900.t
+	desc = AST.900.d
+	picture = GFX_report_event_ast_parliament_house
 	is_triggered_only = yes
-	hidden = yes
 	option = {
-		name = AST.431.a
-		clr_country_flag = AST_mb_q_steel_285
-		add_to_variable = { AST_pe_resources = 0.05 }
-		add_to_variable = { AST_pe_mil_speed = 0.05 }
+		name = AST.900.a
+		hidden_effect = { remove_mission = AST_polling_day set_variable = { AST_election_no = 1 } AST_open_campaign = yes }
 	}
-}
-country_event = {
-	id = AST.432
-	title = AST.432.t
-	desc = AST.432.d
-	picture = GFX_report_event_generic_strike
-	is_triggered_only = yes
-	hidden = yes
 	option = {
-		name = AST.432.a
-		clr_country_flag = AST_mb_q_tungsten_518
+		name = AST.900.b
+		hidden_effect = { remove_mission = AST_polling_day set_variable = { AST_election_no = 2 } AST_open_campaign = yes }
 	}
-}
-country_event = {
-	id = AST.433
-	title = AST.433.t
-	desc = AST.433.d
-	picture = GFX_report_event_generic_strike
-	is_triggered_only = yes
-	hidden = yes
 	option = {
-		name = AST.433.a
-		clr_country_flag = AST_mb_q_coal_285
-		add_to_variable = { AST_pe_output = 0.01 }
+		name = AST.900.c
+		hidden_effect = { remove_mission = AST_polling_day set_variable = { AST_election_no = 3 } AST_open_campaign = yes }
+	}
+	option = {
+		name = AST.900.g
+		hidden_effect = { AST_cargo_payday = yes AST_cargo_market_events = yes }
+	}
+	option = {
+		name = AST.900.e
+		add_to_variable = { AST_export_receipts = 500 tooltip = AST_receipts_tt }
+		add_to_variable = { AST_dollars = 200 tooltip = AST_dollars_tt }
+		add_political_power = 500
+	}
+	option = {
+		name = AST.900.f
 	}
 }
 # <<< AST impressed

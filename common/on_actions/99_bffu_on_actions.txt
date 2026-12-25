@@ -2432,6 +2432,10 @@ on_actions = {
 					FROM = { country_event = { id = AST.300 } }
 				}
 			}
+			if = {
+				limit = { original_tag = AST }
+				AST_cargo_refresh = yes
+			}
 			# any war ends the peacetime bonuses of the arsenal (the red lines in the focus tooltips)
 			if = {
 				limit = { original_tag = AST has_country_flag = AST_peacetime_bonus }
@@ -2439,12 +2443,22 @@ on_actions = {
 			}
 		}
 	}
+	on_monthly_AST = {
+		effect = {
+			AST_monthly = yes
+			AST_doa_update = yes
+		}
+	}
 	# Australia rework: The Defence of Australia counts Papua (and Singapore or Batavia if chosen)
 	on_state_control_changed = {
 		effect = {
 			if = {
-				limit = { country_exists = AST FROM.FROM = { OR = { state = 523 state = 623 state = 979 state = 336 state = 335 } } }
+				limit = { country_exists = AST FROM.FROM = { OR = { state = 523 state = 979 state = 1021 state = 335 } } }
 				AST = { AST_doa_update = yes }
+			}
+			if = {
+				limit = { tag = AST FROM.FROM = { has_state_flag = AST_territory } }
+				FROM.FROM = { set_compliance = 100 }
 			}
 		}
 	}
