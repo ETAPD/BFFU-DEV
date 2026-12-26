@@ -55,6 +55,7 @@ on_actions = {
 	# RCC advisor portfolios: while seated, each grows one Collaborationist Regime value up to a cap (the gain stays).
 	on_weekly_RCC = {
 		effect = {
+			RCC_unrest_update = yes
 			if = {
 				limit = {
 					has_idea_with_trait = RCC_master_of_the_purse
@@ -150,6 +151,66 @@ on_actions = {
 					NOT = { has_country_flag = RCC_li_shiqun_poisoned }
 				}
 				country_event = { id = rcc.3 }
+			}
+			if = {
+				limit = {
+					check_variable = { RCC_unrest > 24 }
+					any_controlled_state = { RCC_occupied_province = yes resistance > 29 }
+					NOT = { has_country_flag = RCC_ev_rail }
+				}
+				random = {
+					chance = 20
+					set_country_flag = { flag = RCC_ev_rail days = 240 value = 1 }
+					random_controlled_state = {
+						limit = { RCC_occupied_province = yes resistance > 29 }
+						save_event_target_as = RCC_restless_state
+					}
+					country_event = { id = rcc.10 }
+				}
+			}
+			if = {
+				limit = {
+					check_variable = { RCC_unrest > 39 }
+					any_controlled_state = { RCC_occupied_province = yes resistance > 29 }
+					NOT = { has_country_flag = RCC_ev_rifles }
+				}
+				random = {
+					chance = 25
+					set_country_flag = { flag = RCC_ev_rifles days = 240 value = 1 }
+					random_controlled_state = {
+						limit = { RCC_occupied_province = yes resistance > 29 }
+						save_event_target_as = RCC_restless_state
+					}
+					country_event = { id = rcc.11 }
+				}
+			}
+			if = {
+				limit = {
+					date > 1940.8.20
+					date < 1941.3.1
+					controls_state = 614
+					614 = { RCC_occupied_province = yes }
+					CHI = { exists = yes has_war_with = JAP }
+					NOT = { has_country_flag = RCC_ev_regiments }
+				}
+				random = {
+					chance = 60
+					set_country_flag = RCC_ev_regiments
+					country_event = { id = rcc.12 }
+				}
+			}
+			if = {
+				limit = {
+					date > 1938.6.1
+					controls_state = 613
+					613 = { RCC_occupied_province = yes resistance > 19 }
+					NOT = { has_country_flag = RCC_ev_shanghai }
+				}
+				random = {
+					chance = 20
+					set_country_flag = RCC_ev_shanghai
+					country_event = { id = rcc.13 }
+				}
 			}
 		}
 	}

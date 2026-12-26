@@ -6,6 +6,7 @@ RCC_take_north = {
 			OR = { JAP = { controls_state = 608 } controls_state = 608 }
 		}
 		transfer_state = 608
+		608 = { RCC_new_occupation = yes }
 	}
 	if = {
 		limit = {
@@ -14,6 +15,7 @@ RCC_take_north = {
 			OR = { JAP = { controls_state = 614 } controls_state = 614 }
 		}
 		transfer_state = 614
+		614 = { RCC_new_occupation = yes }
 	}
 	if = {
 		limit = {
@@ -22,6 +24,7 @@ RCC_take_north = {
 			OR = { JAP = { controls_state = 1039 } controls_state = 1039 }
 		}
 		transfer_state = 1039
+		1039 = { RCC_new_occupation = yes }
 	}
 	if = {
 		limit = {
@@ -30,6 +33,7 @@ RCC_take_north = {
 			OR = { JAP = { controls_state = 597 } controls_state = 597 }
 		}
 		transfer_state = 597
+		597 = { RCC_new_occupation = yes }
 	}
 	if = {
 		limit = {
@@ -38,6 +42,7 @@ RCC_take_north = {
 			OR = { JAP = { controls_state = 1038 } controls_state = 1038 }
 		}
 		transfer_state = 1038
+		1038 = { RCC_new_occupation = yes }
 	}
 	if = {
 		limit = { owns_state = 608 NOT = { has_country_flag = RCC_reorganized } }
@@ -87,6 +92,7 @@ RCC_absorb_reformed = {
 			OR = { JAP = { controls_state = 1035 } controls_state = 1035 }
 		}
 		transfer_state = 1035
+		1035 = { RCC_new_occupation = yes }
 	}
 	if = {
 		limit = {
@@ -95,6 +101,7 @@ RCC_absorb_reformed = {
 			OR = { JAP = { controls_state = 613 } controls_state = 613 }
 		}
 		transfer_state = 613
+		613 = { RCC_new_occupation = yes }
 	}
 	if = {
 		limit = {
@@ -103,6 +110,7 @@ RCC_absorb_reformed = {
 			OR = { JAP = { controls_state = 598 } controls_state = 598 }
 		}
 		transfer_state = 598
+		598 = { RCC_new_occupation = yes }
 	}
 	if = {
 		limit = {
@@ -111,6 +119,7 @@ RCC_absorb_reformed = {
 			OR = { JAP = { controls_state = 1034 } controls_state = 1034 }
 		}
 		transfer_state = 1034
+		1034 = { RCC_new_occupation = yes }
 	}
 	if = {
 		limit = {
@@ -119,6 +128,7 @@ RCC_absorb_reformed = {
 			OR = { JAP = { controls_state = 596 } controls_state = 596 }
 		}
 		transfer_state = 596
+		596 = { RCC_new_occupation = yes }
 	}
 	if = {
 		limit = {
@@ -127,6 +137,7 @@ RCC_absorb_reformed = {
 			OR = { JAP = { controls_state = 606 } controls_state = 606 }
 		}
 		transfer_state = 606
+		606 = { RCC_new_occupation = yes }
 	}
 }
 
@@ -157,4 +168,78 @@ RCC_become_reorganized = {
 		limit = { owns_state = 1035 }
 		1035 = { add_core_of = ROOT }
 	}
+}
+
+RCC_new_occupation = {
+	if = {
+		limit = { NOT = { is_core_of = RCC } }
+		set_compliance = 20
+		set_resistance = 45
+	}
+}
+
+RCC_unrest_update = {
+	subtract_from_variable = { RCC_pol_pp = RCC_un_pp }
+	subtract_from_variable = { RCC_pol_stab = RCC_un_stab }
+	subtract_from_variable = { RCC_pol_ic = RCC_un_ic }
+	subtract_from_variable = { RCC_pol_lrf = RCC_un_lrf }
+	set_variable = { RCC_unrest = 0 }
+	set_variable = { RCC_unrest_n = 0 }
+	every_controlled_state = {
+		limit = { RCC_occupied_province = yes }
+		RCC = { add_to_variable = { RCC_unrest_n = 1 } }
+		if = {
+			limit = { resistance > 9 }
+			RCC = { add_to_variable = { RCC_unrest = 10 } }
+		}
+		if = {
+			limit = { resistance > 19 }
+			RCC = { add_to_variable = { RCC_unrest = 10 } }
+		}
+		if = {
+			limit = { resistance > 29 }
+			RCC = { add_to_variable = { RCC_unrest = 10 } }
+		}
+		if = {
+			limit = { resistance > 39 }
+			RCC = { add_to_variable = { RCC_unrest = 10 } }
+		}
+		if = {
+			limit = { resistance > 49 }
+			RCC = { add_to_variable = { RCC_unrest = 10 } }
+		}
+		if = {
+			limit = { resistance > 59 }
+			RCC = { add_to_variable = { RCC_unrest = 10 } }
+		}
+		if = {
+			limit = { resistance > 69 }
+			RCC = { add_to_variable = { RCC_unrest = 10 } }
+		}
+		if = {
+			limit = { resistance > 79 }
+			RCC = { add_to_variable = { RCC_unrest = 10 } }
+		}
+		if = {
+			limit = { resistance > 89 }
+			RCC = { add_to_variable = { RCC_unrest = 10 } }
+		}
+	}
+	if = {
+		limit = { check_variable = { RCC_unrest_n > 0 } }
+		divide_variable = { RCC_unrest = RCC_unrest_n }
+	}
+	set_variable = { RCC_un_pp = RCC_unrest }
+	multiply_variable = { RCC_un_pp = -0.006 }
+	add_to_variable = { RCC_pol_pp = RCC_un_pp }
+	set_variable = { RCC_un_stab = RCC_unrest }
+	multiply_variable = { RCC_un_stab = -0.002 }
+	add_to_variable = { RCC_pol_stab = RCC_un_stab }
+	set_variable = { RCC_un_ic = RCC_unrest }
+	multiply_variable = { RCC_un_ic = -0.004 }
+	add_to_variable = { RCC_pol_ic = RCC_un_ic }
+	set_variable = { RCC_un_lrf = RCC_unrest }
+	multiply_variable = { RCC_un_lrf = -0.006 }
+	add_to_variable = { RCC_pol_lrf = RCC_un_lrf }
+	force_update_dynamic_modifier = yes
 }
