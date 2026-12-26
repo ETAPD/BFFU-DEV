@@ -1,18 +1,4 @@
-# RCC government stages. Called from RCC focuses, RCC events and Japan's China War focuses.
-
-# Dec 1937: the Provisional Government of the Republic of China in Beiping (Wang Kemin).
-RCC_become_provisional = {
-	set_cosmetic_tag = RCC_provisional
-	set_country_flag = RCC_provisional
-	add_country_leader_role = {
-		character = RCC_wang_kemin
-		promote_leader = yes
-		country_leader = {
-			ideology = despotism
-			traits = { RCC_beiyang_financier }
-			expire = "1965.1.1.1"
-		}
-	}
+RCC_take_north = {
 	if = {
 		limit = {
 			NOT = { 608 = { is_owned_by = ROOT } }
@@ -54,12 +40,44 @@ RCC_become_provisional = {
 		transfer_state = 1038
 	}
 	if = {
-		limit = { owns_state = 608 }
+		limit = { owns_state = 608 NOT = { has_country_flag = RCC_reorganized } }
 		set_capital = { state = 608 }
 	}
 }
 
-# Mar 1938: the Reformed Government at Nanjing (Liang Hongzhi) is merged in.
+RCC_become_provisional = {
+	if = {
+		limit = { NOT = { has_country_flag = RCC_reorganized } }
+		set_cosmetic_tag = RCC_provisional
+		add_country_leader_role = {
+			character = RCC_wang_kemin
+			promote_leader = yes
+			country_leader = {
+				ideology = despotism
+				traits = { RCC_beiyang_financier }
+				expire = "1965.1.1.1"
+			}
+		}
+	}
+	set_country_flag = RCC_provisional
+	RCC_take_north = yes
+}
+
+RCC_become_beiyang = {
+	set_cosmetic_tag = RCC_beiyang
+	set_country_flag = RCC_beiyang
+	add_country_leader_role = {
+		character = RCC_wu_peifu
+		promote_leader = yes
+		country_leader = {
+			ideology = despotism
+			traits = { RCC_jade_marshal }
+			expire = "1965.1.1.1"
+		}
+	}
+	RCC_take_north = yes
+}
+
 RCC_absorb_reformed = {
 	set_country_flag = RCC_reformed_merged
 	if = {
@@ -112,22 +130,31 @@ RCC_absorb_reformed = {
 	}
 }
 
-# Mar 1940: Wang Jingwei returns the capital to Nanjing as the Reorganized National Government.
+# Called by Japan's focus as well
 RCC_become_reorganized = {
-	set_cosmetic_tag = RCC_reorganized
-	set_country_flag = RCC_reorganized
-	add_country_leader_role = {
-		character = RCC_wang_jingwei
-		promote_leader = yes
-		country_leader = {
-			ideology = despotism
-			traits = { RCC_heir_of_sun_yat_sen RCC_bullet_of_1935_1 }
-			expire = "1965.1.1.1"
+	if = {
+		limit = {
+			NOT = { has_country_flag = RCC_reorganized }
+			NOT = { has_country_flag = RCC_beiyang }
+		}
+		set_cosmetic_tag = RCC_reorganized
+		set_country_flag = RCC_reorganized
+		add_country_leader_role = {
+			character = RCC_wang_jingwei
+			promote_leader = yes
+			country_leader = {
+				ideology = despotism
+				traits = { RCC_heir_of_sun_yat_sen RCC_bullet_of_1935_1 }
+				expire = "1965.1.1.1"
+			}
+		}
+		if = {
+			limit = { owns_state = 1035 }
+			set_capital = { state = 1035 }
 		}
 	}
 	if = {
 		limit = { owns_state = 1035 }
-		set_capital = { state = 1035 }
 		1035 = { add_core_of = ROOT }
 	}
 }
