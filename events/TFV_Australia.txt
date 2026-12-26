@@ -943,19 +943,19 @@ country_event = {
 	option = {
 		name = AST.1.a
 		trigger = { check_variable = { AST_seats_coalition > 37 } }
-		custom_effect_tooltip = AST_ballot_result_tt
+		effect_tooltip = { AST_bal_apply_policies = yes }
 		hidden_effect = { AST_form_coalition_government = yes }
 	}
 	option = {
 		name = AST.1.b
 		trigger = { check_variable = { AST_seats_coalition < 37 } }
-		custom_effect_tooltip = AST_ballot_result_tt
+		effect_tooltip = { AST_bal_apply_policies = yes }
 		hidden_effect = { AST_form_labor_government = yes }
 	}
 	option = {
 		name = AST.1.c
 		trigger = { check_variable = { var = AST_seats_coalition value = 37 compare = equals } }
-		custom_effect_tooltip = AST_ballot_result_tt
+		effect_tooltip = { AST_bal_apply_policies = yes }
 		hidden_effect = { country_event = { id = AST.2 } }
 	}
 }
@@ -1015,13 +1015,14 @@ country_event = {
 	desc = AST.20.d
 	picture = GFX_report_event_generic_strike
 	is_triggered_only = yes
+	trigger = { country_exists = JAP NOT = { has_war_with = JAP } NOT = { has_country_flag = AST_prob_dalfram } }
 	option = {
 		name = AST.20.a
 		ai_chance = { base = 60 }
 		trigger = { has_country_flag = AST_govt_coalition }
 		add_political_power = 25
-		add_stability = -0.03
-		if = { limit = { country_exists = JAP } add_opinion_modifier = { target = JAP modifier = AST_iron_for_japan } }
+		JAP = { add_opinion_modifier = { target = ROOT modifier = AST_iron_for_japan } }
+		AST_begin_dalfram_dispute = yes
 	}
 	option = {
 		name = AST.20.b
@@ -1029,16 +1030,34 @@ country_event = {
 		custom_effect_tooltip = AST_modify_pe_tt
 		add_to_variable = { AST_pe_resources = 0.03 tooltip = AST_dmtt_pe_resources_g }
 		add_resource = { type = steel amount = 100 state = 522 }
-		if = { limit = { country_exists = JAP } add_opinion_modifier = { target = JAP modifier = AST_trade_dispute } }
+		JAP = { add_opinion_modifier = { target = ROOT modifier = AST_trade_dispute } }
+		AST_begin_dalfram_dispute = yes
 	}
 	option = {
 		name = AST.20.c
 		ai_chance = { base = 60 }
 		trigger = { has_country_flag = AST_govt_labor }
+		add_political_power = -15
 		custom_effect_tooltip = AST_modify_pe_tt
 		add_to_variable = { AST_pe_stability = 0.02 tooltip = AST_dmtt_pe_stability_g }
-		add_political_power = -15
-		if = { limit = { country_exists = JAP } add_opinion_modifier = { target = JAP modifier = AST_trade_dispute } }
+		JAP = { add_opinion_modifier = { target = ROOT modifier = AST_trade_dispute } }
+		AST_begin_dalfram_dispute = yes
+	}
+}
+country_event = {
+	id = AST.21
+	title = AST.21.t
+	desc = AST.21.d
+	picture = GFX_report_event_generic_factory
+	is_triggered_only = yes
+	trigger = { has_country_flag = AST_prob_dalfram NOT = { has_country_flag = AST_dalfram_lockout } }
+	option = {
+		name = AST.21.a
+		set_country_flag = AST_dalfram_lockout
+		custom_effect_tooltip = AST_modify_pe_tt
+		add_to_variable = { AST_pe_output = -0.1 tooltip = AST_dmtt_pe_output_b }
+		add_resource = { type = steel amount = -100 state = 285 }
+		custom_effect_tooltip = AST_dalfram_settle_tt
 	}
 }
 country_event = {
@@ -1290,6 +1309,10 @@ country_event = {
 	option = {
 		name = AST.900.c
 		hidden_effect = { remove_mission = AST_polling_day set_variable = { AST_election_no = 3 } AST_open_campaign = yes }
+	}
+	option = {
+		name = AST.900.g
+		hidden_effect = { country_event = { id = AST.20 } }
 	}
 	option = {
 		name = AST.900.e
