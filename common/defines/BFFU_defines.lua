@@ -246,7 +246,7 @@ NDefines.NMilitary.ENCIRCLED_PENALTY = -0.35                      -- penalty whe
 NDefines.NMilitary.TRAINING_EXPERIENCE_SCALE = 0
 NDefines.NMilitary.ARMY_EXP_BASE_LEVEL = 2
 -- NDefines.NMilitary.UNIT_EXP_LEVELS = { 0.1, 0.2, 0.3, 0.4, 0.55, 0.7, 0.9 }		-- Experience needed to progress to the next level
-NDefines.NMilitary.FIELD_EXPERIENCE_SCALE = 0.0004
+NDefines.NMilitary.FIELD_EXPERIENCE_SCALE = 0.00027
 NDefines.NMilitary.FIELD_EXPERIENCE_MAX_PER_DAY = 1.5				-- Most xp you can gain per day
 NDefines.NMilitary.EXPEDITIONARY_FIELD_EXPERIENCE_SCALE = 0.5		-- reduction factor in Xp from expeditionary forces
 NDefines.NMilitary.LEND_LEASE_FIELD_EXPERIENCE_SCALE = 0.005		-- Experience scale for lend leased equipment used in combat.
@@ -1129,7 +1129,7 @@ NDefines.NMilitary.ARMY_EXP_BASE_LEVEL = 6
 -- NDefines.NMilitary.TRAINING_EXPERIENCE_SCALE = 80.0
 NDefines.NMilitary.UNIT_EXP_LEVELS = { 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.87, 0.95 }		-- Experience needed to progress to the next level
 NDefines.NMilitary.EXPERIENCE_COMBAT_FACTOR = 0.05
-NDefines.NMilitary.UNIT_EXPERIENCE_PER_COMBAT_HOUR = 0.00019
+NDefines.NMilitary.UNIT_EXPERIENCE_PER_COMBAT_HOUR = 0.00028
 
 -------------------------    
 ----- AIR REBALANCE -----
