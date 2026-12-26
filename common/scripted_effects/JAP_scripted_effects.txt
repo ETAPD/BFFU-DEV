@@ -6272,13 +6272,13 @@ JAP_kantai_kessen_dockyards = {
 # Strengthen the Island Defences: forward air bases (airpower level), AA and coastal forts across
 # the Pacific mandate. Applies the airpower option unconditionally (no tech requirement).
 JAP_strengthen_island_defences = {
-	526 = { set_building_level = { type = air_base level = 7 } } # Okinawa
-	645 = { set_building_level = { type = air_base level = 7 } } # Iwo Jima
-	648 = { set_building_level = { type = air_base level = 7 } } # Minamitorishima
-	647 = { set_building_level = { type = air_base level = 7 } } # Palau
-	684 = { set_building_level = { type = air_base level = 7 } } # Yap
-	1079 = { set_building_level = { type = air_base level = 7 } } # Truk
-	646 = { set_building_level = { type = air_base level = 4 } } # Saipan
+	526 = { if = { limit = { is_owned_by = JAP } set_state_category = jap_island_airfield set_building_level = { type = air_base level = 7 } } } # Okinawa
+	645 = { if = { limit = { is_owned_by = JAP } set_state_category = jap_island_airfield set_building_level = { type = air_base level = 7 } } } # Iwo Jima
+	648 = { if = { limit = { is_owned_by = JAP } set_state_category = jap_island_airfield set_building_level = { type = air_base level = 7 } } } # Minamitorishima
+	647 = { if = { limit = { is_owned_by = JAP } set_state_category = jap_island_airfield set_building_level = { type = air_base level = 7 } } } # Palau
+	684 = { if = { limit = { is_owned_by = JAP } set_state_category = jap_island_airfield set_building_level = { type = air_base level = 7 } } } # Yap
+	1079 = { if = { limit = { is_owned_by = JAP } set_state_category = jap_fleet_anchorage set_building_level = { type = air_base level = 7 } } } # Truk
+	646 = { if = { limit = { is_owned_by = JAP } set_building_level = { type = air_base level = 4 } } } # Saipan
 	every_owned_state = {
 		limit = {
 			OR = {
@@ -6311,7 +6311,47 @@ JAP_strengthen_island_defences = {
 			}
 		}
 		set_building_level = { type = anti_air_building level = 3 }
-		set_building_level = { type = coastal_bunker level = 3 }
+		set_building_level = {
+			type = coastal_bunker
+			level = 3
+			province = {
+				all_provinces = yes
+				limit_to_coastal = yes
+				level < 3
+			}
+		}
+	}
+	if = {
+		limit = { owns_state = 524 }
+		524 = {
+			set_building_level = {
+				type = coastal_bunker
+				level = 3
+				province = {
+					id = 12068
+					id = 1091
+					id = 11914
+					level < 3
+				}
+			}
+		}
+	}
+	if = {
+		limit = { has_dlc = "Gotterdammerung" }
+		every_owned_state = {
+			limit = {
+				OR = {
+					state = 526 # Okinawa
+					state = 645 # Iwo Jima
+					state = 646 # Saipan
+					state = 647 # Palau
+					state = 1079 # Truk
+				}
+				NOT = { stronghold_network > 0 }
+			}
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = { type = stronghold_network level = 1 instant_build = yes }
+		}
 	}
 }
 

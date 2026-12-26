@@ -282,6 +282,14 @@ focus_tree = {
 		prerequisite = { focus = USA_appoint_dupont_to_the_tva  }
 		completion_reward = {
 			# Display the TVA-Kaiser Conglomerate concern's
+			368 = {
+				add_extra_state_shared_building_slots = 5
+				add_building_construction = { type = industrial_complex level = 5 instant_build = yes }
+			}
+			367 = {
+				add_extra_state_shared_building_slots = 5
+				add_building_construction = { type = industrial_complex level = 5 instant_build = yes }
+			}
 			custom_effect_tooltip = available_industrial_concern
 			show_ideas_tooltip = USA_tva_kaiser_conglomerate
 		}
@@ -2815,12 +2823,12 @@ focus_tree = {
 		id = USA_utilise_the_usace
 		icon = GFX_USA_utilise_the_usace-896562
 		x = 32
-		y = 5
+		y = 6
 		cost = 5
 		search_filters = {
 			FOCUS_FILTER_INDUSTRY
 		}
-		prerequisite = { focus = USA_fund_the_rfc  }
+		prerequisite = { focus = USA_promote_american_craftsmans }
 
 		completion_reward = {
 			add_ideas = USA_usace_spirit
@@ -2888,12 +2896,12 @@ focus_tree = {
 		id = USA_promote_american_craftsmans
 		icon = GFX_USA_promote_american_craftsmans-896564
 		x = 32
-		y = 6
+		y = 5
 		cost = 3
 		search_filters = {
 			FOCUS_FILTER_STABILITY
 		}
-		prerequisite = { focus = USA_utilise_the_usace  }
+		prerequisite = { focus = USA_fund_the_rfc }
 
 		completion_reward = {
 			unlock_decision_category_tooltip = USA_federal_project_one_cat
@@ -2905,7 +2913,7 @@ focus_tree = {
 	focus = {
 		id = USA_finance_the_rubber_reserve_company
 		icon = GFX_focus_generic_rubber
-		x = 32
+		x = 31
 		y = 7
 		cost = 10  # 42 days
 		available = {
@@ -2914,7 +2922,7 @@ focus_tree = {
 		search_filters = {
 			FOCUS_FILTER_INDUSTRY
 		}
-		prerequisite = { focus = USA_promote_american_craftsmans  }
+		prerequisite = { focus = USA_utilise_the_usace }
 		completion_reward = {
 			# Track how early the focus was completed relative to 1941
 			if = { limit = { date < 1939.1.1 }
@@ -3744,36 +3752,19 @@ focus_tree = {
 		prerequisite = { focus = USA_expand_the_repair_yards  }
 
 		completion_reward = {
-			# Midway Island
 			631 = {
-				add_building_construction = {
-					type = coastal_bunker
-					level = 6
-					instant_build = yes
-					province = { all_provinces = yes limit_to_coastal = yes }
-				}
+				add_building_construction = { type = naval_base level = 2 instant_build = yes province = 13052 }
 			}
-			# Wake Island
 			632 = {
-				add_building_construction = {
-					type = coastal_bunker
-					level = 6
-					instant_build = yes
-					province = { all_provinces = yes limit_to_coastal = yes }
-				}
+				add_building_construction = { type = naval_base level = 2 instant_build = yes province = 13047 }
 			}
-			# Guam
 			638 = {
-				add_building_construction = {
-					type = coastal_bunker
-					level = 6
-					instant_build = yes
-					province = { all_provinces = yes limit_to_coastal = yes }
-				}
+				add_building_construction = { type = naval_base level = 5 instant_build = yes province = 13440 }
+				add_building_construction = { type = fuel_silo level = 3 instant_build = yes }
 			}
-			# 180 days after completion: fortify Hawaii (handled by usa.308)
-			custom_effect_tooltip = USA_forward_naval_basing_hawaii_tt
-			hidden_effect = { country_event = { id = usa.308 days = 180 } }
+			327 = {
+				add_building_construction = { type = naval_base level = 2 instant_build = yes province = 10265 }
+			}
 		}
 	}
 
@@ -4934,6 +4925,9 @@ focus_tree = {
 			}
 			add_stability = 0.15
 			add_political_power = 75
+			custom_effect_tooltip = USA_modify_war_economy_tt
+			add_to_variable = { USA_we_lack = -0.25 tooltip = USA_we_lack_tt }
+			hidden_effect = { force_update_dynamic_modifier = yes }
 		}
 	}
 
@@ -5019,6 +5013,18 @@ focus_tree = {
 		}
 		prerequisite = { focus = USA_give_north_american_aviation_military_contracts }
 		completion_reward = {
+			393 = {
+				add_extra_state_shared_building_slots = 5
+				add_building_construction = { type = industrial_complex level = 5 instant_build = yes }
+			}
+			custom_effect_tooltip = USA_roadways_infra_tt
+			hidden_effect = {
+				393 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+				395 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+				396 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+				360 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+				358 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			}
 			custom_effect_tooltip = USA_modify_war_economy_tt
 			USA_ease_depression = yes
 		}
@@ -5088,29 +5094,36 @@ focus_tree = {
 		prerequisite = { focus = USA_offer_subsidies_to_big_business  }
 		completion_reward = {
 			add_tech_bonus = { bonus = 1.00 uses = 2 category = industry }
-			if = {
-				limit = { has_war = yes }
-				modify_building_resources = {
-					building = synthetic_rubber_refinery
-					resource = rubber
-					amount = 10
-				}
-			}
-			else = {
-				set_country_flag = USA_big_gas_rubber_pending
-
-				custom_effect_tooltip = USA_big_gas_rubber_at_war_tt
-				effect_tooltip = {
-					modify_building_resources = {
-						building = synthetic_rubber_refinery
-						resource = rubber
-						amount = 10
+			custom_effect_tooltip = USA_big_gas_plantations_tt
+			hidden_effect = {
+				938 = {
+					add_resource = { type = rubber amount = 200 }
+					if = {
+						limit = { NOT = { is_owned_by = USA } }
+						owner = {
+							give_resource_rights = {
+								receiver = USA
+								state = 938
+								resources = { rubber }
+							}
+						}
 					}
 				}
-				custom_effect_tooltip = generic_skip_one_line_tt
+				298 = {
+					add_resource = { type = rubber amount = 200 }
+					if = {
+						limit = { NOT = { is_owned_by = USA } }
+						owner = {
+							give_resource_rights = {
+								receiver = USA
+								state = 298
+								resources = { rubber }
+							}
+						}
+					}
+				}
 			}
-
-
+			custom_effect_tooltip = generic_skip_one_line_tt
 			swap_ideas = {
 				remove_idea = standard_oil
 				add_idea = standard_oil_upgraded
@@ -5650,8 +5663,8 @@ focus_tree = {
 	focus = {
 		id = USA_operation_torch
 		icon = GFX_USA_operation_torch-118
-		x = 27
-		y = 10
+		x = 28
+		y = 12
 		cost = 3
 		search_filters = {
 			FOCUS_FILTER_ANNEXATION
@@ -5695,9 +5708,10 @@ focus_tree = {
 	focus = {
 		id = USA_arcadia_conference
 		icon = GFX_USA_arcadia_conference-897740
-		x = 30
-		y = 9
+		x = 32
+		y = 11
 		cost = 0
+		prerequisite = { focus = USA_usaffe focus = USA_arms_for_australia focus = USA_arms_for_india }
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = USA_arcadia_conference_auto_tt
@@ -5745,8 +5759,8 @@ focus_tree = {
 	focus = {
 		id = USA_kaiserrine_pass
 		icon = GFX_USA_kaiserrine_pass-897743
-		x = 27
-		y = 11
+		x = 28
+		y = 13
 		cost = 3
 		search_filters = {
 			FOCUS_FILTER_ANNEXATION
@@ -5762,8 +5776,8 @@ focus_tree = {
 	focus = {
 		id = USA_operation_husky
 		icon = GFX_goal_generic_wolf_pack
-		x = 29
-		y = 11
+		x = 30
+		y = 13
 		cost = 3
 		search_filters = {
 			FOCUS_FILTER_ANNEXATION
@@ -5779,8 +5793,8 @@ focus_tree = {
 	focus = {
 		id = USA_operation_avalanche
 		icon = GFX_focus_focus_fra_fascist_threat
-		x = 29
-		y = 12
+		x = 30
+		y = 14
 		cost = 3
 		search_filters = {
 			FOCUS_FILTER_ANNEXATION
@@ -5796,8 +5810,8 @@ focus_tree = {
 	focus = {
 		id = USA_operation_dragoon
 		icon = GFX_focus_focus_fra_border
-		x = 25
-		y = 12
+		x = 26
+		y = 14
 		cost = 3
 		search_filters = {
 			FOCUS_FILTER_ANNEXATION
@@ -5813,8 +5827,8 @@ focus_tree = {
 	focus = {
 		id = USA_operatation_overlord
 		icon = GFX_focus_generic_anti_fascist_diplomacy
-		x = 27
-		y = 13
+		x = 28
+		y = 15
 		cost = 5
 		search_filters = {
 			FOCUS_FILTER_ANNEXATION
@@ -5837,8 +5851,8 @@ focus_tree = {
 	focus = {
 		id = USA_operation_manna
 		icon = GFX_focus_generic_attack_greece
-		x = 25
-		y = 11
+		x = 26
+		y = 13
 		cost = 3
 		search_filters = {
 			FOCUS_FILTER_ANNEXATION
@@ -5854,8 +5868,8 @@ focus_tree = {
 	focus = {
 		id = USA_victory_in_africa
 		icon = GFX_focus_generic_africa_naval
-		x = 27
-		y = 12
+		x = 28
+		y = 14
 		cost = 5
 		search_filters = {
 			FOCUS_FILTER_ANNEXATION
@@ -5883,12 +5897,351 @@ focus_tree = {
 		}
 	}
 
+	#Before the Pacific War
+	focus = {
+		id = USA_war_plan_orange
+		icon = GFX_focus_PHI_war_plan_orange
+		x = 32
+		y = 8
+		cost = 0
+		prerequisite = { focus = USA_utilise_the_usace }
+		available = {
+			OR = {
+				CHI = { has_war_with = JAP }
+				date > 1937.12.31
+			}
+		}
+		search_filters = { FOCUS_FILTER_NAVY_XP FOCUS_FILTER_ARMY_XP }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			navy_experience = 50
+			army_experience = 25
+		}
+	}
+
+	focus = {
+		id = USA_the_burma_road
+		icon = GFX_focus_chi_flying_tigers
+		x = 35
+		y = 9
+		cost = 0
+		prerequisite = { focus = USA_war_plan_orange }
+		available = {
+			date > 1938.11.30
+			CHI = { has_capitulated = no }
+		}
+		bypass = {
+			OR = {
+				NOT = { country_exists = CHI }
+				CHI = { has_capitulated = yes }
+			}
+		}
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		ai_will_do = { factor = 5 }
+		completion_reward = {
+			CHI = {
+				add_equipment_to_stockpile = { type = infantry_equipment amount = 8000 producer = USA }
+				add_equipment_to_stockpile = { type = motorized_equipment amount = 500 producer = USA }
+			}
+		}
+	}
+
+	focus = {
+		id = USA_commonwealth_arsenals
+		icon = GFX_focus_PHI_national_defense_act
+		x = 29
+		y = 9
+		cost = 1
+		prerequisite = { focus = USA_war_plan_orange }
+		available = {
+			controls_state = 327
+			controls_state = 1075
+		}
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			327 = {
+				add_extra_state_shared_building_slots = 6
+				add_building_construction = { type = arms_factory level = 6 instant_build = yes }
+			}
+			1075 = {
+				add_extra_state_shared_building_slots = 6
+				add_building_construction = { type = arms_factory level = 6 instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = USA_fleet_to_pearl_harbor
+		icon = GFX_focus_USA_fleet
+		x = 31
+		y = 9
+		cost = 1
+		prerequisite = { focus = USA_war_plan_orange }
+		available = {
+			date > 1940.4.30
+			controls_state = 629
+		}
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		ai_will_do = { factor = 5 }
+		completion_reward = {
+			navy_experience = 25
+			629 = {
+				add_extra_state_shared_building_slots = 5
+				add_building_construction = { type = dockyard level = 2 instant_build = yes }
+				add_building_construction = { type = fuel_silo level = 3 instant_build = yes }
+				add_building_construction = { type = anti_air_building level = 3 instant_build = yes }
+				add_building_construction = { type = radar_station level = 2 instant_build = yes }
+			}
+			custom_effect_tooltip = USA_pearl_harbor_forts_tt
+			hidden_effect = { country_event = { id = usa.308 days = 180 } }
+		}
+	}
+
+	focus = {
+		id = USA_fortify_the_outposts
+		icon = GFX_focus_PHI_beach_defense_strategy
+		x = 33
+		y = 9
+		cost = 1
+		prerequisite = { focus = USA_war_plan_orange }
+		available = {
+			date > 1939.8.31
+		}
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		ai_will_do = { factor = 5 }
+		completion_reward = {
+			custom_effect_tooltip = USA_outposts_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = { OR = { state = 630 state = 631 state = 632 state = 638 } }
+					set_building_level = {
+						type = coastal_bunker
+						level = 3
+						province = {
+							all_provinces = yes
+							limit_to_coastal = yes
+							level < 3
+						}
+					}
+					set_building_level = { type = anti_air_building level = 3 }
+				}
+				if = {
+					limit = { has_dlc = "Gotterdammerung" owns_state = 638 638 = { NOT = { stronghold_network > 0 } } }
+					638 = {
+						add_extra_state_shared_building_slots = 1
+						add_building_construction = { type = stronghold_network level = 1 instant_build = yes }
+					}
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = USA_usaffe
+		icon = GFX_focus_PHI_united_states_army_forces_in_the_far_east
+		x = 30
+		y = 10
+		cost = 1
+		prerequisite = { focus = USA_commonwealth_arsenals }
+		available = {
+			OR = { has_war_with = JAP date > 1940.8.31 }
+			controls_state = 327
+		}
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		ai_will_do = { factor = 2 }
+		completion_reward = {
+			custom_effect_tooltip = USA_usaffe_tt
+			hidden_effect = {
+				division_template = {
+					name = "Philippine Division"
+					regiments = {
+						infantry = { x = 0 y = 0 }
+						infantry = { x = 0 y = 1 }
+						infantry = { x = 0 y = 2 }
+						infantry = { x = 1 y = 0 }
+						infantry = { x = 1 y = 1 }
+						infantry = { x = 1 y = 2 }
+						infantry = { x = 2 y = 0 }
+						infantry = { x = 2 y = 1 }
+						infantry = { x = 2 y = 2 }
+						artillery_brigade = { x = 3 y = 0 }
+						artillery_brigade = { x = 3 y = 1 }
+					}
+					support = {
+						engineer = { x = 0 y = 0 }
+						recon = { x = 0 y = 1 }
+						logistics_company = { x = 0 y = 2 }
+						anti_air = { x = 0 y = 3 }
+					}
+				}
+				327 = {
+					create_unit = {
+						division = "division_template = \"Philippine Division\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+						owner = USA
+						count = 3
+						prioritize_location = 10265
+					}
+					create_unit = {
+						division = "division_template = \"Philippine Division\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+						owner = USA
+						count = 1
+						prioritize_location = 7323
+					}
+					create_unit = {
+						division = "division_template = \"Philippine Division\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+						owner = USA
+						count = 1
+						prioritize_location = 1288
+					}
+					create_unit = {
+						division = "division_template = \"Philippine Division\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+						owner = USA
+						count = 1
+						prioritize_location = 1221
+					}
+					create_unit = {
+						division = "division_template = \"Philippine Division\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+						owner = USA
+						count = 1
+						prioritize_location = 12236
+					}
+					create_unit = {
+						division = "division_template = \"Philippine Division\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+						owner = USA
+						count = 1
+						prioritize_location = 4288
+					}
+				}
+				1075 = {
+					create_unit = {
+						division = "division_template = \"Philippine Division\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+						owner = USA
+						count = 3
+						prioritize_location = 1415
+					}
+					create_unit = {
+						division = "division_template = \"Philippine Division\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+						owner = USA
+						count = 2
+						prioritize_location = 7351
+					}
+					create_unit = {
+						division = "division_template = \"Philippine Division\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+						owner = USA
+						count = 2
+						prioritize_location = 12213
+					}
+					create_unit = {
+						division = "division_template = \"Philippine Division\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+						owner = USA
+						count = 1
+						prioritize_location = 10306
+					}
+				}
+				628 = {
+					create_unit = {
+						division = "division_template = \"Philippine Division\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+						owner = USA
+						count = 3
+						prioritize_location = 12118
+					}
+					create_unit = {
+						division = "division_template = \"Philippine Division\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+						owner = USA
+						count = 1
+						prioritize_location = 4429
+					}
+				}
+				627 = {
+					create_unit = {
+						division = "division_template = \"Philippine Division\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+						owner = USA
+						count = 2
+						prioritize_location = 4241
+					}
+					create_unit = {
+						division = "division_template = \"Philippine Division\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+						owner = USA
+						count = 1
+						prioritize_location = 1421
+					}
+					create_unit = {
+						division = "division_template = \"Philippine Division\" start_experience_factor = 0.3 start_equipment_factor = 1.0"
+						owner = USA
+						count = 1
+						prioritize_location = 10243
+					}
+				}
+				every_owned_state = {
+					limit = { OR = { state = 327 state = 1075 } }
+					set_building_level = {
+						type = coastal_bunker
+						level = 3
+						province = {
+							all_provinces = yes
+							limit_to_coastal = yes
+							level < 3
+						}
+					}
+					set_building_level = { type = anti_air_building level = 3 }
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = USA_arms_for_australia
+		icon = GFX_focus_AST_anzac_spirit
+		x = 32
+		y = 10
+		cost = 0
+		prerequisite = { focus = USA_fleet_to_pearl_harbor focus = USA_fortify_the_outposts }
+		mutually_exclusive = { focus = USA_arms_for_india }
+		available = {
+			OR = { has_war_with = JAP date > 1940.8.31 }
+			AST = { exists = yes has_capitulated = no NOT = { has_war_with = USA } }
+		}
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		ai_will_do = { factor = 5 }
+		completion_reward = {
+			AST = {
+				add_equipment_to_stockpile = { type = infantry_equipment amount = 15000 producer = USA }
+				add_equipment_to_stockpile = { type = support_equipment amount = 1000 producer = USA }
+				add_equipment_to_stockpile = { type = artillery_equipment amount = 500 producer = USA }
+				add_equipment_to_stockpile = { type = anti_air_equipment amount = 300 producer = USA }
+			}
+		}
+	}
+
+	focus = {
+		id = USA_arms_for_india
+		icon = GFX_focus_RAJ_mountain_guns
+		x = 34
+		y = 10
+		cost = 0
+		prerequisite = { focus = USA_the_burma_road }
+		mutually_exclusive = { focus = USA_arms_for_australia }
+		available = {
+			OR = { has_war_with = JAP date > 1940.8.31 }
+			RAJ = { exists = yes has_capitulated = no NOT = { has_war_with = USA } }
+		}
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		ai_will_do = { factor = 5 }
+		completion_reward = {
+			RAJ = {
+				add_equipment_to_stockpile = { type = infantry_equipment amount = 30000 producer = USA }
+				add_equipment_to_stockpile = { type = artillery_equipment amount = 500 producer = USA }
+			}
+		}
+	}
+
 	#Control The Philippines
 	focus = {
 		id = USA_control_the_phillippines
 		icon = GFX_USA_control_the_phillippines-897760
-		x = 31
-		y = 11
+		x = 34
+		y = 13
 		cost = 3
 		search_filters = {
 			FOCUS_FILTER_ANNEXATION
@@ -5909,8 +6262,8 @@ focus_tree = {
 	focus = {
 		id = USA_operation_iceberg
 		icon = GFX_USA_operation_iceberg-897761
-		x = 33
-		y = 11
+		x = 36
+		y = 13
 		cost = 3
 		search_filters = {
 			FOCUS_FILTER_ANNEXATION
@@ -5926,8 +6279,8 @@ focus_tree = {
 	focus = {
 		id = USA_operation_causeway
 		icon = GFX_USA_operation_causeway-897762
-		x = 35
-		y = 11
+		x = 38
+		y = 13
 		cost = 3
 		search_filters = {
 			FOCUS_FILTER_ANNEXATION
@@ -5943,13 +6296,13 @@ focus_tree = {
 	focus = {
 		id = USA_break_the_initative
 		icon = GFX_focus_AST_war_japan
-		x = 33
-		y = 10
+		x = 36
+		y = 12
 		cost = 5
 		search_filters = {
 			FOCUS_FILTER_ANNEXATION
 		}
-		prerequisite = { focus = USA_arcadia_conference  }
+		prerequisite = { focus = USA_arcadia_conference }
 
 		available = {
 			NOT = { JAP = { has_idea = JAP_tora_tora_tora_idea } }
@@ -5964,8 +6317,8 @@ focus_tree = {
 	focus = {
 		id = USA_prepare_invasion_regions
 		icon = GFX_USA_prepare_invasion_regions-897763
-		x = 33
-		y = 12
+		x = 36
+		y = 14
 		cost = 3
 		search_filters = {
 			FOCUS_FILTER_ANNEXATION
@@ -6001,8 +6354,8 @@ focus_tree = {
 	focus = {
 		id = USA_operation_downfall
 		icon = GFX_USA_operation_downfall-897764
-		x = 33
-		y = 13
+		x = 36
+		y = 15
 		cost = 3
 		search_filters = {
 			FOCUS_FILTER_ANNEXATION
