@@ -2439,9 +2439,8 @@ focus_tree = {
 	focus = {
 		id = JAP_five_races_under_one_union
 		icon = GFX_JAP_five_races_under_one_union-905096
-		x = 17
+		x = 18
 		y = 8
-		mutually_exclusive = { focus = JAP_establish_slave_labour }
 		prerequisite = { focus = JAP_enact_the_national_mobilisation_law }
 		cost = 10
 		search_filters = {
@@ -2456,48 +2455,12 @@ focus_tree = {
 			}
 		}
 		completion_reward = {
+			custom_effect_tooltip = JAP_five_races_tt
+			hidden_effect = { JAP_five_races_compliance = yes }
 			custom_effect_tooltip = JAP_eco_spirit_changed_tt
-			add_to_variable = { var = JAP_eco_industrial_capacity_factory value = 0.10 tooltip = JAP_five_output_tt }
-			add_to_variable = { var = JAP_eco_production_factory_max_efficiency_factor value = 0.05 tooltip = JAP_five_cap_tt }
-			add_to_variable = { var = JAP_eco_compliance_growth value = 0.0001 tooltip = JAP_five_compliance_tt }
-			# Resource bonus applies only to Chinese (CHI-core) states.
-			every_state = {
-				limit = { is_core_of = CHI }
-				add_dynamic_modifier = { modifier = JAP_five_races_china_resources }
-			}
-		}
-	}
-
-	focus = {
-		id = JAP_establish_slave_labour
-		icon = GFX_JAP_establish_slave_labour-905098
-		x = 19
-		y = 8
-		mutually_exclusive = { focus = JAP_five_races_under_one_union }
-		prerequisite = { focus = JAP_enact_the_national_mobilisation_law }
-		cost = 10
-		search_filters = {
-			FOCUS_FILTER_POLITICAL
-		}
-
-
-		available = {
-			OR = {
-				CHI = { has_capitulated = yes }
-				NOT = { country_exists = CHI }
-			}
-		}
-		completion_reward = {
-			custom_effect_tooltip = JAP_eco_spirit_changed_tt
-			add_to_variable = { var = JAP_eco_consumer_goods_factor value = -0.05 tooltip = JAP_slave_consumer_tt }
+			add_to_variable = { var = JAP_eco_industrial_capacity_factory value = 0.10 tooltip = industrial_capacity_factory_tt }
 			add_to_variable = { var = JAP_eco_industrial_capacity_dockyard value = 0.10 tooltip = industrial_capacity_dockyard_tt }
-			add_to_variable = { var = JAP_eco_production_factory_start_efficiency_factor value = 0.10 tooltip = JAP_slave_baseeff_tt }
-			add_to_variable = { var = JAP_eco_stability_factor value = -0.10 tooltip = JAP_slave_stability_tt }
-			# Resource bonus applies only to Chinese (CHI-core) states.
-			every_state = {
-				limit = { is_core_of = CHI }
-				add_dynamic_modifier = { modifier = JAP_slave_labour_china_resources }
-			}
+			hidden_effect = { force_update_dynamic_modifier = yes }
 		}
 	}
 
@@ -2786,7 +2749,7 @@ focus_tree = {
 					set_compliance = 100
 				}
 				every_state = {
-					limit = { is_core_of = CHI }
+					limit = { is_core_of = CHI compliance < 90 }
 					set_compliance = 90
 				}
 			}

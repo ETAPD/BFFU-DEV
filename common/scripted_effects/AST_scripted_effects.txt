@@ -1895,13 +1895,13 @@ AST_count_the_votes = {
 			add_to_variable = { AST_pe_cg = -0.02 }
 		}
 		if = { limit = { check_variable = { var = AST_bal_n1 value = 2 compare = equals } }
-			add_to_variable = { AST_cg_bonus_eng = 0.24 }
+			add_to_variable = { AST_pe_pp = 0.06 }
 		}
 		if = { limit = { check_variable = { var = AST_bal_n2 value = 2 compare = equals } }
-			add_to_variable = { AST_cg_bonus_eng = 0.16 }
+			add_to_variable = { AST_pe_pp = 0.04 }
 		}
 		if = { limit = { check_variable = { var = AST_bal_n3 value = 2 compare = equals } }
-			add_to_variable = { AST_cg_bonus_eng = 0.08 }
+			add_to_variable = { AST_pe_pp = 0.02 }
 		}
 		if = { limit = { check_variable = { var = AST_bal_n1 value = 3 compare = equals } }
 			add_to_variable = { AST_pe_mil_speed = 0.12 }
@@ -2064,7 +2064,6 @@ AST_count_the_votes = {
 	if = { limit = { OR = { check_variable = { var = AST_bal_points value = 6 compare = equals } check_variable = { var = AST_bal_points value = 0 compare = equals } } }
 		add_to_variable = { AST_pe_stability = 0.05 }
 	}
-	AST_cargo_refresh = yes
 	clr_country_flag = AST_campaign_open
 	remove_mission = AST_polling_day
 	country_event = { id = AST.1 }
@@ -2252,211 +2251,12 @@ AST_doa_update = {
 	}
 	clamp_variable = { var = AST_doa min = 0 max = 3 }
 }
-AST_cargo_calc = {
-	if = { limit = { OR = { NOT = { country_exists = ENG } has_war_with = ENG } } set_country_flag = AST_cg_closed_eng set_variable = { AST_cg_eng = 0 } }
-	else = { clr_country_flag = AST_cg_closed_eng }
-	if = { limit = { OR = { NOT = { country_exists = USA } has_war_with = USA } } set_country_flag = AST_cg_closed_usa set_variable = { AST_cg_usa = 0 } }
-	else = { clr_country_flag = AST_cg_closed_usa }
-	if = { limit = { OR = { NOT = { country_exists = JAP } has_war_with = JAP has_country_flag = AST_japan_wool_boycott has_country_flag = AST_mb_japan_embargo } } set_country_flag = AST_cg_closed_jap set_variable = { AST_cg_jap = 0 } }
-	else = { clr_country_flag = AST_cg_closed_jap }
-	if = {
-		limit = { has_country_flag = AST_cg_contract NOT = { has_country_flag = AST_cg_closed_eng } check_variable = { AST_cg_eng < 4 } }
-		set_variable = { AST_cg_eng = 4 }
-	}
-	set_variable = { AST_cg_free = AST_cg_total }
-	subtract_from_variable = { AST_cg_free = AST_cg_eng }
-	subtract_from_variable = { AST_cg_free = AST_cg_usa }
-	subtract_from_variable = { AST_cg_free = AST_cg_jap }
-	if = { limit = { check_variable = { AST_cg_free < 0 } } add_to_variable = { AST_cg_free = 1 }
-		if = { limit = { check_variable = { AST_cg_jap > 0 } } subtract_from_variable = { AST_cg_jap = 1 } }
-		else_if = { limit = { check_variable = { AST_cg_usa > 0 } } subtract_from_variable = { AST_cg_usa = 1 } }
-		else = { subtract_from_variable = { AST_cg_eng = 1 } } }
-	if = { limit = { check_variable = { AST_cg_free < 0 } } add_to_variable = { AST_cg_free = 1 }
-		if = { limit = { check_variable = { AST_cg_jap > 0 } } subtract_from_variable = { AST_cg_jap = 1 } }
-		else_if = { limit = { check_variable = { AST_cg_usa > 0 } } subtract_from_variable = { AST_cg_usa = 1 } }
-		else = { subtract_from_variable = { AST_cg_eng = 1 } } }
-	if = { limit = { check_variable = { AST_cg_free < 0 } } add_to_variable = { AST_cg_free = 1 }
-		if = { limit = { check_variable = { AST_cg_jap > 0 } } subtract_from_variable = { AST_cg_jap = 1 } }
-		else_if = { limit = { check_variable = { AST_cg_usa > 0 } } subtract_from_variable = { AST_cg_usa = 1 } }
-		else = { subtract_from_variable = { AST_cg_eng = 1 } } }
-	if = { limit = { check_variable = { AST_cg_free < 0 } } add_to_variable = { AST_cg_free = 1 }
-		if = { limit = { check_variable = { AST_cg_jap > 0 } } subtract_from_variable = { AST_cg_jap = 1 } }
-		else_if = { limit = { check_variable = { AST_cg_usa > 0 } } subtract_from_variable = { AST_cg_usa = 1 } }
-		else = { subtract_from_variable = { AST_cg_eng = 1 } } }
-	if = { limit = { check_variable = { AST_cg_free < 0 } } add_to_variable = { AST_cg_free = 1 }
-		if = { limit = { check_variable = { AST_cg_jap > 0 } } subtract_from_variable = { AST_cg_jap = 1 } }
-		else_if = { limit = { check_variable = { AST_cg_usa > 0 } } subtract_from_variable = { AST_cg_usa = 1 } }
-		else = { subtract_from_variable = { AST_cg_eng = 1 } } }
-	set_variable = { AST_cg_rate_eng = 1 }
-	add_to_variable = { AST_cg_rate_eng = AST_cg_bonus_eng }
-	multiply_variable = { AST_cg_rate_eng = 2.5 }
-	set_variable = { AST_cg_lane_eng = 1 }
-	set_variable = { AST_cg_ck_1060 = 1 }
-	if = { limit = { 1060 = { controller = { OR = { has_war_with = AST has_war_with = ENG } } } } set_variable = { AST_cg_ck_1060 = 2 } subtract_from_variable = { AST_cg_lane_eng = 0.25 } }
-	set_variable = { AST_cg_ck_422 = 1 }
-	if = { limit = { 422 = { controller = { OR = { has_war_with = AST has_war_with = ENG } } } } set_variable = { AST_cg_ck_422 = 2 } subtract_from_variable = { AST_cg_lane_eng = 0.25 } }
-	set_variable = { AST_cg_ck_1021 = 1 }
-	if = { limit = { 1021 = { controller = { OR = { has_war_with = AST has_war_with = ENG } } } } set_variable = { AST_cg_ck_1021 = 2 } subtract_from_variable = { AST_cg_lane_eng = 0.25 } }
-	multiply_variable = { AST_cg_rate_eng = AST_cg_lane_eng }
-	set_variable = { AST_cg_inc_eng = AST_cg_eng }
-	subtract_from_variable = { AST_cg_inc_eng = 1 }
-	multiply_variable = { AST_cg_inc_eng = -0.05 }
-	add_to_variable = { AST_cg_inc_eng = 1 }
-	multiply_variable = { AST_cg_inc_eng = AST_cg_eng }
-	multiply_variable = { AST_cg_inc_eng = AST_cg_rate_eng }
-	set_variable = { AST_cg_next_eng = AST_cg_eng }
-	multiply_variable = { AST_cg_next_eng = -0.1 }
-	add_to_variable = { AST_cg_next_eng = 1 }
-	multiply_variable = { AST_cg_next_eng = AST_cg_rate_eng }
-	set_variable = { AST_cg_rate_usa = 1 }
-	add_to_variable = { AST_cg_rate_usa = AST_cg_bonus_usa }
-	multiply_variable = { AST_cg_rate_usa = 2.0 }
-	set_variable = { AST_cg_lane_usa = 1 }
-	set_variable = { AST_cg_ck_635 = 1 }
-	if = { limit = { 635 = { controller = { OR = { has_war_with = AST has_war_with = ENG } } } } set_variable = { AST_cg_ck_635 = 2 } subtract_from_variable = { AST_cg_lane_usa = 0.25 } }
-	set_variable = { AST_cg_ck_636 = 1 }
-	if = { limit = { 636 = { controller = { OR = { has_war_with = AST has_war_with = ENG } } } } set_variable = { AST_cg_ck_636 = 2 } subtract_from_variable = { AST_cg_lane_usa = 0.25 } }
-	set_variable = { AST_cg_ck_629 = 1 }
-	if = { limit = { 629 = { controller = { OR = { has_war_with = AST has_war_with = ENG } } } } set_variable = { AST_cg_ck_629 = 2 } subtract_from_variable = { AST_cg_lane_usa = 0.25 } }
-	multiply_variable = { AST_cg_rate_usa = AST_cg_lane_usa }
-	if = { limit = { has_war_with = JAP } multiply_variable = { AST_cg_rate_usa = 1.5 } }
-	set_variable = { AST_cg_inc_usa = AST_cg_usa }
-	subtract_from_variable = { AST_cg_inc_usa = 1 }
-	multiply_variable = { AST_cg_inc_usa = -0.05 }
-	add_to_variable = { AST_cg_inc_usa = 1 }
-	multiply_variable = { AST_cg_inc_usa = AST_cg_usa }
-	multiply_variable = { AST_cg_inc_usa = AST_cg_rate_usa }
-	set_variable = { AST_cg_next_usa = AST_cg_usa }
-	multiply_variable = { AST_cg_next_usa = -0.1 }
-	add_to_variable = { AST_cg_next_usa = 1 }
-	multiply_variable = { AST_cg_next_usa = AST_cg_rate_usa }
-	set_variable = { AST_cg_rate_jap = 1 }
-	add_to_variable = { AST_cg_rate_jap = AST_cg_bonus_jap }
-	multiply_variable = { AST_cg_rate_jap = 3.5 }
-	set_variable = { AST_cg_inc_jap = AST_cg_jap }
-	subtract_from_variable = { AST_cg_inc_jap = 1 }
-	multiply_variable = { AST_cg_inc_jap = -0.05 }
-	add_to_variable = { AST_cg_inc_jap = 1 }
-	multiply_variable = { AST_cg_inc_jap = AST_cg_jap }
-	multiply_variable = { AST_cg_inc_jap = AST_cg_rate_jap }
-	set_variable = { AST_cg_next_jap = AST_cg_jap }
-	multiply_variable = { AST_cg_next_jap = -0.1 }
-	add_to_variable = { AST_cg_next_jap = 1 }
-	multiply_variable = { AST_cg_next_jap = AST_cg_rate_jap }
-	set_variable = { AST_cg_inc_all = AST_cg_inc_eng }
-	add_to_variable = { AST_cg_inc_all = AST_cg_inc_usa }
-	add_to_variable = { AST_cg_inc_all = AST_cg_inc_jap }
-	add_to_variable = { AST_pe_stability = AST_cg_stab }
-	set_variable = { AST_cg_stab = AST_cg_jap }
-	multiply_variable = { AST_cg_stab = 0.01 }
-	subtract_from_variable = { AST_pe_stability = AST_cg_stab }
-}
-AST_cargo_refresh = {
-	AST_cargo_calc = yes
-	if = {
-		limit = { country_exists = ENG }
-		ENG = {
-			set_variable = { AST_cargo_food = AST.AST_cg_eng }
-			multiply_variable = { AST_cargo_food = -0.001 }
-			multiply_variable = { AST_cargo_food = AST.AST_cg_lane_eng }
-			if = {
-				limit = { AST = { check_variable = { AST_cg_eng > 0 } } NOT = { has_dynamic_modifier = { modifier = AST_cargoes_for_britain } } }
-				add_dynamic_modifier = { modifier = AST_cargoes_for_britain }
-			}
-			else_if = {
-				limit = { AST = { check_variable = { AST_cg_eng < 1 } } has_dynamic_modifier = { modifier = AST_cargoes_for_britain } }
-				remove_dynamic_modifier = { modifier = AST_cargoes_for_britain }
-			}
-			force_update_dynamic_modifier = yes
-		}
-	}
-	if = {
-		limit = { country_exists = JAP }
-		JAP = {
-			set_variable = { AST_cargo_steel = AST.AST_cg_jap }
-			multiply_variable = { AST_cargo_steel = 40 }
-			if = {
-				limit = { AST = { check_variable = { AST_cg_jap > 0 } } NOT = { has_dynamic_modifier = { modifier = AST_cargoes_for_japan } } }
-				add_dynamic_modifier = { modifier = AST_cargoes_for_japan }
-			}
-			else_if = {
-				limit = { AST = { check_variable = { AST_cg_jap < 1 } } has_dynamic_modifier = { modifier = AST_cargoes_for_japan } }
-				remove_dynamic_modifier = { modifier = AST_cargoes_for_japan }
-			}
-			force_update_dynamic_modifier = yes
-		}
-	}
-}
-AST_cargo_payday = {
-	if = {
-		limit = { has_country_flag = AST_cg_contract OR = { has_country_flag = AST_cg_closed_eng ENG = { has_war = no } } }
-		clr_country_flag = AST_cg_contract
-		subtract_from_variable = { AST_cg_bonus_eng = 0.5 }
-	}
-	AST_cargo_refresh = yes
-	add_political_power = AST_cg_inc_all
-	add_to_variable = { AST_cg_jap_sent = AST_cg_jap }
-	if = { limit = { check_variable = { AST_cg_jap_sent > 11.5 } } set_variable = { AST_mb_japan_ship = 1 } }
-	if = { limit = { check_variable = { AST_cg_jap_sent > 23.5 } } set_variable = { AST_mb_japan_ship = 2 } }
-	if = { limit = { check_variable = { AST_cg_jap_sent > 35.5 } } set_variable = { AST_mb_japan_ship = 3 } }
-	if = { limit = { check_variable = { AST_cg_jap_sent > 47.5 } } set_variable = { AST_mb_japan_ship = 4 } }
-	if = { limit = { check_variable = { AST_cg_jap_sent > 59.5 } } set_variable = { AST_mb_japan_ship = 5 } }
-	if = {
-		limit = { is_ai = yes }
-		if = { limit = { has_war_with = JAP check_variable = { AST_cg_free > 0 } } add_to_variable = { AST_cg_usa = AST_cg_free } }
-		else_if = { limit = { check_variable = { AST_cg_free > 0 } } add_to_variable = { AST_cg_eng = AST_cg_free } }
-		AST_cargo_refresh = yes
-	}
-}
-AST_cargo_market_events = {
-	if = {
-		limit = {
-			NOT = { has_country_flag = AST_cg_war_contract_seen }
-			NOT = { has_country_flag = AST_cg_closed_eng }
-			ENG = { has_war = yes any_enemy_country = { is_major = yes } }
-		}
-		set_country_flag = AST_cg_war_contract_seen
-		country_event = { id = AST.422 days = 3 }
-	}
-	else_if = {
-		limit = {
-			date > 1937.9.1
-			NOT = { has_country_flag = AST_cg_osaka_seen }
-			NOT = { has_country_flag = AST_cg_closed_jap }
-			JAP = { has_war = yes }
-		}
-		random = { chance = 25 set_country_flag = AST_cg_osaka_seen country_event = { id = AST.421 days = 5 } }
-	}
-	else_if = {
-		limit = { date > 1937.6.1 NOT = { has_country_flag = AST_cg_drought_seen } }
-		random = { chance = 5 set_country_flag = AST_cg_drought_seen country_event = { id = AST.420 days = 5 } }
-	}
-}
 AST_monthly = {
 	AST_elections_on_time = yes
-	AST_cargo_payday = yes
-	AST_cargo_market_events = yes
-}
-AST_cargo_send_eng = {
-	if = { limit = { check_variable = { AST_cg_free > 0 } } }
-	else_if = { limit = { check_variable = { AST_cg_usa > 0 } OR = { NOT = { AND = { check_variable = { AST_cg_jap > 0 } } } check_variable = { AST_cg_usa > AST_cg_jap } } } subtract_from_variable = { AST_cg_usa = 1 } }
-	else_if = { limit = { check_variable = { AST_cg_jap > 0 } } subtract_from_variable = { AST_cg_jap = 1 } }
-	add_to_variable = { AST_cg_eng = 1 }
-	AST_cargo_refresh = yes
-}
-AST_cargo_send_usa = {
-	if = { limit = { check_variable = { AST_cg_free > 0 } } }
-	else_if = { limit = { check_variable = { AST_cg_eng > 0 } OR = { NOT = { has_country_flag = AST_cg_contract } check_variable = { AST_cg_eng > 4 } } OR = { NOT = { AND = { check_variable = { AST_cg_jap > 0 } } } check_variable = { AST_cg_eng > AST_cg_jap } } } subtract_from_variable = { AST_cg_eng = 1 } }
-	else_if = { limit = { check_variable = { AST_cg_jap > 0 } } subtract_from_variable = { AST_cg_jap = 1 } }
-	add_to_variable = { AST_cg_usa = 1 }
-	AST_cargo_refresh = yes
-}
-AST_cargo_send_jap = {
-	if = { limit = { check_variable = { AST_cg_free > 0 } } }
-	else_if = { limit = { check_variable = { AST_cg_eng > 0 } OR = { NOT = { has_country_flag = AST_cg_contract } check_variable = { AST_cg_eng > 4 } } OR = { NOT = { AND = { check_variable = { AST_cg_usa > 0 } } } check_variable = { AST_cg_eng > AST_cg_usa } } } subtract_from_variable = { AST_cg_eng = 1 } }
-	else_if = { limit = { check_variable = { AST_cg_usa > 0 } } subtract_from_variable = { AST_cg_usa = 1 } }
-	add_to_variable = { AST_cg_jap = 1 }
-	AST_cargo_refresh = yes
+	if = {
+		limit = { date > 1937.6.1 NOT = { has_country_flag = AST_drought_seen } }
+		random = { chance = 5 set_country_flag = AST_drought_seen country_event = { id = AST.420 days = 5 } }
+	}
 }
 AST_end_peacetime_bonuses = {
 	clr_country_flag = AST_peacetime_bonus

@@ -4398,49 +4398,13 @@ AST_coastwatchers_cat = {
 	}
 }
 AST_marketing_boards_cat = {
-	AST_mb_send_eng = {
-		icon = GFX_decision_RAJ_famine
-		visible = { NOT = { has_country_flag = AST_cg_closed_eng } check_variable = { AST_cg_eng < 10 } }
-		available = { custom_trigger_tooltip = { tooltip = AST_cg_can_eng_tt OR = { check_variable = { AST_cg_free > 0 } AND = { check_variable = { AST_cg_usa > 0 } } AND = { check_variable = { AST_cg_jap > 0 } } } } }
-		cost = 0
-		complete_effect = {
-			custom_effect_tooltip = AST_cg_send_eng_tt
-			hidden_effect = { AST_cargo_send_eng = yes }
-		}
-		ai_will_do = { factor = 0 }
-	}
-	AST_mb_send_usa = {
-		icon = GFX_decision_generic_naval
-		visible = { NOT = { has_country_flag = AST_cg_closed_usa } check_variable = { AST_cg_usa < 10 } }
-		available = { custom_trigger_tooltip = { tooltip = AST_cg_can_usa_tt OR = { check_variable = { AST_cg_free > 0 } AND = { check_variable = { AST_cg_eng > 0 } OR = { NOT = { has_country_flag = AST_cg_contract } check_variable = { AST_cg_eng > 4 } } } AND = { check_variable = { AST_cg_jap > 0 } } } } }
-		cost = 0
-		complete_effect = {
-			custom_effect_tooltip = AST_cg_send_usa_tt
-			hidden_effect = { AST_cargo_send_usa = yes }
-		}
-		ai_will_do = { factor = 0 }
-	}
-	AST_mb_send_jap = {
-		icon = GFX_decision_steel
-		visible = { NOT = { has_country_flag = AST_cg_closed_jap } check_variable = { AST_cg_jap < 10 } }
-		available = { custom_trigger_tooltip = { tooltip = AST_cg_can_jap_tt OR = { check_variable = { AST_cg_free > 0 } AND = { check_variable = { AST_cg_eng > 0 } OR = { NOT = { has_country_flag = AST_cg_contract } check_variable = { AST_cg_eng > 4 } } } AND = { check_variable = { AST_cg_usa > 0 } } } } }
-		cost = 0
-		complete_effect = {
-			custom_effect_tooltip = AST_cg_send_jap_tt
-			hidden_effect = { AST_cargo_send_jap = yes }
-		}
-		ai_will_do = { factor = 0 }
-	}
 	AST_mb_japan_embargo = {
 		icon = GFX_decision_cat_naval_blockade
 		visible = { date > 1937.7.1 NOT = { has_country_flag = AST_mb_japan_embargo } country_exists = JAP NOT = { has_war_with = JAP } }
 		cost = 25
 		complete_effect = {
 			set_country_flag = AST_mb_japan_embargo
-			custom_effect_tooltip = AST_mb_japan_embargo_tt
 			add_stability = 0.02
-			add_to_variable = { AST_cg_bonus_usa = 0.15 tooltip = AST_cargo_usa_tt }
-			hidden_effect = { AST_cargo_refresh = yes }
 			if = { limit = { country_exists = USA } USA = { add_opinion_modifier = { target = ROOT modifier = AST_looks_to_america } } }
 			if = { limit = { country_exists = JAP } JAP = { add_opinion_modifier = { target = ROOT modifier = AST_trade_dispute } } }
 		}
@@ -4477,12 +4441,9 @@ AST_marketing_boards_cat = {
 		icon = GFX_decision_generic_factory
 		visible = { NOT = { has_completed_focus = AST_arsenal_of_the_south } check_variable = { AST_mb_n_civ < 4 } }
 		available = { has_completed_focus = AST_national_development_programme  }
-		cost = var:AST_mb_p_civ
+		cost = 60
 		days_remove = 90
 		days_re_enable = 30
-		complete_effect = {
-			custom_effect_tooltip = AST_mb_rise_civ_tt
-		}
 		remove_effect = {
 			random_owned_controlled_state = {
 				prioritize = { 285 517 521 }
@@ -4491,7 +4452,6 @@ AST_marketing_boards_cat = {
 				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
 			}
 			hidden_effect = {
-				add_to_variable = { AST_mb_p_civ = 15 }
 				add_to_variable = { AST_mb_n_civ = 1 }
 			}
 		}
@@ -4501,12 +4461,9 @@ AST_marketing_boards_cat = {
 		icon = GFX_decision_generic_industry
 		visible = { check_variable = { AST_mb_n_mil < 4 } }
 		available = { OR = { has_completed_focus = AST_arsenal_of_the_south has_completed_focus = AST_three_year_defence_programme } country_exists = ENG NOT = { has_war_with = ENG } }
-		cost = var:AST_mb_p_mil
+		cost = 75
 		days_remove = 90
 		days_re_enable = 30
-		complete_effect = {
-			custom_effect_tooltip = AST_mb_rise_mil_tt
-		}
 		remove_effect = {
 			random_owned_controlled_state = {
 				prioritize = { 517 285 519 }
@@ -4515,7 +4472,6 @@ AST_marketing_boards_cat = {
 				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
 			}
 			hidden_effect = {
-				add_to_variable = { AST_mb_p_mil = 15 }
 				add_to_variable = { AST_mb_n_mil = 1 }
 			}
 		}
@@ -4525,18 +4481,14 @@ AST_marketing_boards_cat = {
 		icon = GFX_decision_generic_merge_plant_tank
 		visible = { NOT = { has_completed_focus = AST_arsenal_of_the_south } check_variable = { AST_mb_n_cranes < 3 } }
 		available = { has_completed_focus = AST_national_development_programme  }
-		cost = var:AST_mb_p_cranes
+		cost = 35
 		days_remove = 60
 		days_re_enable = 30
-		complete_effect = {
-			custom_effect_tooltip = AST_mb_rise_cranes_tt
-		}
 		remove_effect = {
 			custom_effect_tooltip = AST_modify_pe_tt
 			add_to_variable = { AST_pe_civ_speed = 0.05 tooltip = AST_dmtt_pe_civ_speed_g }
 			add_to_variable = { AST_pe_build = 0.02 tooltip = AST_dmtt_pe_build_g }
 			hidden_effect = {
-				add_to_variable = { AST_mb_p_cranes = 10 }
 				add_to_variable = { AST_mb_n_cranes = 1 }
 			}
 		}
@@ -4546,17 +4498,13 @@ AST_marketing_boards_cat = {
 		icon = GFX_decision_generic_civil_support
 		visible = { NOT = { has_completed_focus = AST_arsenal_of_the_south } check_variable = { AST_mb_n_earth < 2 } }
 		available = { has_completed_focus = AST_national_development_programme  }
-		cost = var:AST_mb_p_earth
+		cost = 30
 		days_remove = 45
 		days_re_enable = 30
-		complete_effect = {
-			custom_effect_tooltip = AST_mb_rise_earth_tt
-		}
 		remove_effect = {
 			custom_effect_tooltip = AST_modify_pe_tt
 			add_to_variable = { AST_pe_build = 0.05 tooltip = AST_dmtt_pe_build_g }
 			hidden_effect = {
-				add_to_variable = { AST_mb_p_earth = 10 }
 				add_to_variable = { AST_mb_n_earth = 1 }
 			}
 		}
@@ -4566,17 +4514,13 @@ AST_marketing_boards_cat = {
 		icon = GFX_decision_generic_factory
 		visible = { NOT = { has_completed_focus = AST_national_development_programme } check_variable = { AST_mb_n_tools < 2 } }
 		available = { has_completed_focus = AST_arsenal_of_the_south  }
-		cost = var:AST_mb_p_tools
+		cost = 60
 		days_remove = 60
 		days_re_enable = 30
-		complete_effect = {
-			custom_effect_tooltip = AST_mb_rise_tools_tt
-		}
 		remove_effect = {
 			custom_effect_tooltip = AST_modify_pe_tt
 			add_to_variable = { AST_pe_eff_gain = 0.1 tooltip = AST_dmtt_pe_eff_gain_g }
 			hidden_effect = {
-				add_to_variable = { AST_mb_p_tools = 20 }
 				add_to_variable = { AST_mb_n_tools = 1 }
 			}
 		}
@@ -4585,17 +4529,13 @@ AST_marketing_boards_cat = {
 	AST_mb_overseas_scholarships = {
 		icon = GFX_decision_generic_research
 		visible = { has_completed_focus = AST_csir_expansion check_variable = { AST_mb_n_school < 2 } }
-		cost = var:AST_mb_p_school
+		cost = 75
 		days_remove = 90
 		days_re_enable = 30
-		complete_effect = {
-			custom_effect_tooltip = AST_mb_rise_school_tt
-		}
 		remove_effect = {
 			custom_effect_tooltip = AST_modify_pe_tt
 			add_to_variable = { AST_pe_research = 0.1 tooltip = AST_dmtt_pe_research_g }
 			hidden_effect = {
-				add_to_variable = { AST_mb_p_school = 25 }
 				add_to_variable = { AST_mb_n_school = 1 }
 			}
 		}
@@ -4619,18 +4559,12 @@ AST_marketing_boards_cat = {
 	AST_mb_shipping_charter = {
 		icon = GFX_decision_generic_naval
 		visible = { has_completed_focus = AST_the_navy_board check_variable = { AST_mb_n_charter < 2 } }
-		cost = var:AST_mb_p_charter
+		cost = 35
 		days_remove = 45
 		days_re_enable = 30
-		complete_effect = {
-			custom_effect_tooltip = AST_mb_rise_charter_tt
-		}
 		remove_effect = {
-			add_to_variable = { AST_cg_total = 1 tooltip = AST_cargo_cap_tt }
-			hidden_effect = { AST_cargo_refresh = yes }
-			add_equipment_to_stockpile = { type = convoy_1 amount = 15 producer = AST }
+			add_equipment_to_stockpile = { type = convoy_1 amount = 25 producer = AST }
 			hidden_effect = {
-				add_to_variable = { AST_mb_p_charter = 15 }
 				add_to_variable = { AST_mb_n_charter = 1 }
 			}
 		}
