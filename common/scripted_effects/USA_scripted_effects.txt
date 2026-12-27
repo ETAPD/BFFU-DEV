@@ -401,16 +401,65 @@ USA_cnc_invest_pool = {
 		multiply_temp_variable = { cnc_invest = 1.25 }
 	}
 	add_to_variable = {
-		global.cnc_pp_pool = cnc_invest
-		tooltip = USA_cnc_add_to_pool_tt
+		cnc_pp_own = cnc_invest
+		tooltip = USA_cnc_add_to_own_tt
 	}
 	add_to_variable = { cnc_pp_invested = cnc_invest }
+	custom_effect_tooltip = USA_cnc_own_pool_days_tt
+	hidden_effect = {
+		if = {
+			limit = { has_active_mission = USA_cnc_own_pool }
+			set_variable = { cnc_own_extend = global.num_days }
+			subtract_from_variable = { cnc_own_extend = cnc_own_start }
+			if = {
+				limit = { check_variable = { cnc_own_extend > 0 } }
+				add_days_mission_timeout = {
+					mission = USA_cnc_own_pool
+					days = cnc_own_extend
+				}
+			}
+			clear_variable = cnc_own_extend
+		}
+		else = { activate_mission = USA_cnc_own_pool }
+		set_variable = { cnc_own_start = global.num_days }
+	}
+}
+
+USA_cnc_share_own_pool = {
+	add_to_variable = { global.cnc_pp_pool = cnc_pp_own }
+	set_variable = { cnc_pp_own = 0 }
 }
 
 # Cash and Carry — pay for a package from the pool (cost set by the chosen package size).
 USA_cnc_pay_from_pool = {
-	subtract_from_variable = { global.cnc_pp_pool = cnc_pkg_cost }
+	set_temp_variable = { cnc_from_own = cnc_pp_own }
+	clamp_temp_variable = { var = cnc_from_own min = 0 max = cnc_pkg_cost }
+	set_temp_variable = { cnc_from_shared = cnc_pkg_cost }
+	subtract_from_temp_variable = { cnc_from_shared = cnc_from_own }
+	if = {
+		limit = { check_variable = { cnc_from_own > 0 } }
+		subtract_from_variable = {
+			cnc_pp_own = cnc_from_own
+			tooltip = USA_cnc_from_own_tt
+		}
+	}
+	if = {
+		limit = { check_variable = { cnc_from_shared > 0 } }
+		subtract_from_variable = {
+			global.cnc_pp_pool = cnc_from_shared
+			tooltip = USA_cnc_from_shared_tt
+		}
+	}
 	add_to_variable = { cnc_pp_drawn = cnc_pkg_cost }
+	hidden_effect = {
+		if = {
+			limit = {
+				has_active_mission = USA_cnc_own_pool
+				NOT = { check_variable = { cnc_pp_own > 0 } }
+			}
+			remove_mission = USA_cnc_own_pool
+		}
+	}
 	# Every 5 lots sold gives the USA +2.5% factory output (War Economy of the United States), no cap.
 	custom_effect_tooltip = USA_cnc_sale_output_tt
 	hidden_effect = {
@@ -3151,10 +3200,6 @@ USA_cnc_withdraw_convoy = {
 
 # USA scope: the market closes (we are at war): every unsold lot returns to our stockpile
 USA_cnc_refund_all = {
-	for_each_scope_loop = {
-		array = global.cnc_ds_nations
-		USA_cnc_direct_cancel = yes
-	}
 	while_loop_effect = {
 		limit = { check_variable = { global.cnc_stock_inf > 0.5 } }
 		USA_cnc_withdraw_inf = yes
@@ -4127,464 +4172,4 @@ USA_grow_cheap_civs = {
 	add_to_variable = { USA_pb_cost_gained = usa_pb_step }
 	subtract_from_variable = { USA_we_ic_cost = usa_pb_step }
 	force_update_dynamic_modifier = yes
-}
-
-#####################################################################
-# Cash and Carry: direct sales to one nation
-#####################################################################
-
-# USA scope
-USA_cnc_ds_setup = {
-	if = {
-		limit = { NOT = { has_variable = USA_cnc_ds_type } }
-		clear_array = global.cnc_ds_nations
-		ENG = { add_to_array = { array = global.cnc_ds_nations value = THIS.id } }
-		CAN = { add_to_array = { array = global.cnc_ds_nations value = THIS.id } }
-		AST = { add_to_array = { array = global.cnc_ds_nations value = THIS.id } }
-		NZL = { add_to_array = { array = global.cnc_ds_nations value = THIS.id } }
-		SAF = { add_to_array = { array = global.cnc_ds_nations value = THIS.id } }
-		RAJ = { add_to_array = { array = global.cnc_ds_nations value = THIS.id } }
-		BEL = { add_to_array = { array = global.cnc_ds_nations value = THIS.id } }
-		BRA = { add_to_array = { array = global.cnc_ds_nations value = THIS.id } }
-		MEX = { add_to_array = { array = global.cnc_ds_nations value = THIS.id } }
-		IRE = { add_to_array = { array = global.cnc_ds_nations value = THIS.id } }
-		FRA = { add_to_array = { array = global.cnc_ds_nations value = THIS.id } }
-		POL = { add_to_array = { array = global.cnc_ds_nations value = THIS.id } }
-		HOL = { add_to_array = { array = global.cnc_ds_nations value = THIS.id } }
-		set_variable = { USA_cnc_ds_type = 1 }
-		set_variable = { USA_cnc_ds_lots = 1 }
-		CAN = { USA_cnc_ds_pick = yes }
-		USA_cnc_ds_refresh = yes
-	}
-}
-
-# Buyer scope
-USA_cnc_ds_pick = {
-	USA = {
-		if = {
-			limit = { has_variable = USA_cnc_ds_buyer }
-			var:USA_cnc_ds_buyer = { clr_country_flag = cnc_ds_picked }
-		}
-		set_variable = { USA_cnc_ds_buyer = PREV }
-	}
-	set_country_flag = cnc_ds_picked
-}
-
-# USA scope: price and quantity of the chosen goods and lots
-USA_cnc_ds_refresh = {
-	set_variable = { USA_cnc_ds_cost = USA_cnc_ds_lots }
-	multiply_variable = { USA_cnc_ds_cost = 25 }
-	add_to_variable = { USA_cnc_ds_cost = 25 }
-	if = {
-		limit = { check_variable = { USA_cnc_ds_type = 7 } }
-		multiply_variable = { USA_cnc_ds_cost = 2 }
-	}
-	set_variable = { USA_cnc_ds_units2 = 0 }
-	if = {
-		limit = { check_variable = { USA_cnc_ds_type = 1 } }
-		set_variable = { USA_cnc_ds_units = 6000 }
-		set_variable = { USA_cnc_ds_units2 = 2000 }
-	}
-	else_if = {
-		limit = { check_variable = { USA_cnc_ds_type = 2 } }
-		set_variable = { USA_cnc_ds_units = 1000 }
-	}
-	else_if = {
-		limit = { check_variable = { USA_cnc_ds_type = 3 } }
-		set_variable = { USA_cnc_ds_units = 1000 }
-	}
-	else_if = {
-		limit = { check_variable = { USA_cnc_ds_type = 4 } }
-		set_variable = { USA_cnc_ds_units = 1000 }
-	}
-	else_if = {
-		limit = { check_variable = { USA_cnc_ds_type = 5 } }
-		set_variable = { USA_cnc_ds_units = 750 }
-	}
-	else_if = {
-		limit = { check_variable = { USA_cnc_ds_type = 6 } }
-		set_variable = { USA_cnc_ds_units = 2000 }
-	}
-	else_if = {
-		limit = { check_variable = { USA_cnc_ds_type = 7 } }
-		set_variable = { USA_cnc_ds_units = 500 }
-	}
-	else_if = {
-		limit = { check_variable = { USA_cnc_ds_type = 8 } }
-		set_variable = { USA_cnc_ds_units = 500 }
-	}
-	else_if = {
-		limit = { check_variable = { USA_cnc_ds_type = 9 } }
-		set_variable = { USA_cnc_ds_units = 500 }
-	}
-	else_if = {
-		limit = { check_variable = { USA_cnc_ds_type = 10 } }
-		set_variable = { USA_cnc_ds_units = 800 }
-	}
-	else_if = {
-		limit = { check_variable = { USA_cnc_ds_type = 11 } }
-		set_variable = { USA_cnc_ds_units = 400 }
-	}
-	else_if = {
-		limit = { check_variable = { USA_cnc_ds_type = 12 } }
-		set_variable = { USA_cnc_ds_units = 240 }
-	}
-	else_if = {
-		limit = { check_variable = { USA_cnc_ds_type = 13 } }
-		set_variable = { USA_cnc_ds_units = 240 }
-	}
-	else_if = {
-		limit = { check_variable = { USA_cnc_ds_type = 14 } }
-		set_variable = { USA_cnc_ds_units = 20 }
-	}
-	multiply_variable = { USA_cnc_ds_units = USA_cnc_ds_lots }
-	multiply_variable = { USA_cnc_ds_units2 = USA_cnc_ds_lots }
-	set_variable = { USA_cnc_ds_min = USA_cnc_ds_units }
-	subtract_from_variable = { USA_cnc_ds_min = 1 }
-	set_variable = { USA_cnc_ds_min2 = USA_cnc_ds_units2 }
-	subtract_from_variable = { USA_cnc_ds_min2 = 1 }
-}
-
-# USA scope: takes temp variables cnc_ds_type and cnc_ds_lots
-USA_cnc_ds_hold = {
-	if = {
-		limit = { check_variable = { cnc_ds_type = 1 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 6000 }
-		USA_cnc_stock_infantry_equipment = yes
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 2000 }
-		USA_cnc_stock_squad_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 2 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 1000 }
-		USA_cnc_stock_support_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 3 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 1000 }
-		USA_cnc_stock_radio_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 4 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 1000 }
-		USA_cnc_stock_sf_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 5 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 750 }
-		USA_cnc_stock_artillery_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 6 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 2000 }
-		USA_cnc_stock_motorized_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 7 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 500 }
-		USA_cnc_stock_mechanized_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 8 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 500 }
-		USA_cnc_stock_anti_air_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 9 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 500 }
-		USA_cnc_stock_anti_tank_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 10 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 800 }
-		USA_cnc_stock_rocket_artillery_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 11 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 400 }
-		USA_cnc_stock_heavy_anti_air_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 12 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 240 }
-		USA_cnc_stock_heavy_anti_tank_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 13 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 240 }
-		USA_cnc_stock_heavy_artillery_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 14 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 20 }
-		USA_cnc_stock_convoy_equipment = yes
-	}
-}
-
-# USA scope: takes temp variables cnc_ds_type and cnc_ds_lots
-USA_cnc_ds_giveback = {
-	if = {
-		limit = { check_variable = { cnc_ds_type = 1 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 6000 }
-		USA_cnc_return_infantry_equipment = yes
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 2000 }
-		USA_cnc_return_squad_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 2 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 1000 }
-		USA_cnc_return_support_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 3 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 1000 }
-		USA_cnc_return_radio_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 4 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 1000 }
-		USA_cnc_return_sf_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 5 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 750 }
-		USA_cnc_return_artillery_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 6 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 2000 }
-		USA_cnc_return_motorized_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 7 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 500 }
-		USA_cnc_return_mechanized_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 8 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 500 }
-		USA_cnc_return_anti_air_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 9 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 500 }
-		USA_cnc_return_anti_tank_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 10 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 800 }
-		USA_cnc_return_rocket_artillery_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 11 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 400 }
-		USA_cnc_return_heavy_anti_air_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 12 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 240 }
-		USA_cnc_return_heavy_anti_tank_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 13 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 240 }
-		USA_cnc_return_heavy_artillery_equipment = yes
-	}
-	else_if = {
-		limit = { check_variable = { cnc_ds_type = 14 } }
-		set_temp_variable = { cnc_need = cnc_ds_lots }
-		multiply_temp_variable = { cnc_need = 20 }
-		USA_cnc_return_convoy_equipment = yes
-	}
-}
-
-# USA scope
-USA_cnc_ds_send = {
-	USA_cnc_ds_refresh = yes
-	if = {
-		limit = { USA_cnc_ds_can_send = yes }
-		var:USA_cnc_ds_buyer = {
-			set_variable = { cnc_offer_type = USA.USA_cnc_ds_type }
-			set_variable = { cnc_offer_lots = USA.USA_cnc_ds_lots }
-			set_variable = { cnc_offer_cost = USA.USA_cnc_ds_cost }
-			set_variable = { cnc_offer_units = USA.USA_cnc_ds_units }
-			set_variable = { cnc_offer_units2 = USA.USA_cnc_ds_units2 }
-			set_variable = { cnc_offer_neg = USA.USA_cnc_ds_cost }
-			multiply_variable = { cnc_offer_neg = -1 }
-		}
-		set_temp_variable = { cnc_ds_type = USA_cnc_ds_type }
-		set_temp_variable = { cnc_ds_lots = USA_cnc_ds_lots }
-		USA_cnc_ds_hold = yes
-		var:USA_cnc_ds_buyer = {
-			activate_mission = USA_cnc_direct_offer
-			country_event = { id = usa.320 }
-		}
-	}
-}
-
-# Buyer scope
-USA_cnc_direct_clear = {
-	clear_variable = cnc_offer_type
-	clear_variable = cnc_offer_lots
-	clear_variable = cnc_offer_cost
-	clear_variable = cnc_offer_units
-	clear_variable = cnc_offer_units2
-	clear_variable = cnc_offer_neg
-}
-
-# Buyer scope: the goods go back to the American stockpile
-USA_cnc_direct_giveback = {
-	if = {
-		limit = { has_variable = cnc_offer_type }
-		set_temp_variable = { cnc_ds_type = cnc_offer_type }
-		set_temp_variable = { cnc_ds_lots = cnc_offer_lots }
-		USA = { USA_cnc_ds_giveback = yes }
-		USA_cnc_direct_clear = yes
-	}
-}
-
-# Buyer scope
-USA_cnc_direct_cancel = {
-	if = {
-		limit = { has_variable = cnc_offer_type }
-		USA_cnc_direct_giveback = yes
-		remove_mission = USA_cnc_direct_offer
-	}
-}
-
-# Buyer scope: the political power is taken by the decision or the event option
-USA_cnc_direct_accept = {
-	if = {
-		limit = { USA_cnc_direct_can_accept = yes }
-		set_variable = { cnc_keep_lots = cnc_pkg_lots }
-		set_variable = { cnc_keep_cost = cnc_pkg_cost }
-		set_variable = { cnc_keep_cost_mec = cnc_pkg_cost_mec }
-		set_variable = { cnc_pkg_lots = cnc_offer_lots }
-		set_variable = { cnc_pkg_cost = cnc_offer_cost }
-		set_variable = { cnc_pkg_cost_mec = cnc_offer_cost }
-		add_to_variable = { global.cnc_pp_pool = cnc_offer_cost }
-		if = {
-			limit = { check_variable = { cnc_offer_type = 1 } }
-			add_to_variable = { global.cnc_stock_inf = cnc_offer_lots }
-			remove_decision_on_cooldown = USA_cnc_buy_infantry
-			activate_decision = USA_cnc_buy_infantry
-		}
-		else_if = {
-			limit = { check_variable = { cnc_offer_type = 2 } }
-			add_to_variable = { global.cnc_stock_sup = cnc_offer_lots }
-			remove_decision_on_cooldown = USA_cnc_buy_support
-			activate_decision = USA_cnc_buy_support
-		}
-		else_if = {
-			limit = { check_variable = { cnc_offer_type = 3 } }
-			add_to_variable = { global.cnc_stock_rad = cnc_offer_lots }
-			remove_decision_on_cooldown = USA_cnc_buy_radio
-			activate_decision = USA_cnc_buy_radio
-		}
-		else_if = {
-			limit = { check_variable = { cnc_offer_type = 4 } }
-			add_to_variable = { global.cnc_stock_sfe = cnc_offer_lots }
-			remove_decision_on_cooldown = USA_cnc_buy_sfe
-			activate_decision = USA_cnc_buy_sfe
-		}
-		else_if = {
-			limit = { check_variable = { cnc_offer_type = 5 } }
-			add_to_variable = { global.cnc_stock_art = cnc_offer_lots }
-			remove_decision_on_cooldown = USA_cnc_buy_artillery
-			activate_decision = USA_cnc_buy_artillery
-		}
-		else_if = {
-			limit = { check_variable = { cnc_offer_type = 6 } }
-			add_to_variable = { global.cnc_stock_mot = cnc_offer_lots }
-			remove_decision_on_cooldown = USA_cnc_buy_motorized
-			activate_decision = USA_cnc_buy_motorized
-		}
-		else_if = {
-			limit = { check_variable = { cnc_offer_type = 7 } }
-			add_to_variable = { global.cnc_stock_mec = cnc_offer_lots }
-			remove_decision_on_cooldown = USA_cnc_buy_mechanized
-			activate_decision = USA_cnc_buy_mechanized
-		}
-		else_if = {
-			limit = { check_variable = { cnc_offer_type = 8 } }
-			add_to_variable = { global.cnc_stock_aa = cnc_offer_lots }
-			remove_decision_on_cooldown = USA_cnc_buy_anti_air
-			activate_decision = USA_cnc_buy_anti_air
-		}
-		else_if = {
-			limit = { check_variable = { cnc_offer_type = 9 } }
-			add_to_variable = { global.cnc_stock_at = cnc_offer_lots }
-			remove_decision_on_cooldown = USA_cnc_buy_anti_tank
-			activate_decision = USA_cnc_buy_anti_tank
-		}
-		else_if = {
-			limit = { check_variable = { cnc_offer_type = 10 } }
-			add_to_variable = { global.cnc_stock_rkt = cnc_offer_lots }
-			remove_decision_on_cooldown = USA_cnc_buy_rocket_artillery
-			activate_decision = USA_cnc_buy_rocket_artillery
-		}
-		else_if = {
-			limit = { check_variable = { cnc_offer_type = 11 } }
-			add_to_variable = { global.cnc_stock_haa = cnc_offer_lots }
-			remove_decision_on_cooldown = USA_cnc_buy_heavy_anti_air
-			activate_decision = USA_cnc_buy_heavy_anti_air
-		}
-		else_if = {
-			limit = { check_variable = { cnc_offer_type = 12 } }
-			add_to_variable = { global.cnc_stock_hat = cnc_offer_lots }
-			remove_decision_on_cooldown = USA_cnc_buy_heavy_anti_tank
-			activate_decision = USA_cnc_buy_heavy_anti_tank
-		}
-		else_if = {
-			limit = { check_variable = { cnc_offer_type = 13 } }
-			add_to_variable = { global.cnc_stock_hart = cnc_offer_lots }
-			remove_decision_on_cooldown = USA_cnc_buy_heavy_artillery
-			activate_decision = USA_cnc_buy_heavy_artillery
-		}
-		else_if = {
-			limit = { check_variable = { cnc_offer_type = 14 } }
-			add_to_variable = { global.cnc_stock_convoy = cnc_offer_lots }
-			remove_decision_on_cooldown = USA_cnc_buy_convoy
-			activate_decision = USA_cnc_buy_convoy
-		}
-		subtract_from_variable = { cnc_pp_drawn = cnc_offer_cost }
-		set_variable = { cnc_pkg_lots = cnc_keep_lots }
-		set_variable = { cnc_pkg_cost = cnc_keep_cost }
-		set_variable = { cnc_pkg_cost_mec = cnc_keep_cost_mec }
-		clear_variable = cnc_keep_lots
-		clear_variable = cnc_keep_cost
-		clear_variable = cnc_keep_cost_mec
-		USA_cnc_direct_clear = yes
-		remove_mission = USA_cnc_direct_offer
-		USA = { country_event = { id = usa.321 } }
-	}
 }
