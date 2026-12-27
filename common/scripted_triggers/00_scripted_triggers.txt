@@ -1433,3 +1433,229 @@ TFB_is_pacific_sweep_state = {
 scw_allied_volunteer_target = {
 	FROM = { has_country_flag = SPR_republican_spain_flag }
 }
+
+# Cash and Carry direct sales. Buyer scope: may this nation buy from the American market?
+USA_cnc_ds_open = {
+	exists = yes
+	NOT = { has_government = fascism }
+	NOT = { has_war_with = USA }
+	OR = {
+		NOT = {
+			OR = {
+				original_tag = FRA
+				original_tag = POL
+				original_tag = HOL
+			}
+		}
+		has_capitulated = yes
+	}
+}
+
+# Buyer scope: goods of the type the USA has chosen are already on their way here
+USA_cnc_ds_in_transit = {
+	OR = {
+		AND = {
+			USA = { check_variable = { USA_cnc_ds_type = 1 } }
+			has_variable = cnc_dlv_new_inf
+		}
+		AND = {
+			USA = { check_variable = { USA_cnc_ds_type = 2 } }
+			has_variable = cnc_dlv_new_sup
+		}
+		AND = {
+			USA = { check_variable = { USA_cnc_ds_type = 3 } }
+			has_variable = cnc_dlv_new_rad
+		}
+		AND = {
+			USA = { check_variable = { USA_cnc_ds_type = 4 } }
+			has_variable = cnc_dlv_new_sfe
+		}
+		AND = {
+			USA = { check_variable = { USA_cnc_ds_type = 5 } }
+			has_variable = cnc_dlv_new_art
+		}
+		AND = {
+			USA = { check_variable = { USA_cnc_ds_type = 6 } }
+			has_variable = cnc_dlv_new_mot
+		}
+		AND = {
+			USA = { check_variable = { USA_cnc_ds_type = 7 } }
+			has_variable = cnc_dlv_new_mec
+		}
+		AND = {
+			USA = { check_variable = { USA_cnc_ds_type = 8 } }
+			has_variable = cnc_dlv_new_aa
+		}
+		AND = {
+			USA = { check_variable = { USA_cnc_ds_type = 9 } }
+			has_variable = cnc_dlv_new_at
+		}
+		AND = {
+			USA = { check_variable = { USA_cnc_ds_type = 10 } }
+			has_variable = cnc_dlv_new_rkt
+		}
+		AND = {
+			USA = { check_variable = { USA_cnc_ds_type = 11 } }
+			has_variable = cnc_dlv_new_haa
+		}
+		AND = {
+			USA = { check_variable = { USA_cnc_ds_type = 12 } }
+			has_variable = cnc_dlv_new_hat
+		}
+		AND = {
+			USA = { check_variable = { USA_cnc_ds_type = 13 } }
+			has_variable = cnc_dlv_new_hart
+		}
+		AND = {
+			USA = { check_variable = { USA_cnc_ds_type = 14 } }
+			has_variable = cnc_dlv_new_convoy
+		}
+	}
+}
+
+# Buyer scope: goods of the offered type are already on their way here
+USA_cnc_direct_in_transit = {
+	OR = {
+		AND = {
+			check_variable = { cnc_offer_type = 1 }
+			has_variable = cnc_dlv_new_inf
+		}
+		AND = {
+			check_variable = { cnc_offer_type = 2 }
+			has_variable = cnc_dlv_new_sup
+		}
+		AND = {
+			check_variable = { cnc_offer_type = 3 }
+			has_variable = cnc_dlv_new_rad
+		}
+		AND = {
+			check_variable = { cnc_offer_type = 4 }
+			has_variable = cnc_dlv_new_sfe
+		}
+		AND = {
+			check_variable = { cnc_offer_type = 5 }
+			has_variable = cnc_dlv_new_art
+		}
+		AND = {
+			check_variable = { cnc_offer_type = 6 }
+			has_variable = cnc_dlv_new_mot
+		}
+		AND = {
+			check_variable = { cnc_offer_type = 7 }
+			has_variable = cnc_dlv_new_mec
+		}
+		AND = {
+			check_variable = { cnc_offer_type = 8 }
+			has_variable = cnc_dlv_new_aa
+		}
+		AND = {
+			check_variable = { cnc_offer_type = 9 }
+			has_variable = cnc_dlv_new_at
+		}
+		AND = {
+			check_variable = { cnc_offer_type = 10 }
+			has_variable = cnc_dlv_new_rkt
+		}
+		AND = {
+			check_variable = { cnc_offer_type = 11 }
+			has_variable = cnc_dlv_new_haa
+		}
+		AND = {
+			check_variable = { cnc_offer_type = 12 }
+			has_variable = cnc_dlv_new_hat
+		}
+		AND = {
+			check_variable = { cnc_offer_type = 13 }
+			has_variable = cnc_dlv_new_hart
+		}
+		AND = {
+			check_variable = { cnc_offer_type = 14 }
+			has_variable = cnc_dlv_new_convoy
+		}
+	}
+}
+
+# Buyer scope
+USA_cnc_direct_can_accept = {
+	has_variable = cnc_offer_type
+	USA_cnc_direct_in_transit = no
+	USA = { has_country_flag = USA_cash_and_carry_active has_war = no }
+}
+
+# Buyer scope
+USA_cnc_ds_free = {
+	USA_cnc_ds_open = yes
+	NOT = { has_variable = cnc_offer_type }
+	USA_cnc_ds_in_transit = no
+}
+
+# USA scope
+USA_cnc_ds_have_goods = {
+	OR = {
+		AND = {
+			check_variable = { USA_cnc_ds_type = 1 }
+			has_equipment = { infantry_equipment > USA_cnc_ds_min }
+			has_equipment = { squad_equipment > USA_cnc_ds_min2 }
+		}
+		AND = {
+			check_variable = { USA_cnc_ds_type = 2 }
+			has_equipment = { support_equipment > USA_cnc_ds_min }
+		}
+		AND = {
+			check_variable = { USA_cnc_ds_type = 3 }
+			has_equipment = { radio_equipment > USA_cnc_ds_min }
+		}
+		AND = {
+			check_variable = { USA_cnc_ds_type = 4 }
+			has_equipment = { sf_equipment > USA_cnc_ds_min }
+		}
+		AND = {
+			check_variable = { USA_cnc_ds_type = 5 }
+			has_equipment = { artillery_equipment > USA_cnc_ds_min }
+		}
+		AND = {
+			check_variable = { USA_cnc_ds_type = 6 }
+			has_equipment = { motorized_equipment > USA_cnc_ds_min }
+		}
+		AND = {
+			check_variable = { USA_cnc_ds_type = 7 }
+			has_equipment = { mechanized_equipment > USA_cnc_ds_min }
+		}
+		AND = {
+			check_variable = { USA_cnc_ds_type = 8 }
+			has_equipment = { anti_air_equipment > USA_cnc_ds_min }
+		}
+		AND = {
+			check_variable = { USA_cnc_ds_type = 9 }
+			has_equipment = { anti_tank_equipment > USA_cnc_ds_min }
+		}
+		AND = {
+			check_variable = { USA_cnc_ds_type = 10 }
+			has_equipment = { rocket_artillery_equipment > USA_cnc_ds_min }
+		}
+		AND = {
+			check_variable = { USA_cnc_ds_type = 11 }
+			has_equipment = { heavy_anti_air_equipment > USA_cnc_ds_min }
+		}
+		AND = {
+			check_variable = { USA_cnc_ds_type = 12 }
+			has_equipment = { heavy_anti_tank_equipment > USA_cnc_ds_min }
+		}
+		AND = {
+			check_variable = { USA_cnc_ds_type = 13 }
+			has_equipment = { heavy_artillery_equipment > USA_cnc_ds_min }
+		}
+		AND = {
+			check_variable = { USA_cnc_ds_type = 14 }
+			has_equipment = { convoy > USA_cnc_ds_min }
+		}
+	}
+}
+
+# USA scope
+USA_cnc_ds_can_send = {
+	has_war = no
+	USA_cnc_ds_have_goods = yes
+	has_variable = USA_cnc_ds_buyer
+	var:USA_cnc_ds_buyer = { USA_cnc_ds_free = yes }
+}
