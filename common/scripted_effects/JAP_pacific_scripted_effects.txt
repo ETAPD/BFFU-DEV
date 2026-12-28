@@ -220,7 +220,7 @@ JAP_war_autocomplete_check = {
 				NOT = { country_exists = CHI }
 				CHI = { has_capitulated = yes }
 				NOT = { has_war_with = CHI }
-				controls_state = 1037
+				1037 = { controller = { OR = { tag = JAP is_subject_of = JAP } } }
 			}
 		}
 		complete_national_focus = JAP_war_china_settled
@@ -314,7 +314,20 @@ JAP_cn_hand_states_to_rcc = {
 			is_core_of = CHI
 			NOT = { is_core_of = MAN }
 			NOT = { is_owned_by = RCC }
-			OR = { is_owned_by = JAP is_controlled_by = JAP }
+			OR = {
+				AND = {
+					is_owned_by = JAP
+					controller = { OR = { tag = JAP is_subject_of = JAP } }
+				}
+				is_fully_controlled_by = JAP
+				AND = {
+					is_controlled_by = JAP
+					NOT = { CHI = { has_war_with = JAP } }
+				}
+			}
+			NOT = { AND = { state = 592 JAP = { has_active_mission = JAP_take_guangzhou_mission } } }
+			NOT = { AND = { state = 1036 JAP = { has_active_mission = JAP_take_wuhan_mission } } }
+			NOT = { AND = { state = 1037 JAP = { has_active_mission = JAP_take_chongqing_mission } } }
 			NOT = {
 				state = 524 # Taiwan
 				state = 591 # Hainan
@@ -326,6 +339,10 @@ JAP_cn_hand_states_to_rcc = {
 			}
 		}
 		if = {
+			limit = { is_owned_by = JAP is_controlled_by = RCC }
+			transfer_state_to = RCC
+		}
+		else_if = {
 			limit = { is_owned_by = JAP }
 			transfer_state_to = RCC
 			RCC_new_occupation = yes

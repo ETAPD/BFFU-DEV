@@ -357,6 +357,721 @@ GER_soviet_peace_effect = {
     }
 }
 
+GER_allied_occupation_peace_effect = {
+
+	set_global_flag = GER_lost_europe
+
+	# Occupying powers
+	if = {
+		limit = { USA = { exists = yes has_war_with = GER } }
+		USA = { save_event_target_as = GER_zone_south }
+	}
+	else_if = {
+		limit = { ENG = { exists = yes has_war_with = GER } }
+		ENG = { save_event_target_as = GER_zone_south }
+	}
+	else = {
+		SOV = { save_event_target_as = GER_zone_south }
+	}
+	if = {
+		limit = { ENG = { exists = yes has_war_with = GER } }
+		ENG = { save_event_target_as = GER_zone_west }
+	}
+	else = {
+		event_target:GER_zone_south = { save_event_target_as = GER_zone_west }
+	}
+	if = {
+		limit = { SOV = { exists = yes has_war_with = GER has_capitulated = no } }
+		SOV = { save_event_target_as = GER_zone_east }
+		set_temp_variable = { GER_soviet_war = 1 }
+	}
+	else = {
+		event_target:GER_zone_south = { save_event_target_as = GER_zone_east }
+	}
+	if = {
+		limit = { FRA = { exists = yes has_war_with = GER } }
+		FRA = { save_event_target_as = GER_zone_france }
+	}
+	else = {
+		event_target:GER_zone_west = { save_event_target_as = GER_zone_france }
+	}
+
+	# The defeated: Germany, its faction and every subject, but not Japan's sphere, the Soviet Union or Mongolia
+	every_country = {
+		limit = {
+			OR = {
+				tag = GER
+				is_in_faction_with = GER
+				is_subject_of = GER
+			}
+			NOT = { original_tag = JAP }
+			NOT = { original_tag = MAN }
+			NOT = { original_tag = RCC }
+			NOT = { original_tag = SIA }
+			NOT = { is_subject_of = JAP }
+			NOT = { original_tag = SOV }
+			NOT = { original_tag = MON }
+		}
+		set_country_flag = GER_peace_loser
+		if = {
+			limit = { is_subject_of = GER }
+			set_country_flag = GER_peace_subject
+		}
+	}
+	every_country = {
+		limit = {
+			is_subject = yes
+			NOT = { has_country_flag = GER_peace_loser }
+			overlord = { has_country_flag = GER_peace_loser NOT = { tag = GER } }
+		}
+		set_country_flag = GER_peace_loser
+	}
+
+	# White peace
+	every_country = {
+		limit = { has_country_flag = GER_peace_loser }
+		every_other_country = {
+			limit = {
+				has_war_with = PREV
+				NOT = { has_country_flag = GER_peace_loser }
+			}
+			white_peace = PREV
+		}
+	}
+	GER = {
+		if = {
+			limit = { is_faction_leader = yes }
+			dismantle_faction = yes
+		}
+	}
+	if = {
+		limit = { SOV = { is_subject_of = GER } }
+		GER = { end_puppet = SOV }
+	}
+	if = {
+		limit = { MON = { is_subject_of = GER } }
+		GER = { end_puppet = MON }
+	}
+
+	# Soviet Union
+	if = {
+		limit = { check_variable = { GER_soviet_war = 1 } }
+		every_state = {
+			limit = {
+				is_core_of = SOV
+				NOT = { is_owned_by = SOV }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			SOV = { transfer_state = PREV }
+		}
+		every_state = {
+			limit = {
+				OR = {
+					state = 78 # Bessarabia
+					state = 80 # Bucovina
+					state = 766 # Southern Bessarabia
+					state = 89 # Stanislawow
+					state = 91 # Lwow
+					state = 93 # Wolyn
+					state = 94 # Polesie
+					state = 95 # Nowogrodek
+					state = 96 # Wilejka
+					state = 146 # Karjala
+					state = 147 # Salla
+					state = 722 # Petsamo
+					is_core_of = LAT
+				}
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			SOV = { transfer_state = PREV }
+		}
+	}
+	else_if = {
+		limit = { SOV = { exists = yes } }
+		every_state = {
+			limit = {
+				is_core_of = SOV
+				NOT = { is_owned_by = SOV }
+				owner = { has_country_flag = GER_peace_loser }
+				NOT = { OR = { is_core_of = POL is_core_of = LAT is_core_of = FIN is_core_of = ROM } }
+			}
+			SOV = { transfer_state = PREV }
+		}
+	}
+	if = {
+		limit = { SOV = { exists = yes } }
+		every_state = {
+			limit = {
+				OR = {
+					state = 406 # Guryev
+					state = 407 # Uralsk
+				}
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			SOV = { transfer_state = PREV }
+		}
+	}
+
+	# The west and north
+	if = {
+		limit = { FRA = { exists = yes } }
+		every_state = {
+			limit = {
+				is_core_of = FRA
+				NOT = { is_owned_by = FRA }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			FRA = { transfer_state = PREV }
+		}
+	}
+	else_if = {
+		limit = { any_state = { is_core_of = FRA owner = { has_country_flag = GER_peace_loser } } }
+		every_state = {
+			limit = {
+				is_core_of = FRA
+				NOT = { is_owned_by = FRA }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			event_target:GER_zone_west = { transfer_state = PREV }
+		}
+		event_target:GER_zone_west = { release = FRA }
+		if = {
+			limit = { ENG = { is_faction_leader = yes } }
+			ENG = { add_to_faction = FRA }
+		}
+	}
+	if = {
+		limit = { BEL = { exists = yes } }
+		every_state = {
+			limit = {
+				is_core_of = BEL
+				NOT = { is_owned_by = BEL }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			BEL = { transfer_state = PREV }
+		}
+	}
+	else_if = {
+		limit = { any_state = { is_core_of = BEL owner = { has_country_flag = GER_peace_loser } } }
+		every_state = {
+			limit = {
+				is_core_of = BEL
+				NOT = { is_owned_by = BEL }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			event_target:GER_zone_west = { transfer_state = PREV }
+		}
+		event_target:GER_zone_west = { release = BEL }
+		if = {
+			limit = { ENG = { is_faction_leader = yes } }
+			ENG = { add_to_faction = BEL }
+		}
+	}
+	if = {
+		limit = { HOL = { exists = yes } }
+		every_state = {
+			limit = {
+				is_core_of = HOL
+				NOT = { is_owned_by = HOL }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			HOL = { transfer_state = PREV }
+		}
+	}
+	else_if = {
+		limit = { any_state = { is_core_of = HOL owner = { has_country_flag = GER_peace_loser } } }
+		every_state = {
+			limit = {
+				is_core_of = HOL
+				NOT = { is_owned_by = HOL }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			event_target:GER_zone_west = { transfer_state = PREV }
+		}
+		event_target:GER_zone_west = { release = HOL }
+		if = {
+			limit = { ENG = { is_faction_leader = yes } }
+			ENG = { add_to_faction = HOL }
+		}
+	}
+	if = {
+		limit = { DEN = { exists = yes } }
+		every_state = {
+			limit = {
+				is_core_of = DEN
+				NOT = { is_owned_by = DEN }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			DEN = { transfer_state = PREV }
+		}
+	}
+	else_if = {
+		limit = { any_state = { is_core_of = DEN owner = { has_country_flag = GER_peace_loser } } }
+		every_state = {
+			limit = {
+				is_core_of = DEN
+				NOT = { is_owned_by = DEN }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			event_target:GER_zone_west = { transfer_state = PREV }
+		}
+		event_target:GER_zone_west = { release = DEN }
+		if = {
+			limit = { ENG = { is_faction_leader = yes } }
+			ENG = { add_to_faction = DEN }
+		}
+	}
+	if = {
+		limit = { NOR = { exists = yes } }
+		every_state = {
+			limit = {
+				is_core_of = NOR
+				NOT = { is_owned_by = NOR }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			NOR = { transfer_state = PREV }
+		}
+	}
+	else_if = {
+		limit = { any_state = { is_core_of = NOR owner = { has_country_flag = GER_peace_loser } } }
+		every_state = {
+			limit = {
+				is_core_of = NOR
+				NOT = { is_owned_by = NOR }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			event_target:GER_zone_west = { transfer_state = PREV }
+		}
+		event_target:GER_zone_west = { release = NOR }
+		if = {
+			limit = { ENG = { is_faction_leader = yes } }
+			ENG = { add_to_faction = NOR }
+		}
+	}
+	if = {
+		limit = { GRE = { exists = yes } }
+		every_state = {
+			limit = {
+				is_core_of = GRE
+				NOT = { is_owned_by = GRE }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			GRE = { transfer_state = PREV }
+		}
+	}
+	else_if = {
+		limit = { any_state = { is_core_of = GRE owner = { has_country_flag = GER_peace_loser } } }
+		every_state = {
+			limit = {
+				is_core_of = GRE
+				NOT = { is_owned_by = GRE }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			event_target:GER_zone_west = { transfer_state = PREV }
+		}
+		event_target:GER_zone_west = { release = GRE }
+		if = {
+			limit = { ENG = { is_faction_leader = yes } }
+			ENG = { add_to_faction = GRE }
+		}
+	}
+	if = {
+		limit = {
+			FRA = { exists = yes }
+			VIC = { exists = yes NOT = { is_in_faction_with = FRA } }
+		}
+		FRA = { annex_country = { target = VIC transfer_troops = no } }
+	}
+
+	# The east and the Balkans
+	if = {
+		limit = { POL = { exists = yes } }
+		every_state = {
+			limit = {
+				is_core_of = POL
+				NOT = { is_owned_by = POL }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			POL = { transfer_state = PREV }
+		}
+	}
+	else_if = {
+		limit = { any_state = { is_core_of = POL owner = { has_country_flag = GER_peace_loser } } }
+		every_state = {
+			limit = {
+				is_core_of = POL
+				NOT = { is_owned_by = POL }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			event_target:GER_zone_east = { transfer_state = PREV }
+		}
+		event_target:GER_zone_east = { release = POL }
+		if = {
+			limit = { check_variable = { GER_soviet_war = 1 } }
+			POL = {
+				set_politics = { ruling_party = communism elections_allowed = no }
+				set_popularities = { communism = 100 }
+			}
+			SOV = {
+				puppet = POL
+				transfer_state = 89 # Stanislawow
+				transfer_state = 91 # Lwow
+				transfer_state = 93 # Wolyn
+				transfer_state = 94 # Polesie
+				transfer_state = 95 # Nowogrodek
+				transfer_state = 96 # Wilejka
+				transfer_state = 97 # Bialystok
+				transfer_state = 784 # Vilna
+			}
+		}
+	}
+	if = {
+		limit = { CZE = { exists = yes } }
+		every_state = {
+			limit = {
+				is_core_of = CZE
+				NOT = { is_owned_by = CZE }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			CZE = { transfer_state = PREV }
+		}
+	}
+	else_if = {
+		limit = { any_state = { is_core_of = CZE owner = { has_country_flag = GER_peace_loser } } }
+		every_state = {
+			limit = {
+				is_core_of = CZE
+				NOT = { is_owned_by = CZE }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			event_target:GER_zone_east = { transfer_state = PREV }
+		}
+		event_target:GER_zone_east = { release = CZE }
+		if = {
+			limit = { check_variable = { GER_soviet_war = 1 } }
+			CZE = {
+				set_politics = { ruling_party = communism elections_allowed = no }
+				set_popularities = { communism = 100 }
+			}
+			SOV = { puppet = CZE }
+		}
+	}
+	if = {
+		limit = { YUG = { exists = yes } }
+		every_state = {
+			limit = {
+				is_core_of = YUG
+				NOT = { is_owned_by = YUG }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			YUG = { transfer_state = PREV }
+		}
+	}
+	else_if = {
+		limit = { any_state = { is_core_of = YUG owner = { has_country_flag = GER_peace_loser } } }
+		every_state = {
+			limit = {
+				is_core_of = YUG
+				NOT = { is_owned_by = YUG }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			event_target:GER_zone_west = { transfer_state = PREV }
+		}
+		event_target:GER_zone_west = { release = YUG }
+	}
+	if = {
+		limit = { ALB = { exists = yes } }
+		every_state = {
+			limit = {
+				is_core_of = ALB
+				NOT = { is_owned_by = ALB }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			ALB = { transfer_state = PREV }
+		}
+	}
+	else_if = {
+		limit = { any_state = { is_core_of = ALB owner = { has_country_flag = GER_peace_loser } } }
+		every_state = {
+			limit = {
+				is_core_of = ALB
+				NOT = { is_owned_by = ALB }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			event_target:GER_zone_west = { transfer_state = PREV }
+		}
+		event_target:GER_zone_west = { release = ALB }
+	}
+	if = {
+		limit = { LAT = { exists = yes } }
+		every_state = {
+			limit = {
+				is_core_of = LAT
+				NOT = { is_owned_by = LAT }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			LAT = { transfer_state = PREV }
+		}
+	}
+	else_if = {
+		limit = { any_state = { is_core_of = LAT owner = { has_country_flag = GER_peace_loser } } }
+		every_state = {
+			limit = {
+				is_core_of = LAT
+				NOT = { is_owned_by = LAT }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			event_target:GER_zone_west = { transfer_state = PREV }
+		}
+		event_target:GER_zone_west = { release = LAT }
+	}
+	if = {
+		limit = { AUS = { exists = yes } }
+		every_state = {
+			limit = {
+				is_core_of = AUS
+				NOT = { is_owned_by = AUS }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			AUS = { transfer_state = PREV }
+		}
+	}
+	else_if = {
+		limit = { any_state = { is_core_of = AUS owner = { has_country_flag = GER_peace_loser } } }
+		every_state = {
+			limit = {
+				is_core_of = AUS
+				NOT = { is_owned_by = AUS }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			event_target:GER_zone_south = { transfer_state = PREV }
+		}
+		event_target:GER_zone_south = { release = AUS }
+		AUS = {
+			set_politics = { ruling_party = democratic elections_allowed = yes }
+			set_popularities = { democratic = 100 }
+		}
+	}
+	if = {
+		limit = { ROM = { exists = yes } }
+		every_state = {
+			limit = {
+				is_core_of = ROM
+				NOT = { is_owned_by = ROM }
+				owner = { has_country_flag = GER_peace_loser }
+				NOT = { state = 77 }
+			}
+			ROM = { transfer_state = PREV }
+		}
+	}
+	else_if = {
+		limit = { any_state = { is_core_of = ROM owner = { has_country_flag = GER_peace_loser } NOT = { state = 77 } } }
+		every_state = {
+			limit = {
+				is_core_of = ROM
+				NOT = { is_owned_by = ROM }
+				owner = { has_country_flag = GER_peace_loser }
+				NOT = { state = 77 }
+			}
+			event_target:GER_zone_east = { transfer_state = PREV }
+		}
+		event_target:GER_zone_east = { release = ROM }
+		if = {
+			limit = { check_variable = { GER_soviet_war = 1 } }
+			ROM = {
+				set_politics = { ruling_party = communism elections_allowed = no }
+				set_popularities = { communism = 100 }
+			}
+			SOV = {
+				puppet = ROM
+				transfer_state = 78 # Bessarabia
+				transfer_state = 80 # Bucovina
+				transfer_state = 766 # Southern Bessarabia
+			}
+		}
+	}
+	if = {
+		limit = { HUN = { exists = no } any_state = { is_core_of = HUN owner = { has_country_flag = GER_peace_loser } } }
+		every_state = {
+			limit = {
+				is_core_of = HUN
+				NOT = { is_owned_by = HUN }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			event_target:GER_zone_east = { transfer_state = PREV }
+		}
+		event_target:GER_zone_east = { release = HUN }
+		if = {
+			limit = { check_variable = { GER_soviet_war = 1 } }
+			HUN = {
+				set_politics = { ruling_party = communism elections_allowed = no }
+				set_popularities = { communism = 100 }
+			}
+			SOV = {
+				puppet = HUN
+			}
+		}
+	}
+
+	# Ethiopia and the Italian empire
+	if = {
+		limit = { ETH = { exists = yes } }
+		every_state = {
+			limit = {
+				is_core_of = ETH
+				NOT = { is_owned_by = ETH }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			ETH = { transfer_state = PREV }
+		}
+	}
+	else_if = {
+		limit = { any_state = { is_core_of = ETH owner = { has_country_flag = GER_peace_loser } } }
+		every_state = {
+			limit = {
+				is_core_of = ETH
+				NOT = { is_owned_by = ETH }
+				owner = { has_country_flag = GER_peace_loser }
+			}
+			event_target:GER_zone_west = { transfer_state = PREV }
+		}
+		event_target:GER_zone_west = { release = ETH }
+	}
+	if = {
+		limit = { ITA = { has_country_flag = GER_peace_loser } }
+		every_state = {
+			limit = {
+				owner = { has_country_flag = GER_peace_loser }
+				OR = {
+					state = 448 # Tripoli
+					state = 449 # El Agheila
+					state = 450 # Benghasi
+					state = 451 # Derna
+					state = 661 # Tripolitania
+					state = 662 # Sirte
+					state = 663 # Cyrenaica
+					state = 550 # Eritrea
+					state = 559 # Somaliland
+					state = 844 # Jubaland
+				}
+			}
+			event_target:GER_zone_west = { transfer_state = PREV }
+		}
+		ITA = {
+			set_politics = { ruling_party = democratic elections_allowed = yes }
+			set_popularities = { democratic = 100 }
+		}
+	}
+
+	# Hungary, Romania and Bulgaria
+	if = {
+		limit = { HUN = { exists = yes has_country_flag = GER_peace_loser } check_variable = { GER_soviet_war = 1 } }
+		HUN = {
+			set_politics = { ruling_party = communism elections_allowed = no }
+			set_popularities = { communism = 100 }
+		}
+		SOV = { puppet = HUN }
+	}
+	else_if = {
+		limit = { HUN = { exists = yes has_country_flag = GER_peace_loser } }
+		HUN = {
+			set_politics = { ruling_party = democratic elections_allowed = yes }
+			set_popularities = { democratic = 100 }
+		}
+	}
+	if = {
+		limit = { ROM = { exists = yes has_country_flag = GER_peace_loser } check_variable = { GER_soviet_war = 1 } }
+		ROM = {
+			set_politics = { ruling_party = communism elections_allowed = no }
+			set_popularities = { communism = 100 }
+		}
+		SOV = { puppet = ROM }
+	}
+	else_if = {
+		limit = { ROM = { exists = yes has_country_flag = GER_peace_loser } }
+		ROM = {
+			set_politics = { ruling_party = democratic elections_allowed = yes }
+			set_popularities = { democratic = 100 }
+		}
+	}
+	if = {
+		limit = { BUL = { exists = yes has_country_flag = GER_peace_loser } check_variable = { GER_soviet_war = 1 } }
+		BUL = {
+			set_politics = { ruling_party = communism elections_allowed = no }
+			set_popularities = { communism = 100 }
+		}
+		SOV = { puppet = BUL }
+	}
+	else_if = {
+		limit = { BUL = { exists = yes has_country_flag = GER_peace_loser } }
+		BUL = {
+			set_politics = { ruling_party = democratic elections_allowed = yes }
+			set_popularities = { democratic = 100 }
+		}
+	}
+
+	# Germany
+	if = {
+		limit = { POL = { exists = yes } }
+		POL = {
+			transfer_state = 5 # Ermland-Masuren
+			transfer_state = 63 # Hinterpommern
+			transfer_state = 66 # Lower Silesia
+			transfer_state = 67 # Upper Silesia
+			transfer_state = 68 # Ostmark
+		}
+	}
+	event_target:GER_zone_east = {
+		transfer_state = 60 # Thuringia
+		transfer_state = 61 # Mecklenburg
+		transfer_state = 62 # Vorpommern
+		transfer_state = 64 # Brandenburg
+		transfer_state = 65 # Saxony
+		transfer_state = 763 # Konigsberg
+	}
+	event_target:GER_zone_west = {
+		transfer_state = 51 # Rhineland
+		transfer_state = 56 # Weser-Ems
+		transfer_state = 57 # Westphalia
+		transfer_state = 58 # Holstein
+		transfer_state = 59 # Hannover
+		transfer_state = 909 # Schleswig
+	}
+	event_target:GER_zone_south = {
+		transfer_state = 50 # Wurttemberg
+		transfer_state = 52 # Oberbayern
+		transfer_state = 53 # Niederbayern
+		transfer_state = 54 # Franconia
+		transfer_state = 55 # Hesse
+	}
+	event_target:GER_zone_france = {
+		transfer_state = 42 # Moselland
+		transfer_state = 978 # Baden
+	}
+
+	# Left over
+	every_country = {
+		limit = {
+			has_country_flag = GER_peace_subject
+			NOT = { OR = { original_tag = DEN original_tag = NOR original_tag = HOL original_tag = BEL original_tag = FRA original_tag = VIC } }
+		}
+		every_owned_state = {
+			limit = { NOT = { is_core_of = PREV } }
+			event_target:GER_zone_west = { transfer_state = PREV }
+		}
+	}
+	GER = {
+		every_owned_state = {
+			event_target:GER_zone_south = { transfer_state = PREV }
+		}
+	}
+
+	every_country = {
+		clr_country_flag = GER_peace_loser
+		clr_country_flag = GER_peace_subject
+	}
+}
+
 JAP_allied_occupation_peace_effect = {
 
 	set_global_flag = JAP_lost_asia
@@ -414,9 +1129,30 @@ JAP_allied_occupation_peace_effect = {
 	# whitepeace
 	every_country = {
 		limit = {
-			has_war_with = JAP
+			OR = {
+				original_tag = JAP
+				is_subject_of = JAP
+				original_tag = MAN
+				original_tag = RCC
+				original_tag = SIA
+			}
+			OR = {
+				original_tag = JAP
+				is_in_faction_with = JAP
+				is_subject_of = JAP
+			}
 		}
-		white_peace = JAP
+		set_country_flag = JAP_peace_loser
+	}
+	every_country = {
+		limit = { has_country_flag = JAP_peace_loser }
+		every_other_country = {
+			limit = {
+				has_war_with = PREV
+				NOT = { has_country_flag = JAP_peace_loser }
+			}
+			white_peace = PREV
+		}
 	}
 
 	# 4th best
@@ -424,6 +1160,7 @@ JAP_allied_occupation_peace_effect = {
 		transfer_state = 536  # Hokkaido
 		transfer_state = 533  # Kita-Tohoku
 		transfer_state = 1019 # Minami-Tohoku
+		transfer_state = 1096 # Iwate
         transfer_state = 537  # South Sakhalin
         transfer_state = 555  # Kuril Islands
 	}
@@ -434,6 +1171,8 @@ JAP_allied_occupation_peace_effect = {
 		transfer_state = 534  # Koshinetsu
 		transfer_state = 535  # Hokuriku
 		transfer_state = 532  # Tokai
+		transfer_state = 1092 # Ibaraki
+		transfer_state = 1094 # Aichi
 	}
 
 	# ENG
@@ -442,6 +1181,8 @@ JAP_allied_occupation_peace_effect = {
 		transfer_state = 530  # Shikoku
 		transfer_state = 529  # Sanyo
         transfer_state = 1020 # Sanin
+		transfer_state = 1091 # Mie
+		transfer_state = 1095 # Okayama
 	}
 
 	# FRA
@@ -604,6 +1345,15 @@ JAP_allied_occupation_peace_effect = {
 			}
 		}
 	}
+	RCC = {
+		every_owned_state = {
+			USA = {
+				transfer_state = PREV
+			}
+		}
+	}
+
+	every_country = { clr_country_flag = JAP_peace_loser }
 
 	clear_variable = JAP_fourth_occupation_recipient
 }

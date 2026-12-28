@@ -2608,3 +2608,665 @@ JAP_pacific_debug = {
 		ai_will_do = { factor = 0 }
 	}
 }
+
+BFFU_war_debug = {
+
+	BFFU_dbg_china_war = {
+		icon = generic_operation
+		priority = 100
+		allowed = { always = yes }
+		visible = { is_debug = yes is_ai = no }
+		available = {
+			JAP = { exists = yes }
+			CHI = { exists = yes }
+			NOT = { JAP = { has_war_with = CHI } }
+		}
+		complete_effect = {
+			hidden_effect = {
+				if = {
+					limit = { CHI = { exists = yes } NOT = { JAP = { has_war_with = CHI } } }
+					JAP = { declare_war_on = { target = CHI type = annex_everything } }
+				}
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	BFFU_dbg_china_city = {
+		icon = generic_operation
+		priority = 99
+		allowed = { always = yes }
+		visible = { is_debug = yes is_ai = no }
+		available = {
+			JAP = { has_war_with = CHI }
+			OR = {
+				608 = { NOT = { controller = { OR = { tag = JAP is_subject_of = JAP } } } }
+				613 = { NOT = { controller = { OR = { tag = JAP is_subject_of = JAP } } } }
+				1035 = { NOT = { controller = { OR = { tag = JAP is_subject_of = JAP } } } }
+				592 = { NOT = { controller = { OR = { tag = JAP is_subject_of = JAP } } } }
+				1036 = { NOT = { controller = { OR = { tag = JAP is_subject_of = JAP } } } }
+				1037 = { NOT = { controller = { OR = { tag = JAP is_subject_of = JAP } } } }
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				if = {
+					limit = { 608 = { NOT = { controller = { OR = { tag = JAP is_subject_of = JAP } } } } }
+					608 = { set_state_controller_to = JAP }
+				}
+				else_if = {
+					limit = { 613 = { NOT = { controller = { OR = { tag = JAP is_subject_of = JAP } } } } }
+					613 = { set_state_controller_to = JAP }
+				}
+				else_if = {
+					limit = { 1035 = { NOT = { controller = { OR = { tag = JAP is_subject_of = JAP } } } } }
+					1035 = { set_state_controller_to = JAP }
+				}
+				else_if = {
+					limit = { 592 = { NOT = { controller = { OR = { tag = JAP is_subject_of = JAP } } } } }
+					592 = { set_state_controller_to = JAP }
+				}
+				else_if = {
+					limit = { 1036 = { NOT = { controller = { OR = { tag = JAP is_subject_of = JAP } } } } }
+					1036 = { set_state_controller_to = JAP }
+				}
+				else_if = {
+					limit = { 1037 = { NOT = { controller = { OR = { tag = JAP is_subject_of = JAP } } } } }
+					1037 = { set_state_controller_to = JAP }
+				}
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	BFFU_dbg_china_end = {
+		icon = generic_operation
+		priority = 98
+		allowed = { always = yes }
+		visible = { is_debug = yes is_ai = no }
+		available = {
+			JAP = { has_war_with = CHI }
+			CHI = { has_capitulated = no }
+		}
+		complete_effect = {
+			hidden_effect = {
+				CHI = {
+					delete_unit = { disband = no }
+					every_owned_state = {
+						limit = { is_controlled_by = CHI }
+						if = {
+							limit = { CHI = { has_war_with = JAP } }
+							set_state_controller_to = JAP
+						}
+					}
+				}
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	BFFU_dbg_china_rcc = {
+		icon = generic_operation
+		priority = 97
+		allowed = { always = yes }
+		visible = { is_debug = yes is_ai = no }
+		available = {
+			JAP = { exists = yes NOT = { has_completed_focus = JAP_war_occupied_china } }
+		}
+		complete_effect = {
+			hidden_effect = {
+				JAP = { complete_national_focus = JAP_war_occupied_china }
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	BFFU_dbg_china_revolt = {
+		icon = generic_operation
+		priority = 96
+		allowed = { always = yes }
+		visible = { is_debug = yes is_ai = no }
+		available = {
+			JAP = { exists = yes }
+		}
+		complete_effect = {
+			hidden_effect = {
+				every_state = {
+					limit = {
+						is_core_of = CHI
+						controller = { OR = { tag = JAP is_subject_of = JAP } }
+						has_resistance = yes
+					}
+					set_resistance = 60
+					set_compliance = 10
+				}
+				if = {
+					limit = { country_exists = RCC }
+					RCC = { RCC_unrest_update = yes }
+				}
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	BFFU_dbg_china_calm = {
+		icon = generic_operation
+		priority = 95
+		allowed = { always = yes }
+		visible = { is_debug = yes is_ai = no }
+		available = {
+			JAP = { exists = yes }
+		}
+		complete_effect = {
+			hidden_effect = {
+				every_state = {
+					limit = {
+						is_core_of = CHI
+						controller = { OR = { tag = JAP is_subject_of = JAP } }
+						has_resistance = yes
+					}
+					set_resistance = 0
+					set_compliance = 60
+				}
+				if = {
+					limit = { country_exists = RCC }
+					RCC = { RCC_unrest_update = yes }
+				}
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	BFFU_dbg_man_up = {
+		icon = generic_operation
+		priority = 94
+		allowed = { always = yes }
+		visible = { is_debug = yes is_ai = no }
+		available = {
+			MAN = { exists = yes has_country_flag = MAN_sys_init }
+		}
+		complete_effect = {
+			hidden_effect = {
+				MAN = {
+					every_owned_state = {
+						limit = { has_variable = MAN_bandit }
+						add_to_variable = { MAN_bandit = 20 }
+						clamp_variable = { var = MAN_bandit min = 0 max = 100 }
+					}
+					MAN_ui_refresh = yes
+				}
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	BFFU_dbg_man_down = {
+		icon = generic_operation
+		priority = 93
+		allowed = { always = yes }
+		visible = { is_debug = yes is_ai = no }
+		available = {
+			MAN = { exists = yes has_country_flag = MAN_sys_init }
+		}
+		complete_effect = {
+			hidden_effect = {
+				MAN = {
+					every_owned_state = {
+						limit = { has_variable = MAN_bandit }
+						add_to_variable = { MAN_bandit = -20 }
+						clamp_variable = { var = MAN_bandit min = 0 max = 100 }
+					}
+					MAN_ui_refresh = yes
+				}
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	BFFU_dbg_pacific_war = {
+		icon = generic_operation
+		priority = 92
+		allowed = { always = yes }
+		visible = { is_debug = yes is_ai = no }
+		available = {
+			JAP = { exists = yes }
+			OR = {
+				NOT = { JAP = { has_war_with = USA } }
+				NOT = { JAP = { has_war_with = ENG } }
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				if = {
+					limit = { USA = { exists = yes } NOT = { JAP = { has_war_with = USA } } }
+					JAP = { declare_war_on = { target = USA type = annex_everything } }
+				}
+				if = {
+					limit = { ENG = { exists = yes } NOT = { JAP = { has_war_with = ENG } } }
+					JAP = { declare_war_on = { target = ENG type = annex_everything } }
+				}
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	BFFU_dbg_north_war = {
+		icon = generic_operation
+		priority = 92
+		allowed = { always = yes }
+		visible = { is_debug = yes is_ai = no }
+		available = {
+			JAP = { exists = yes NOT = { has_war_with = SOV } }
+			SOV = { exists = yes }
+		}
+		complete_effect = {
+			hidden_effect = {
+				JAP = {
+					JAP_break_nap_with_SOV = yes
+					declare_war_on = { target = SOV type = annex_everything }
+					if = {
+						limit = { is_in_faction_with = MAN }
+						MAN = { declare_war_on = { target = SOV type = annex_everything } }
+					}
+				}
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	BFFU_dbg_pacific_gain = {
+		icon = generic_operation
+		priority = 91
+		allowed = { always = yes }
+		visible = { is_debug = yes is_ai = no }
+		available = {
+			JAP = { exists = yes has_country_flag = JAP_pacific_war_active NOT = { has_country_flag = JAP_soa_debug_override } }
+		}
+		complete_effect = {
+			hidden_effect = {
+				set_temp_variable = { JAP_dbg_n = 0 }
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 638 = { NOT = { JAP_soa_held_1 = yes } } }
+					638 = { set_state_controller_to = JAP }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 632 = { NOT = { JAP_soa_held_1 = yes } } }
+					632 = { set_state_controller_to = JAP }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 327 = { NOT = { JAP_soa_held_1 = yes } } }
+					327 = { set_state_controller_to = JAP }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 1021 = { NOT = { JAP_soa_held_1 = yes } } }
+					1021 = { set_state_controller_to = JAP }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 672 = { NOT = { JAP_soa_held_1 = yes } } }
+					672 = { set_state_controller_to = JAP }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 631 = { NOT = { JAP_soa_held_1 = yes } } }
+					631 = { set_state_controller_to = JAP }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 520 = { NOT = { JAP_soa_held_1 = yes } } }
+					520 = { set_state_controller_to = JAP }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 523 = { NOT = { JAP_soa_held_1 = yes } } }
+					523 = { set_state_controller_to = JAP }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 634 = { NOT = { JAP_soa_held_1 = yes } } }
+					634 = { set_state_controller_to = JAP }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 422 = { NOT = { JAP_soa_held_1 = yes } } }
+					422 = { set_state_controller_to = JAP }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 288 = { NOT = { JAP_soa_held_1 = yes } } }
+					288 = { set_state_controller_to = JAP }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 629 = { NOT = { JAP_soa_held_1 = yes } } }
+					629 = { set_state_controller_to = JAP }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 431 = { NOT = { JAP_soa_held_1 = yes } } }
+					431 = { set_state_controller_to = JAP }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 326 = { NOT = { JAP_soa_held_1 = yes } } }
+					326 = { set_state_controller_to = JAP }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 524 = { NOT = { JAP_soa_held_1 = yes } } }
+					524 = { set_state_controller_to = JAP }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 646 = { NOT = { JAP_soa_held_1 = yes } } }
+					646 = { set_state_controller_to = JAP }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 1079 = { NOT = { JAP_soa_held_1 = yes } } }
+					1079 = { set_state_controller_to = JAP }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 647 = { NOT = { JAP_soa_held_1 = yes } } }
+					647 = { set_state_controller_to = JAP }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 526 = { NOT = { JAP_soa_held_1 = yes } } }
+					526 = { set_state_controller_to = JAP }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 645 = { NOT = { JAP_soa_held_1 = yes } } }
+					645 = { set_state_controller_to = JAP }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				JAP = {
+					JAP_soa_refresh = yes
+					JAP_war_autocomplete_check = yes
+				}
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	BFFU_dbg_pacific_lose = {
+		icon = generic_operation
+		priority = 90
+		allowed = { always = yes }
+		visible = { is_debug = yes is_ai = no }
+		available = {
+			JAP = { exists = yes has_country_flag = JAP_pacific_war_active NOT = { has_country_flag = JAP_soa_debug_override } }
+			USA = { exists = yes }
+		}
+		complete_effect = {
+			hidden_effect = {
+				set_temp_variable = { JAP_dbg_n = 0 }
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 634 = { JAP_soa_held_1 = yes } }
+					634 = { set_state_controller_to = USA }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 632 = { JAP_soa_held_1 = yes } }
+					632 = { set_state_controller_to = USA }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 638 = { JAP_soa_held_1 = yes } }
+					638 = { set_state_controller_to = USA }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 631 = { JAP_soa_held_1 = yes } }
+					631 = { set_state_controller_to = USA }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 646 = { JAP_soa_held_1 = yes } }
+					646 = { set_state_controller_to = USA }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 1079 = { JAP_soa_held_1 = yes } }
+					1079 = { set_state_controller_to = USA }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 647 = { JAP_soa_held_1 = yes } }
+					647 = { set_state_controller_to = USA }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 645 = { JAP_soa_held_1 = yes } }
+					645 = { set_state_controller_to = USA }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 526 = { JAP_soa_held_1 = yes } }
+					526 = { set_state_controller_to = USA }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 524 = { JAP_soa_held_1 = yes } }
+					524 = { set_state_controller_to = USA }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 327 = { JAP_soa_held_1 = yes } }
+					327 = { set_state_controller_to = USA }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 672 = { JAP_soa_held_1 = yes } }
+					672 = { set_state_controller_to = USA }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 1021 = { JAP_soa_held_1 = yes } }
+					1021 = { set_state_controller_to = USA }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 422 = { JAP_soa_held_1 = yes } }
+					422 = { set_state_controller_to = USA }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 288 = { JAP_soa_held_1 = yes } }
+					288 = { set_state_controller_to = USA }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 520 = { JAP_soa_held_1 = yes } }
+					520 = { set_state_controller_to = USA }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 523 = { JAP_soa_held_1 = yes } }
+					523 = { set_state_controller_to = USA }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 326 = { JAP_soa_held_1 = yes } }
+					326 = { set_state_controller_to = USA }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 431 = { JAP_soa_held_1 = yes } }
+					431 = { set_state_controller_to = USA }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				if = {
+					limit = { check_variable = { JAP_dbg_n < 3 } 629 = { JAP_soa_held_1 = yes } }
+					629 = { set_state_controller_to = USA }
+					add_to_temp_variable = { JAP_dbg_n = 1 }
+				}
+				JAP = {
+					JAP_soa_refresh = yes
+					JAP_war_autocomplete_check = yes
+				}
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	BFFU_dbg_jap_end = {
+		icon = generic_operation
+		priority = 89
+		allowed = { always = yes }
+		visible = { is_debug = yes is_ai = no }
+		available = {
+			JAP = { exists = yes has_capitulated = no OR = { has_war_with = USA has_war_with = ENG } }
+		}
+		complete_effect = {
+			hidden_effect = {
+				JAP = {
+					every_owned_state = {
+						limit = { is_controlled_by = JAP }
+						if = {
+							limit = { JAP = { has_war_with = USA } }
+							set_state_controller_to = USA
+						}
+						else_if = {
+							limit = { JAP = { has_war_with = ENG } }
+							set_state_controller_to = ENG
+						}
+					}
+				}
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	BFFU_dbg_ger_west = {
+		icon = generic_operation
+		priority = 88
+		allowed = { always = yes }
+		visible = { is_debug = yes is_ai = no }
+		available = {
+			GER = { exists = yes }
+			OR = {
+				NOT = { GER = { has_war_with = ENG } }
+				NOT = { GER = { has_war_with = USA } }
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				if = {
+					limit = { ENG = { exists = yes } NOT = { GER = { has_war_with = ENG } } }
+					GER = { declare_war_on = { target = ENG type = annex_everything } }
+				}
+				if = {
+					limit = { USA = { exists = yes } NOT = { GER = { has_war_with = USA } } }
+					GER = { declare_war_on = { target = USA type = annex_everything } }
+				}
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	BFFU_dbg_ger_east = {
+		icon = generic_operation
+		priority = 87
+		allowed = { always = yes }
+		visible = { is_debug = yes is_ai = no }
+		available = {
+			GER = { exists = yes }
+			SOV = { exists = yes }
+			NOT = { GER = { has_war_with = SOV } }
+		}
+		complete_effect = {
+			hidden_effect = {
+				if = {
+					limit = { SOV = { exists = yes } NOT = { GER = { has_war_with = SOV } } }
+					GER = { declare_war_on = { target = SOV type = annex_everything } }
+				}
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	BFFU_dbg_ger_end = {
+		icon = generic_operation
+		priority = 86
+		allowed = { always = yes }
+		visible = { is_debug = yes is_ai = no }
+		available = {
+			GER = { exists = yes has_capitulated = no OR = { has_war_with = USA has_war_with = ENG has_war_with = SOV } }
+		}
+		complete_effect = {
+			hidden_effect = {
+				GER = {
+					every_owned_state = {
+						limit = { is_controlled_by = GER }
+						if = {
+							limit = { GER = { has_war_with = USA } }
+							set_state_controller_to = USA
+						}
+						else_if = {
+							limit = { GER = { has_war_with = ENG } }
+							set_state_controller_to = ENG
+						}
+						else_if = {
+							limit = { GER = { has_war_with = SOV } }
+							set_state_controller_to = SOV
+						}
+					}
+				}
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	BFFU_dbg_sov_end = {
+		icon = generic_operation
+		priority = 85
+		allowed = { always = yes }
+		visible = { is_debug = yes is_ai = no }
+		available = {
+			SOV = { exists = yes has_capitulated = no has_war_with = GER }
+		}
+		complete_effect = {
+			hidden_effect = {
+				SOV = {
+					every_owned_state = {
+						limit = { is_controlled_by = SOV }
+						if = {
+							limit = { SOV = { has_war_with = GER } }
+							set_state_controller_to = GER
+						}
+					}
+				}
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	BFFU_dbg_reset = {
+		icon = generic_operation
+		priority = 84
+		allowed = { always = yes }
+		visible = { is_debug = yes is_ai = no }
+		available = {
+			OR = {
+				has_global_flag = JAP_lost_asia
+				has_global_flag = GER_lost_europe
+				has_global_flag = GER_soviet_ural_peace_done
+			}
+		}
+		complete_effect = {
+			hidden_effect = {
+				clr_global_flag = JAP_lost_asia
+				clr_global_flag = GER_lost_europe
+				clr_global_flag = GER_soviet_ural_peace_done
+				clr_global_flag = eastern_front_peace
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
+}
