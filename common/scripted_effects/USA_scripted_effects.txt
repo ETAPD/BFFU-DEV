@@ -222,18 +222,18 @@ USA_grant_third_new_deal = {
 	if = {
 		limit = { has_country_flag = USA_eco_new_deal }
 		add_to_variable = { USA_we_infra_speed = 0.10 tooltip = production_speed_infrastructure_factor_tt }
-		add_to_variable = { USA_we_ic_speed = 0.25 tooltip = production_speed_industrial_complex_factor_tt }
+		add_to_variable = { USA_we_ic_speed = 0.20 tooltip = production_speed_industrial_complex_factor_tt }
 		add_to_variable = { USA_we_pp_cost = 0.25 tooltip = political_power_cost_tt }
 		hidden_effect = { clr_country_flag = USA_eco_new_deal }
 	}
 	else = {
 		add_to_variable = { USA_we_infra_speed = 0.50 tooltip = production_speed_infrastructure_factor_tt }
-		add_to_variable = { USA_we_ic_speed = 0.40 tooltip = production_speed_industrial_complex_factor_tt }
+		add_to_variable = { USA_we_ic_speed = 0.35 tooltip = production_speed_industrial_complex_factor_tt }
 		add_to_variable = { USA_we_pp_cost = 0.35 tooltip = political_power_cost_tt }
 	}
 	hidden_effect = {
 		set_variable = { USA_tnd_infra = 0.50 }
-		set_variable = { USA_tnd_ic = 0.40 }
+		set_variable = { USA_tnd_ic = 0.35 }
 		set_variable = { USA_tnd_ppcost = 0.35 }
 		set_variable = { USA_tnd_consumer = 0 }
 		set_variable = { USA_tnd_factory = 0 }
@@ -401,16 +401,65 @@ USA_cnc_invest_pool = {
 		multiply_temp_variable = { cnc_invest = 1.25 }
 	}
 	add_to_variable = {
-		global.cnc_pp_pool = cnc_invest
-		tooltip = USA_cnc_add_to_pool_tt
+		cnc_pp_own = cnc_invest
+		tooltip = USA_cnc_add_to_own_tt
 	}
 	add_to_variable = { cnc_pp_invested = cnc_invest }
+	custom_effect_tooltip = USA_cnc_own_pool_days_tt
+	hidden_effect = {
+		if = {
+			limit = { has_active_mission = USA_cnc_own_pool }
+			set_variable = { cnc_own_extend = global.num_days }
+			subtract_from_variable = { cnc_own_extend = cnc_own_start }
+			if = {
+				limit = { check_variable = { cnc_own_extend > 0 } }
+				add_days_mission_timeout = {
+					mission = USA_cnc_own_pool
+					days = cnc_own_extend
+				}
+			}
+			clear_variable = cnc_own_extend
+		}
+		else = { activate_mission = USA_cnc_own_pool }
+		set_variable = { cnc_own_start = global.num_days }
+	}
+}
+
+USA_cnc_share_own_pool = {
+	add_to_variable = { global.cnc_pp_pool = cnc_pp_own }
+	set_variable = { cnc_pp_own = 0 }
 }
 
 # Cash and Carry — pay for a package from the pool (cost set by the chosen package size).
 USA_cnc_pay_from_pool = {
-	subtract_from_variable = { global.cnc_pp_pool = cnc_pkg_cost }
+	set_temp_variable = { cnc_from_own = cnc_pp_own }
+	clamp_temp_variable = { var = cnc_from_own min = 0 max = cnc_pkg_cost }
+	set_temp_variable = { cnc_from_shared = cnc_pkg_cost }
+	subtract_from_temp_variable = { cnc_from_shared = cnc_from_own }
+	if = {
+		limit = { check_variable = { cnc_from_own > 0 } }
+		subtract_from_variable = {
+			cnc_pp_own = cnc_from_own
+			tooltip = USA_cnc_from_own_tt
+		}
+	}
+	if = {
+		limit = { check_variable = { cnc_from_shared > 0 } }
+		subtract_from_variable = {
+			global.cnc_pp_pool = cnc_from_shared
+			tooltip = USA_cnc_from_shared_tt
+		}
+	}
 	add_to_variable = { cnc_pp_drawn = cnc_pkg_cost }
+	hidden_effect = {
+		if = {
+			limit = {
+				has_active_mission = USA_cnc_own_pool
+				NOT = { check_variable = { cnc_pp_own > 0 } }
+			}
+			remove_mission = USA_cnc_own_pool
+		}
+	}
 	# Every 5 lots sold gives the USA +2.5% factory output (War Economy of the United States), no cap.
 	custom_effect_tooltip = USA_cnc_sale_output_tt
 	hidden_effect = {
