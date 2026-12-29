@@ -3528,13 +3528,17 @@ political_actions = {
 			NOT = { has_game_rule = { rule = vanilla_german_flag_rule option = ENABLED } }
 			has_government = fascism
 			NOT = { has_cosmetic_tag = GER_classic_flag }
-			NOT = { has_cosmetic_tag = GER_greater_german_reich }
+			NOT = { has_cosmetic_tag = GER_greater_german_reich_classic }
 			NOT = { has_cosmetic_tag = GER_strasserite_state }
 		}
 		cost = 0
 		ai_will_do = { factor = 0 }
 		complete_effect = {
-			set_cosmetic_tag = GER_classic_flag
+			if = {
+				limit = { has_cosmetic_tag = GER_greater_german_reich }
+				set_cosmetic_tag = GER_greater_german_reich_classic
+			}
+			else = { set_cosmetic_tag = GER_classic_flag }
 		}
 	}
 
@@ -3543,12 +3547,19 @@ political_actions = {
 		allowed = { original_tag = GER }
 		visible = {
 			NOT = { has_game_rule = { rule = vanilla_german_flag_rule option = ENABLED } }
-			has_cosmetic_tag = GER_classic_flag
+			OR = {
+				has_cosmetic_tag = GER_classic_flag
+				has_cosmetic_tag = GER_greater_german_reich_classic
+			}
 		}
 		cost = 0
 		ai_will_do = { factor = 0 }
 		complete_effect = {
-			drop_cosmetic_tag = yes
+			if = {
+				limit = { has_cosmetic_tag = GER_greater_german_reich_classic }
+				set_cosmetic_tag = GER_greater_german_reich
+			}
+			else = { drop_cosmetic_tag = yes }
 		}
 	}
 
