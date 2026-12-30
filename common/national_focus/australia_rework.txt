@@ -410,17 +410,21 @@ focus_tree = {
 		}
 		completion_reward = {
 			custom_effect_tooltip = AST_doa_fortress_tt
-			custom_effect_tooltip = AST_doa_fortress_pays_tt
 			hidden_effect = {
-				set_country_flag = AST_doa_fortress
 				set_variable = { AST_doa_w_papua = 3 }
 				AST_doa_update = yes
 			}
 			523 = {
-				add_building_construction = { type = bunker level = 2 province = { all_provinces = yes limit_to_victory_point > 0 } instant_build = yes }
+				add_building_construction = { type = bunker level = 5 province = { all_provinces = yes limit_to_victory_point > 0 } instant_build = yes }
 			}
 			523 = {
-				add_building_construction = { type = coastal_bunker level = 1 province = { all_provinces = yes limit_to_naval_base = yes } instant_build = yes }
+				add_building_construction = { type = coastal_bunker level = 5 province = { all_provinces = yes limit_to_victory_point > 0 } instant_build = yes }
+			}
+			979 = {
+				add_building_construction = { type = bunker level = 3 province = { all_provinces = yes limit_to_victory_point > 0 } instant_build = yes }
+			}
+			979 = {
+				add_building_construction = { type = coastal_bunker level = 3 province = { all_provinces = yes limit_to_victory_point > 0 } instant_build = yes }
 			}
 		}
 	}
@@ -446,19 +450,17 @@ focus_tree = {
 			factor = 1
 		}
 		completion_reward = {
-			custom_effect_tooltip = AST_doa_fortress_more_tt
-			hidden_effect = {
-				set_country_flag = AST_doa_fortress_2
-				AST_doa_update = yes
-			}
 			523 = {
 				add_building_construction = { type = air_base level = 2 instant_build = yes }
 			}
 			523 = {
-				add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
+				add_building_construction = { type = anti_air_building level = 5 instant_build = yes }
 			}
 			979 = {
 				add_building_construction = { type = air_base level = 3 instant_build = yes }
+			}
+			979 = {
+				add_building_construction = { type = anti_air_building level = 3 instant_build = yes }
 			}
 		}
 	}
@@ -612,6 +614,33 @@ focus_tree = {
 			if = { limit = { country_exists = USA }
 				USA = { add_opinion_modifier = { target = ROOT modifier = AST_looks_to_america } }
 				add_opinion_modifier = { target = USA modifier = AST_looks_to_america }
+			}
+			737 = {
+				if = {
+					limit = {
+						controller = {
+							OR = {
+								tag = ROOT
+								is_in_faction_with = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+					if = {
+						limit = {
+							any_province_building_level = {
+								province = { id = 7251 }
+								building = naval_base
+								level < 8
+							}
+						}
+						set_building_level = { type = naval_base level = 8 province = 7251 }
+					}
+					if = {
+						limit = { has_dlc = "No Compromise, No Surrender" }
+						set_building_level = { type = naval_headquarters level = 1 province = 7251 }
+					}
+				}
 			}
 		}
 	}
@@ -1197,6 +1226,40 @@ show_ideas_tooltip = AST_ted_theodore
 			}
 			737 = {
 				add_building_construction = { type = air_base level = 3 instant_build = yes }
+			}
+			if = {
+				limit = {
+					has_dlc = "No Compromise, No Surrender"
+					737 = {
+						controller = {
+							OR = {
+								tag = ROOT
+								is_in_faction_with = ROOT
+								is_subject_of = ROOT
+							}
+						}
+						any_province_building_level = {
+							province = { id = 7251 }
+							building = naval_headquarters
+							level < 1
+						}
+					}
+				}
+				737 = {
+					hidden_effect = {
+						if = {
+							limit = {
+								any_province_building_level = {
+									province = { id = 7251 }
+									building = naval_base
+									level < 8
+								}
+							}
+							set_building_level = { type = naval_base level = 8 province = 7251 }
+						}
+					}
+					set_building_level = { type = naval_headquarters level = 1 province = 7251 }
+				}
 			}
 		}
 	}
@@ -1874,8 +1937,10 @@ show_ideas_tooltip = AST_herbert_evatt_minister
 		}
 		completion_reward = {
 			custom_effect_tooltip = AST_modify_pe_tt
+			add_to_variable = { AST_pe_pp = 0.1 tooltip = AST_dmtt_pe_pp_g }
 			add_to_variable = { AST_pe_output = 0.1 tooltip = AST_dmtt_pe_output_g }
 			add_to_variable = { AST_pe_build = 0.25 tooltip = AST_dmtt_pe_build_g }
+			add_to_variable = { AST_pe_civ_speed = 0.15 tooltip = AST_dmtt_pe_civ_speed_g }
 			hidden_effect = {
 				add_to_variable = { AST_pf_premiers_plan = 1 }
 				if = { limit = { check_variable = { AST_pf_premiers_plan > 1.5 } } clr_country_flag = AST_prob_premiers_plan }
@@ -1913,7 +1978,9 @@ show_ideas_tooltip = AST_herbert_gepp_commission
 		}
 		completion_reward = {
 			custom_effect_tooltip = AST_modify_pe_tt
+			add_to_variable = { AST_pe_pp = 0.15 tooltip = AST_dmtt_pe_pp_g }
 			add_to_variable = { AST_pe_build = 0.1 tooltip = AST_dmtt_pe_build_g }
+			add_to_variable = { AST_pe_civ_speed = 0.1 tooltip = AST_dmtt_pe_civ_speed_g }
 			add_to_variable = { AST_pe_eff_gain = 0.1 tooltip = AST_dmtt_pe_eff_gain_g }
 			custom_effect_tooltip = generic_skip_one_line_tt
 			random_owned_controlled_state = {
@@ -1946,6 +2013,8 @@ show_ideas_tooltip = AST_herbert_gepp_commission
 		completion_reward = {
 			custom_effect_tooltip = AST_modify_pe_tt
 			add_to_variable = { AST_pe_resources = 0.15 tooltip = AST_dmtt_pe_resources_g }
+			add_to_variable = { AST_pe_infra = 0.2 tooltip = AST_dmtt_pe_infra_g }
+			add_to_variable = { AST_pe_mil_speed = 0.1 tooltip = AST_dmtt_pe_mil_speed_g }
 			hidden_effect = {
 				add_to_variable = { AST_pf_distance = 1 }
 				if = { limit = { check_variable = { AST_pf_distance > 1.5 } } clr_country_flag = AST_prob_distance }
@@ -2003,6 +2072,7 @@ show_ideas_tooltip = AST_david_rivett
 		}
 		completion_reward = {
 			custom_effect_tooltip = AST_modify_pe_tt
+			add_to_variable = { AST_pe_cg = -0.1 tooltip = AST_dmtt_pe_cg_g }
 			add_to_variable = { AST_pe_output = 0.05 tooltip = AST_dmtt_pe_output_g }
 			custom_effect_tooltip = generic_skip_one_line_tt
 			518 = {
@@ -2145,6 +2215,9 @@ show_ideas_tooltip = AST_david_rivett
 			factor = 1
 		}
 		completion_reward = {
+			custom_effect_tooltip = AST_modify_pe_tt
+			add_to_variable = { AST_pe_cg = -0.1 tooltip = AST_dmtt_pe_cg_g }
+			custom_effect_tooltip = generic_skip_one_line_tt
 			random_owned_controlled_state = {
 				prioritize = { 519 517 }
 				limit = { is_core_of = ROOT }
@@ -2226,6 +2299,8 @@ show_ideas_tooltip = AST_david_rivett
 		completion_reward = {
 			custom_effect_tooltip = AST_modify_pe_tt
 			add_to_variable = { AST_pe_resources = 0.15 tooltip = AST_dmtt_pe_resources_g }
+			add_to_variable = { AST_pe_infra = 0.2 tooltip = AST_dmtt_pe_infra_g }
+			add_to_variable = { AST_pe_mil_speed = 0.1 tooltip = AST_dmtt_pe_mil_speed_g }
 			hidden_effect = {
 				add_to_variable = { AST_pf_distance = 1 }
 				if = { limit = { check_variable = { AST_pf_distance > 1.5 } } clr_country_flag = AST_prob_distance }
@@ -2347,7 +2422,7 @@ show_ideas_tooltip = AST_david_rivett
 			custom_effect_tooltip = AST_modify_pe_tt
 			add_to_variable = { AST_pe_eff_cap = 0.1 tooltip = AST_dmtt_pe_eff_cap_g }
 			add_to_variable = { AST_pe_output = 0.15 tooltip = AST_dmtt_pe_output_g }
-			add_to_variable = { AST_pe_civ_speed = 0.1 tooltip = AST_dmtt_pe_civ_speed_g }
+			add_to_variable = { AST_pe_conversion = -0.25 tooltip = AST_dmtt_pe_conversion_g }
 			custom_effect_tooltip = generic_skip_one_line_tt
 			random_owned_controlled_state = {
 				prioritize = { 285 }
@@ -2445,6 +2520,7 @@ show_ideas_tooltip = AST_david_rivett
 		completion_reward = {
 			custom_effect_tooltip = AST_modify_pe_tt
 			add_to_variable = { AST_pe_cg = -0.15 tooltip = AST_dmtt_pe_cg_g }
+			add_to_variable = { AST_pe_output = 0.1 tooltip = AST_dmtt_pe_output_g }
 			add_to_variable = { AST_pe_pp = 0.05 tooltip = AST_dmtt_pe_pp_g }
 			hidden_effect = {
 				add_to_variable = { AST_pf_premiers_plan = 1 }
@@ -2555,6 +2631,7 @@ show_ideas_tooltip = AST_richard_casey
 		completion_reward = {
 			custom_effect_tooltip = AST_modify_pe_tt
 			add_to_variable = { AST_pe_cg = -0.15 tooltip = AST_dmtt_pe_cg_g }
+			add_to_variable = { AST_pe_output = 0.1 tooltip = AST_dmtt_pe_output_g }
 			add_to_variable = { AST_pe_eff_gain = 0.1 tooltip = AST_dmtt_pe_eff_gain_g }
 			hidden_effect = {
 				add_to_variable = { AST_pf_premiers_plan = 1 }
@@ -2674,6 +2751,7 @@ show_ideas_tooltip = AST_ben_chifley_treasurer
 			custom_effect_tooltip = AST_modify_pe_tt
 			add_to_variable = { AST_pe_stability = 0.05 tooltip = AST_dmtt_pe_stability_g }
 			add_to_variable = { AST_pe_war_support = 0.1 tooltip = AST_dmtt_pe_war_support_g }
+			add_to_variable = { AST_pe_pp = 0.1 tooltip = AST_dmtt_pe_pp_g }
 			hidden_effect = {
 				add_to_variable = { AST_pf_gallipoli = 1 }
 				if = { limit = { check_variable = { AST_pf_gallipoli > 1.5 } } clr_country_flag = AST_prob_gallipoli }
@@ -2782,6 +2860,7 @@ show_ideas_tooltip = AST_arthur_fadden_treasurer
 			custom_effect_tooltip = AST_modify_pe_tt
 			add_to_variable = { AST_pe_stability = 0.08 tooltip = AST_dmtt_pe_stability_g }
 			add_to_variable = { AST_pe_war_support = 0.1 tooltip = AST_dmtt_pe_war_support_g }
+			add_to_variable = { AST_pe_pp = 0.1 tooltip = AST_dmtt_pe_pp_g }
 			hidden_effect = {
 				add_to_variable = { AST_pf_gallipoli = 1 }
 				if = { limit = { check_variable = { AST_pf_gallipoli > 1.5 } } clr_country_flag = AST_prob_gallipoli }
@@ -4320,6 +4399,7 @@ show_ideas_tooltip = AST_evelyn_owen
 		completion_reward = {
 			custom_effect_tooltip = AST_modify_pe_tt
 			add_to_variable = { AST_pe_war_support = 0.1 tooltip = AST_dmtt_pe_war_support_g }
+			add_to_variable = { AST_pe_stability = 0.05 tooltip = AST_dmtt_pe_stability_g }
 			custom_effect_tooltip = AST_modify_da_tt
 			add_to_variable = { AST_da_conscription = 0.05 tooltip = AST_dmtt_da_conscription_g }
 			hidden_effect = {
@@ -4370,6 +4450,7 @@ show_ideas_tooltip = AST_evelyn_owen
 			add_to_variable = { AST_sq_navy_xp = 0.15 tooltip = AST_dmtt_sq_navy_xp_g }
 			custom_effect_tooltip = AST_modify_pe_tt
 			add_to_variable = { AST_pe_dock_output = 0.15 tooltip = AST_dmtt_pe_dock_output_g }
+			add_to_variable = { AST_pe_dock_speed = 0.2 tooltip = AST_dmtt_pe_dock_speed_g }
 			hidden_effect = {
 				add_to_variable = { AST_pf_singapore = 1 }
 				if = { limit = { check_variable = { AST_pf_singapore > 1.5 } } clr_country_flag = AST_prob_singapore }
@@ -4900,6 +4981,7 @@ show_ideas_tooltip = AST_eric_feldt_intelligence
 		completion_reward = {
 			custom_effect_tooltip = AST_modify_pe_tt
 			add_to_variable = { AST_pe_dock_output = 0.3 tooltip = AST_dmtt_pe_dock_output_g }
+			add_to_variable = { AST_pe_dock_speed = 0.2 tooltip = AST_dmtt_pe_dock_speed_g }
 			hidden_effect = {
 				add_to_variable = { AST_pf_singapore = 1 }
 				if = { limit = { check_variable = { AST_pf_singapore > 1.5 } } clr_country_flag = AST_prob_singapore }
