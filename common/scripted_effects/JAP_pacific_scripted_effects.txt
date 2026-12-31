@@ -36,7 +36,9 @@ JAP_tora_start = {
 		set_country_flag = JAP_pacific_baseline
 		JAP_pacific_recompute = yes
 		add_ideas = JAP_tora_tora_tora_idea
+		add_command_power = 50
 		activate_mission = JAP_tora_tora_countdown
+		USA = { activate_mission = USA_tora_tora_countdown }
 	}
 }
 
@@ -45,7 +47,10 @@ JAP_strike_south = {
 	if = {
 		limit = { country_exists = USA NOT = { has_war_with = USA } }
 		declare_war_on = { target = USA type = annex_everything }
-		effect_tooltip = { add_ideas = JAP_tora_tora_tora_idea }
+		effect_tooltip = {
+			add_ideas = JAP_tora_tora_tora_idea
+			add_command_power = 50
+		}
 	}
 	if = {
 		limit = { country_exists = ENG NOT = { has_war_with = ENG } }
@@ -93,7 +98,11 @@ JAP_pacific_recompute = {
 		limit = { NOT = { has_country_flag = JAP_pacific_baseline } check_variable = { delta > 0 } has_active_mission = JAP_tora_tora_countdown }
 		for_loop_effect = {
 			end = delta
-			add_days_mission_timeout = { mission = JAP_tora_tora_countdown days = -20 }
+			add_days_mission_timeout = { mission = JAP_tora_tora_countdown days = -10 }
+			if = {
+				limit = { USA = { has_active_mission = USA_tora_tora_countdown } }
+				USA = { add_days_mission_timeout = { mission = USA_tora_tora_countdown days = -10 } }
+			}
 		}
 	}
 	set_variable = { JAP_pacific_objectives_taken = total }
